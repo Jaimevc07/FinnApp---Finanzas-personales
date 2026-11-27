@@ -1,5 +1,5 @@
 'use client';
-import { ArrowDownLeft, ArrowRight, CalendarDays, CalendarMinus, CalendarPlus, ChevronDown, Circle, CircleCheck, Copy, CreditCard, Ellipsis, Eraser, FolderPlus, Plane, Plus, Repeat, Sparkles, Target, Trash2 } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, CalendarClock, CalendarDays, CalendarMinus, CalendarPlus, ChevronDown, Circle, CircleCheck, Copy, CreditCard, Ellipsis, Eraser, FolderPlus, Plane, Plus, Repeat, Sparkles, Target, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { HojaDeuda, HojaEvento, type EventoSel } from '@/components/deudas';
@@ -19,8 +19,8 @@ import { calcularMetas, esFlexible, mesesConValor, movimientosDe, planDeudas, pl
 import { EstadoCategoria, EstadoPago, GastosExtra } from '@/components/plan-vs-real';
 import { conSigno, cop, copCorto, delta, fechaCorta, hoyISO, numero, pct } from '@/lib/formato';
 import { iconoCategoria } from '@/lib/iconos';
-import { diaSueldo, etiquetaMes, mesAnterior, mesSiguiente } from '@/lib/meses';
-import { claveCelda, CONTROLES, MEDIOS_PAGO, type Categoria, type ControlRubro, type DatosRubro, type Meta, type Periodo, type Rubro, type Seccion } from '@/lib/tipos';
+import { diaSueldo, diasDeCobro, etiquetaMes, mesAnterior, mesSiguiente } from '@/lib/meses';
+import { claveCelda, CONTROLES, DIAS_COBRO, MEDIOS_PAGO, type Categoria, type ControlRubro, type DatosRubro, type DiasCobro, type Meta, type Periodo, type Rubro, type Seccion } from '@/lib/tipos';
 
 type Grupo = 'ingreso' | 'operativo' | 'compromisos' | 'ahorro';
 const GRUPOS: { valor: Grupo; etiqueta: string; titulo: string; secciones: Seccion[] }[] = [
@@ -470,9 +470,12 @@ function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, t
   // Solo los gastos de las listas (con pago) se marcan como fijos o flexibles
   const conControl = !!pago && !!categoria && !ingreso;
   const flexible = conControl && esFlexible(estado, rubro);
+  // Ingreso diario: se va agregando lo que llega cada día (no se marca "Recibido" de una vez)
+  const diario = ingreso && (rubro.por_dia ?? 0) > 0;
   const listo = !!pago && ((pago.plan > 0 && pago.pendiente === 0) || (pago.plan === 0 && pago.real > 0));
   const hoy = hoyISO();
-  const fecha = hoy.startsWith(periodoId) ? hoy : `${periodoId}-01`;
+  // Cuenta en el mes que se está viendo; la fecha es hoy (un pago adelantado) o el día 1 si el mes ya pasó.
+  const fecha = hoy.slice(0, 7) <= periodoId ? hoy : `${periodoId}-01`;
 
   /** Registra en Movimientos lo que falta de este ítem (todo, si no se ha pagado nada), con "Deshacer". */
   async function marcar() {
@@ -481,7 +484,7 @@ function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, t
     setMarcando(true);
     try {
       const id = await registrarMovimiento({
-        tipo, valor: monto, descripcion: rubro.nombre, categoria, medio: MEDIOS_PAGO[0], fecha, tarjeta_id: null, rubro_id: rubro.id,
+        tipo, valor: monto, descripcion: rubro.nombre, categoria, medio: MEDIOS_PAGO[0], fecha, mes: periodoId, tarjeta_id: null, rubro_id: rubro.id,
       });
       avisar(`${rubro.nombre}: ${ingreso ? 'recibido' : 'pagado'} ${cop(monto)}`, id ? {
         etiqueta: 'Deshacer',
@@ -493,7 +496,7 @@ function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, t
   }
 
   /** Abre el registro con este ítem elegido, para escribir cuánto se gastó. */
-  const agregar = () => categoria && abrirRegistro({ tipo, categoria, rubro_id: rubro.id, descripcion: rubro.nombre, fecha });
+  const agregar = () => categoria && abrirRegistro({ tipo, categoria, rubro_id: rubro.id, descripcion: rubro.nombre, fecha, mes: periodoId });
 
   /** Cambia el ítem entre fijo y flexible. */
   async function cambiarControl() {
@@ -536,12 +539,14 @@ function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, t
           </p>
         )}
         {detalle && <div className="mt-0.5 text-[12px] leading-snug text-muted">{detalle}</div>}
+        {diario && <DetalleDiario rubro={rubro} periodoId={periodoId} />}
+        {((conControl && !flexible) || (ingreso && !diario)) && rubro.dia_pago && <DiaDePago dia={rubro.dia_pago} periodoId={periodoId} pagado={listo} ingreso={ingreso} />}
         {pago && (pago.real > 0 || (pago.plan > 0 && puedeEditar && categoria)) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            {flexible ? (
-              // Flexible: se va registrando lo que se gasta (puede quedar por debajo o pasarse)
+            {flexible || diario ? (
+              // Flexible o ingreso diario: se va registrando lo que se gasta o llega (puede quedar por debajo o pasarse)
               <>
-                {pago.real > 0 && <EstadoPago x={pago} flexible />}
+                {pago.real > 0 && <EstadoPago x={pago} flexible={flexible} tipo={tipo} />}
                 {botonAgregar}
               </>
             ) : listo ? (
@@ -575,6 +580,89 @@ function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, t
     </li>
   );
 }
+
+/**
+ * "Se paga el día 5" de un ítem fijo (o "Se recibe el día 30" de un ingreso); en el mes en curso, si no se ha
+ * pagado o recibido, avisa cuándo vence o si ya pasó la fecha.
+ */
+function DiaDePago({ dia, periodoId, pagado, ingreso = false }: { dia: number; periodoId: string; pagado: boolean; ingreso?: boolean }) {
+  const [a, m] = periodoId.split('-').map(Number);
+  const diaReal = Math.min(dia, new Date(a, m, 0).getDate());
+  const hoy = hoyISO();
+  const faltan = hoy.startsWith(periodoId) ? diaReal - Number(hoy.slice(8, 10)) : null;
+  const verbo = ingreso ? 'Se recibe' : 'Se paga';
+  let txt = `${verbo} el día ${diaReal}`;
+  let tono = 'text-muted';
+  if (!pagado && faltan !== null) {
+    if (faltan < 0) { txt = ingreso ? `No ha llegado · era el día ${diaReal}` : `Venció el día ${diaReal}`; tono = 'text-neg-text font-semibold'; }
+    else if (faltan === 0) { txt = `${verbo} hoy`; tono = 'text-warn-text font-semibold'; }
+    else if (faltan <= 5) { txt = `${verbo} en ${faltan} ${faltan === 1 ? 'día' : 'días'} · día ${diaReal}`; tono = 'text-warn-text font-semibold'; }
+  }
+  return (
+    <p className={cx('mt-0.5 flex items-center gap-1 text-[12px] leading-snug', tono)}>
+      <CalendarClock className="size-3.5 shrink-0" /> {txt}
+    </p>
+  );
+}
+
+/** "$ 50.000 por día × 22 días (lun a vie)" y, en el mes en curso, lo que debería haber llegado a hoy. */
+function DetalleDiario({ rubro, periodoId }: { rubro: Rubro; periodoId: string }) {
+  const porDia = rubro.por_dia ?? 0;
+  const n = diasDeCobro(periodoId, rubro.dias_cobro);
+  const hoy = hoyISO();
+  const aHoy = hoy.startsWith(periodoId) ? diasDeCobro(periodoId, rubro.dias_cobro, Number(hoy.slice(8, 10))) : null;
+  const corta = DIAS_COBRO.find(d => d.valor === (rubro.dias_cobro ?? 'todos'))?.corta;
+  return (
+    <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[12px] leading-snug text-muted">
+      <CalendarDays className="size-3.5 shrink-0" />
+      <span>{cop(porDia)} por día × {n} {n === 1 ? 'día' : 'días'} ({corta})</span>
+      {aHoy !== null && <span>· a hoy ≈ <b className="font-semibold text-ink-2">{cop(porDia * aHoy)}</b></span>}
+    </p>
+  );
+}
+
+const OPCIONES_LLEGA: { valor: 'mes' | 'dia'; etiqueta: string }[] = [
+  { valor: 'mes', etiqueta: 'Por mes' },
+  { valor: 'dia', etiqueta: 'Por día' },
+];
+
+/** Valor por día y qué días llega un ingreso diario, con el cálculo del mes. */
+function CamposDiario({ id, porDia, onPorDia, dias, onDias, periodoId, sobreGris }: {
+  id: string; porDia: number; onPorDia: (v: number) => void; dias: DiasCobro; onDias: (v: DiasCobro) => void; periodoId: string; sobreGris?: boolean;
+}) {
+  const n = diasDeCobro(periodoId, dias);
+  return (
+    <>
+      <Campo etiqueta="Valor por día" htmlFor={id}>
+        <EntradaDinero id={id} valor={porDia} onValor={onPorDia} className={sobreGris ? '[&_input]:bg-surface' : undefined} />
+      </Campo>
+      <Campo etiqueta="¿Qué días llega?">
+        <Segmentado etiqueta="Días de cobro" valor={dias} onChange={onDias} opciones={DIAS_COBRO} />
+      </Campo>
+      <p className="text-[12px] text-ink-2">
+        {porDia > 0
+          ? <>En {etiquetaMes(periodoId)}: {n} días × {cop(porDia)} ≈ <b className="font-semibold">{cop(Math.round(porDia * n))}</b>. Cada mes se calcula con los días que trae.</>
+          : 'Cada mes se calcula con los días que trae: un mes de 31 días suma más que febrero.'}
+      </p>
+    </>
+  );
+}
+
+/** Campo opcional del día del mes en que se paga un ítem fijo o se recibe un ingreso (1 a 31). */
+function CampoDiaPago({ id, valor, onValor, ingreso = false }: { id: string; valor: string; onValor: (v: string) => void; ingreso?: boolean }) {
+  return (
+    <Campo etiqueta={ingreso ? 'Día en que se recibe (opcional)' : 'Día de pago (opcional)'} htmlFor={id}
+      ayuda={ingreso
+        ? 'Día del mes en que llega la plata. Te avisamos cuando se acerque y si pasó sin marcarlo «Recibido».'
+        : 'Día del mes en que se paga. Te avisamos cuando se acerque y si se pasó sin marcarlo «Pagado».'}>
+      <Selector id={id} value={valor} onChange={e => onValor(e.target.value)}>
+        <option value="">Sin día</option>
+        {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Día {i + 1}</option>)}
+      </Selector>
+    </Campo>
+  );
+}
+const diaONulo = (v: string) => (v && Number(v) >= 1 ? Math.min(31, Number(v)) : null);
 
 /* ---------------- Pestaña Deudas: lo que se programa en "Deudas y metas" ---------------- */
 function PestanaDeudas() {
@@ -760,8 +848,16 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
   const [valorMeses, setValorMeses] = useState(0);
   const [tocado, setTocado] = useState(false);
   const [control, setControl] = useState<ControlRubro>('fijo');
+  const [diaTxt, setDiaTxt] = useState('');
+  const [llega, setLlega] = useState<'mes' | 'dia'>('mes');
+  const [porDia, setPorDia] = useState(0);
+  const [dias, setDias] = useState<DiasCobro>('todos');
   useEffect(() => {
     if (!rubro) return;
+    setDiaTxt(rubro.dia_pago ? String(rubro.dia_pago) : '');
+    setLlega(rubro.por_dia ? 'dia' : 'mes');
+    setPorDia(rubro.por_dia ?? 0);
+    setDias(rubro.dias_cobro ?? 'todos');
     const conValor = mesesConValor(estado, rubro);
     setNombre(rubro.nombre);
     setUsdTxt(rubro.saldo_usd != null ? String(rubro.saldo_usd) : '');
@@ -779,7 +875,9 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
   const valorMes = valorCelda(estado, rubro, periodoId);
   const seccion = estado.categorias.find(c => c.id === rubro.categoria_id)?.seccion;
   const esDeuda = seccion === 'deuda';
-  const conFrecuencia = seccion === 'ingreso' || seccion === 'operativo' || seccion === 'ahorro';
+  const esIngreso = seccion === 'ingreso';
+  const diario = esIngreso && llega === 'dia';
+  const conFrecuencia = (esIngreso && !diario) || seccion === 'operativo' || seccion === 'ahorro';
 
   return (
     <Hoja
@@ -803,6 +901,23 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
               if (usd !== rubro.saldo_usd) cambios.saldo_usd = usd;
             }
             if (seccion === 'operativo' && control !== (esFlexible(estado, rubro) ? 'flexible' : 'fijo')) cambios.control = control;
+            if (seccion === 'operativo' || esIngreso) {
+              const dia = (esIngreso && !diario) || (seccion === 'operativo' && control === 'fijo') ? diaONulo(diaTxt) : null;
+              if (dia !== (rubro.dia_pago ?? null)) cambios.dia_pago = dia;
+            }
+            if (diario) {
+              if (porDia <= 0) return avisar('Escribe el valor por día');
+              if (porDia !== rubro.por_dia || dias !== (rubro.dias_cobro ?? 'todos')) {
+                // Desde el mes elegido se recalcula con los días de cada mes; los anteriores quedan como estaban
+                cambios.por_dia = porDia;
+                cambios.dias_cobro = dias;
+                if (!rubro.recurrente) cambios.recurrente = true;
+                cambios.valores = Object.fromEntries(estado.periodos.map(p => [p.id, p.id >= periodoId ? Math.round(porDia * diasDeCobro(p.id, dias)) : valorCelda(estado, rubro, p.id)]));
+                cambios.autos = [];
+              }
+            } else if (esIngreso && rubro.por_dia) {
+              cambios.por_dia = null;
+            }
             if (conFrecuencia) {
               const recurrente = frecuencia === 'todos';
               if (recurrente !== rubro.recurrente) cambios.recurrente = recurrente;
@@ -814,7 +929,8 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
             }
             if (Object.keys(cambios).length) {
               try { await actualizarRubro(rubro.id, cambios); } catch { return; }
-              if (cambios.recurrente === false || cambios.valores) avisar(`${nombre.trim() || rubro.nombre}: solo en ${meses.length} ${meses.length === 1 ? 'mes' : 'meses'}`);
+              if (cambios.por_dia) avisar(`${nombre.trim() || rubro.nombre}: recalculado desde ${periodo?.etiqueta}`);
+              else if (cambios.recurrente === false || cambios.valores) avisar(`${nombre.trim() || rubro.nombre}: solo en ${meses.length} ${meses.length === 1 ? 'mes' : 'meses'}`);
             }
             onCerrar();
           }}>Guardar</BotonAcento>
@@ -833,6 +949,14 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
             <Segmentado etiqueta="Fijo o flexible" valor={control} onChange={setControl} opciones={OPCIONES_CONTROL} />
           </Campo>
         )}
+        {esIngreso && (
+          <Campo etiqueta="¿Cómo llega?" ayuda={diario ? 'Para jornales, ventas o propinas: el valor del mes sale de lo que llega por día.' : 'Una suma en el mes (sueldo, arriendo que te pagan).'}>
+            <Segmentado etiqueta="Cómo llega" valor={llega} onChange={setLlega} opciones={OPCIONES_LLEGA} />
+          </Campo>
+        )}
+        {((seccion === 'operativo' && control === 'fijo') || (esIngreso && !diario)) && (
+          <CampoDiaPago id="rb-dia" valor={diaTxt} onValor={setDiaTxt} ingreso={esIngreso} />
+        )}
 
         {conFrecuencia && (
           <Campo etiqueta="¿Cada cuánto?" ayuda={frecuencia === 'todos'
@@ -842,7 +966,12 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
           </Campo>
         )}
 
-        {conFrecuencia && frecuencia === 'algunos' ? (
+        {diario ? (
+          <div className="flex flex-col gap-3 rounded-2xl bg-surface-2 p-4">
+            <CamposDiario id="rb-por-dia" porDia={porDia} onPorDia={setPorDia} dias={dias} onDias={setDias} periodoId={periodoId} sobreGris />
+            <p className="text-[12px] text-muted">Al guardar se recalcula desde {periodo?.etiqueta}; los meses anteriores no cambian.</p>
+          </div>
+        ) : conFrecuencia && frecuencia === 'algunos' ? (
           <div className="flex flex-col gap-3 rounded-2xl bg-surface-2 p-4">
             <Campo etiqueta="Valor en cada mes elegido" htmlFor="rb-valor-meses">
               <EntradaDinero id="rb-valor-meses" valor={valorMeses} onValor={v => { setValorMeses(v); setTocado(true); }} className="[&_input]:bg-surface" />
@@ -896,9 +1025,17 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
   // Fijo o flexible: por defecto, como la lista (Flexible → flexible; Fijo o Semi-fijo → fijo)
   const porDefecto: ControlRubro = categoria?.control === 'Flexible' ? 'flexible' : 'fijo';
   const [control, setControl] = useState<ControlRubro>('fijo');
+  const [diaTxt, setDiaTxt] = useState('');
+  const [llega, setLlega] = useState<'mes' | 'dia'>('mes');
+  const [porDia, setPorDia] = useState(0);
+  const [dias, setDias] = useState<DiasCobro>('todos');
   useEffect(() => {
     if (!categoria) return;
     setNombre('');
+    setDiaTxt('');
+    setLlega('mes');
+    setPorDia(0);
+    setDias('todos');
     setControl(categoria.control === 'Flexible' ? 'flexible' : 'fijo');
     setFrecuencia('todos');
     setValor(0);
@@ -906,8 +1043,12 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
     setMeses([periodoId]);
   }, [categoria, periodoId]);
 
-  const destino: Periodo[] = frecuencia === 'todos' ? estado.periodos.filter(p => p.id >= desde) : estado.periodos.filter(p => meses.includes(p.id));
   const esIngreso = categoria?.seccion === 'ingreso';
+  const diario = esIngreso && llega === 'dia';
+  const destino: Periodo[] = diario || frecuencia === 'todos' ? estado.periodos.filter(p => p.id >= desde) : estado.periodos.filter(p => meses.includes(p.id));
+  /** Valor de cada mes: el mismo siempre, o (ingreso diario) lo del día × los días de cobro de ese mes. */
+  const valorDe = (p: Periodo) => (diario ? Math.round(porDia * diasDeCobro(p.id, dias)) : valor);
+  const totalDestino = destino.reduce((s, p) => s + valorDe(p), 0);
 
   return (
     <Hoja
@@ -923,17 +1064,20 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
         e.preventDefault();
         if (!categoria) return;
         if (!nombre.trim()) return avisar('Escribe el nombre');
-        if (frecuencia === 'algunos' && !meses.length) return avisar('Elige al menos un mes');
+        if (!diario && frecuencia === 'algunos' && !meses.length) return avisar('Elige al menos un mes');
+        if (diario && porDia <= 0) return avisar('Escribe el valor por día');
         try {
           await crearRubro({
             categoria_id: categoria.id,
             nombre: nombre.trim(),
-            recurrente: frecuencia === 'todos',
-            valores: Object.fromEntries(destino.map(p => [p.id, valor])),
+            recurrente: diario || frecuencia === 'todos',
+            valores: Object.fromEntries(destino.map(p => [p.id, valorDe(p)])),
+            ...(diario ? { por_dia: porDia, dias_cobro: dias } : {}),
             // Solo se guarda si es distinto al de la lista: así sigue a la lista si esta cambia
             ...(categoria.seccion === 'operativo' && control !== porDefecto ? { control } : {}),
+            ...(((categoria.seccion === 'operativo' && control === 'fijo') || (esIngreso && !diario)) && diaONulo(diaTxt) ? { dia_pago: diaONulo(diaTxt) } : {}),
           });
-          avisar(frecuencia === 'todos' ? 'Rubro agregado' : `Rubro agregado en ${destino.length} ${destino.length === 1 ? 'mes' : 'meses'}`);
+          avisar(diario || frecuencia === 'todos' ? 'Rubro agregado' : `Rubro agregado en ${destino.length} ${destino.length === 1 ? 'mes' : 'meses'}`);
           onCerrar();
         } catch { /* aviso ya mostrado */ }
       }}>
@@ -948,6 +1092,25 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
             <Segmentado etiqueta="Fijo o flexible" valor={control} onChange={setControl} opciones={OPCIONES_CONTROL} />
           </Campo>
         )}
+        {esIngreso && (
+          <Campo etiqueta="¿Cómo llega?" ayuda={diario ? 'Para jornales, ventas o propinas: el valor del mes sale de lo que llega por día.' : 'Una suma en el mes (sueldo, arriendo que te pagan).'}>
+            <Segmentado etiqueta="Cómo llega" valor={llega} onChange={setLlega} opciones={OPCIONES_LLEGA} />
+          </Campo>
+        )}
+        {((categoria?.seccion === 'operativo' && control === 'fijo') || (esIngreso && !diario)) && (
+          <CampoDiaPago id="nr-dia" valor={diaTxt} onValor={setDiaTxt} ingreso={esIngreso} />
+        )}
+        {diario ? (
+          <>
+            <CamposDiario id="nr-por-dia" porDia={porDia} onPorDia={setPorDia} dias={dias} onDias={setDias} periodoId={desde || periodoId} />
+            <Campo etiqueta="Desde" htmlFor="nr-desde-dia">
+              <Selector id="nr-desde-dia" value={desde} onChange={e => setDesde(e.target.value)}>
+                {estado.periodos.map(p => <option key={p.id} value={p.id}>{p.etiqueta}</option>)}
+              </Selector>
+            </Campo>
+          </>
+        ) : (
+        <>
         <Campo etiqueta="¿Cada cuánto?">
           <Segmentado etiqueta="Frecuencia" valor={frecuencia} onChange={setFrecuencia} opciones={OPCIONES_FRECUENCIA} />
         </Campo>
@@ -968,9 +1131,13 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
             <SelectorMeses etiqueta="Meses del rubro" periodos={estado.periodos} seleccion={meses} onCambio={setMeses} />
           </Campo>
         )}
+        </>
+        )}
         <p className="rounded-2xl bg-surface-2 p-3 text-[12px] text-ink-2">
-          {valor > 0
-            ? <>Suma <b className="font-semibold">{cop(valor)}</b> en {destino.length} {destino.length === 1 ? 'mes' : 'meses'} · total <b className="font-semibold">{cop(valor * destino.length)}</b></>
+          {totalDestino > 0
+            ? diario
+              ? <>Aproximado: <b className="font-semibold">{cop(totalDestino)}</b> en {destino.length} {destino.length === 1 ? 'mes' : 'meses'} · unos {cop(Math.round(totalDestino / Math.max(1, destino.length)))} por mes</>
+              : <>Suma <b className="font-semibold">{cop(valor)}</b> en {destino.length} {destino.length === 1 ? 'mes' : 'meses'} · total <b className="font-semibold">{cop(totalDestino)}</b></>
             : 'Puedes dejarlo en $ 0 y llenar cada mes después.'}
         </p>
       </form>

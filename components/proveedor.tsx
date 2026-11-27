@@ -62,6 +62,8 @@ type Ctx = {
   borrarGrupo: (listaId: number, nombre: string) => Promise<void>;
   guardarItem: (i: Partial<ItemLista> & { id?: number }) => Promise<void>;
   borrarItem: (id: number) => Promise<void>;
+  /** Marca un producto como comprado o pendiente: se pinta al instante y se guarda detrás (si falla, vuelve como estaba). */
+  marcarItem: (item: ItemLista, estado: ItemLista['estado']) => void;
   restablecer: (modo: ModoRestablecer, conservarMovimientos: boolean) => Promise<void>;
   importar: (datos: unknown) => Promise<void>;
   /** Sube una plantilla de Excel llena: reemplaza presupuesto, deudas, metas y configuración. */
@@ -297,6 +299,26 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     await mutarConEstado(metodo, url, body, deCualquiera);
   }, [mutarConEstado]);
 
+  // Marcas de "comprado" en vuelo: solo la última respuesta reemplaza el estado, para no deshacer las demás.
+  const marcasEnVuelo = useRef(0);
+  const marcarItem = useCallback<Ctx['marcarItem']>((item, nuevo) => {
+    if (bloqueado()) return;
+    const cambiar = (de: ItemLista['estado'], a: ItemLista['estado'], editor?: string | null) =>
+      setEstado(e => ({ ...e, items: e.items.map(i => (i.id === item.id && i.estado === de ? { ...i, estado: a, editado_por: editor === undefined ? i.editado_por : editor } : i)) }));
+    cambiar(item.estado, nuevo, estadoRef.current?.yo ?? item.editado_por);
+    marcasEnVuelo.current++;
+    (async () => {
+      try {
+        await vaciar();
+        const resp = await pedir<Estado>('PATCH', `items/${item.id}`, { estado: nuevo });
+        if (--marcasEnVuelo.current === 0) setEstado(resp);
+      } catch {
+        marcasEnVuelo.current--;
+        cambiar(nuevo, item.estado, item.editado_por ?? null);
+      }
+    })();
+  }, [bloqueado, pedir, setEstado, vaciar]);
+
   const setConfig = useCallback((parcial: Partial<Config>) => {
     if (bloqueado()) return;
     setEstado(e => ({ ...e, config: { ...e.config, ...parcial } }));
@@ -338,7 +360,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     guardarMovimiento: ({ id, ...m }) => (id ? mutar('PATCH', `movimientos/${id}`, m) : mutar('POST', 'movimientos', m)),
     registrarMovimiento: async m => {
       const e = await mutarConEstado('POST', 'movimientos', m);
-      const nuevo = e.movimientos.filter(x => x.fecha === m.fecha && x.valor === m.valor && x.descripcion === m.descripcion && (x.rubro_id ?? null) === (m.rubro_id ?? null))
+      const nuevo = e.movimientos.filter(x => x.fecha === m.fecha && x.mes === m.mes && x.valor === m.valor && x.descripcion === m.descripcion && (x.rubro_id ?? null) === (m.rubro_id ?? null))
         .reduce<number | null>((max, x) => (max === null || x.id > max ? x.id : max), null);
       return nuevo;
     },
@@ -350,6 +372,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     borrarGrupo: (listaId, nombre) => mutar('DELETE', `listas/${listaId}/grupo`, { nombre }),
     guardarItem: ({ id, ...i }) => (id ? mutar('PATCH', `items/${id}`, i) : mutar('POST', 'items', i)),
     borrarItem: id => mutar('DELETE', `items/${id}`),
+    marcarItem,
     restablecer: (modo, conservarMovimientos) => mutar('POST', 'restablecer', { modo, conservarMovimientos }),
     importar: datos => mutar('POST', 'importar', datos),
     cargarPlantilla: (archivo, conservar) => mutar('POST', `plantilla?conservarMovimientos=${conservar ? 1 : 0}`, archivo),
@@ -380,7 +403,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     },
     abrirRegistro: (m = null, tipo = 'egreso') => setRegistro({ abierto: true, movimiento: m, tipo: m?.tipo ?? tipo }),
     cerrarRegistro: () => setRegistro(r => ({ ...r, abierto: false })),
-  }), [avisar, mutar, mutarConEstado, pedir, setCelda, setConfig, setPeriodoId, vaciar]);
+  }), [avisar, marcarItem, mutar, mutarConEstado, pedir, setCelda, setConfig, setPeriodoId, vaciar]);
 
   const filas = useMemo(() => (estado ? serie(estado) : []), [estado]);
   const fila = filas.find(f => f.periodo.id === periodoId);

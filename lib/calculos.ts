@@ -343,7 +343,7 @@ export function eventosPlaneados(e: Estado) {
 /** Movimientos reales registrados en el mes del periodo (AAAA-MM). */
 export function movimientosDe(e: Estado, periodoId: string): Movimiento[] {
   return e.movimientos
-    .filter(m => m.fecha.startsWith(periodoId))
+    .filter(m => m.mes === periodoId)
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
 }
 
@@ -524,7 +524,7 @@ export function cuposTarjetas(e: Estado, mes: string): CupoTarjeta[] {
 /** Lo real del mes en un ítem del presupuesto (movimientos con ese rubro). */
 export function realPorRubro(e: Estado, periodoId: string, rubroId: number, sinMovimiento?: number): number {
   return e.movimientos
-    .filter(m => m.rubro_id === rubroId && m.fecha.startsWith(periodoId) && m.id !== sinMovimiento)
+    .filter(m => m.rubro_id === rubroId && m.mes === periodoId && m.id !== sinMovimiento)
     .reduce((s, m) => s + m.valor, 0);
 }
 

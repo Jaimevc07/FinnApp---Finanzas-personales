@@ -1,6 +1,7 @@
 'use client';
 // Campos de formulario. Fuente de 16 px en móvil para que iOS no haga zoom al enfocar.
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { numero } from '@/lib/formato';
 import { cx } from './botones';
 import { useSoloLectura } from './solo-lectura';
@@ -32,10 +33,16 @@ export function Selector({ className, children, ...rest }: ComponentProps<'selec
 
 /** Monto en pesos: muestra separadores de miles mientras se escribe y abre el teclado numérico. */
 export function EntradaDinero({
-  valor, onValor, className, grande, ...rest
-}: { valor: number; onValor: (v: number) => void; grande?: boolean } & Omit<ComponentProps<'input'>, 'value' | 'onChange'>) {
+  valor, onValor, className, grande, limpiable, ...rest
+}: {
+  valor: number; onValor: (v: number) => void; grande?: boolean;
+  /** Muestra una × para borrar el valor de un toque */
+  limpiable?: boolean;
+} & Omit<ComponentProps<'input'>, 'value' | 'onChange'>) {
   const [texto, setTexto] = useState(valor ? numero(valor) : '');
   const soloLectura = useSoloLectura();
+  const ref = useRef<HTMLInputElement>(null);
+  const conX = !!limpiable && !!texto && !rest.readOnly && !soloLectura;
   useEffect(() => {
     setTexto(t => (Number(t.replace(/\D/g, '')) === Math.round(valor) ? t : valor ? numero(valor) : ''));
   }, [valor]);
@@ -45,7 +52,8 @@ export function EntradaDinero({
       <input
         inputMode="numeric"
         autoComplete="off"
-        className={cx(claseInput, 'text-right tabular-nums', grande ? 'h-16 pl-10 text-[28px] font-bold tracking-tight' : 'pl-8')}
+        ref={ref}
+        className={cx(claseInput, 'text-right tabular-nums', grande ? 'h-16 pl-10 text-[28px] font-bold tracking-tight' : 'pl-8', limpiable && (grande ? 'pr-14' : 'pr-12'))}
         value={texto}
         onChange={e => {
           const n = Number(e.target.value.replace(/\D/g, '')) || 0;
@@ -56,6 +64,16 @@ export function EntradaDinero({
         {...rest}
         readOnly={rest.readOnly || soloLectura}
       />
+      {conX && (
+        <button
+          type="button"
+          aria-label="Borrar el valor"
+          onClick={() => { setTexto(''); onValor(0); ref.current?.focus(); }}
+          className="foco absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-ink/10 text-ink-2 transition after:absolute after:-inset-1.5 hover:bg-ink/15 hover:text-ink active:scale-[0.94]"
+        >
+          <X className="size-4" strokeWidth={2.4} />
+        </button>
+      )}
     </div>
   );
 }

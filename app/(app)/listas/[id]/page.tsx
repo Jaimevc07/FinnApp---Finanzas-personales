@@ -1,5 +1,5 @@
 'use client';
-import { Check, ChevronLeft, Ellipsis, FolderPlus, Pencil, Plus, ReceiptText, RotateCcw, ShoppingBasket } from 'lucide-react';
+import { Check, ChevronLeft, CircleAlert, Ellipsis, FolderPlus, Pencil, Plus, ReceiptText, RotateCcw, ShoppingBasket } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { HojaGrupo, HojaItem, HojaLista } from '@/components/listas';
@@ -29,7 +29,7 @@ export default function DetalleLista() {
 function VistaLista() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { estado, periodoId, guardarItem, reiniciarLista, avisar, abrirRegistro } = useDatos();
+  const { estado, periodoId, marcarItem, reiniciarLista, avisar, abrirRegistro } = useDatos();
   const [filtro, setFiltro] = useState<Filtro>('Todos');
   const [editando, setEditando] = useState<Partial<ItemLista> | null>(null);
   const [editandoLista, setEditandoLista] = useState(false);
@@ -61,6 +61,13 @@ function VistaLista() {
   const categoriaGasto = rubro ? estado.categorias.find(c => c.id === rubro.categoria_id)?.nombre : undefined;
   const registrarCompra = () => abrirRegistro({ tipo: 'egreso', valor: Math.round(tot.comprado), descripcion: lista.nombre, categoria: categoriaGasto }, 'egreso');
 
+  const botonNuevoGrupo = todos.length > 0 && (
+    <button type="button" onClick={() => setGrupo({ abierta: true, nombre: null })}
+      className="foco flex h-14 items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-line text-[14px] font-semibold text-muted transition hover:border-ink hover:text-ink">
+      <FolderPlus className="size-5" /> Nuevo grupo
+    </button>
+  );
+
   return (
     <>
       <EncabezadoPantalla
@@ -89,6 +96,25 @@ function VistaLista() {
                 <span><b className="font-semibold">{cop(tot.comprado)}</b> <span className="text-muted">de {cop(tot.total)}</span></span>
               </div>
               <Medidor className="mt-2" valor={tot.total ? tot.comprado / tot.total : 0} tono="pos" etiqueta="Avance de compras" />
+              {tot.comprado > 0 && tot.pendiente > 0 && (
+                <div className="mt-4 rounded-2xl bg-surface-2 p-4">
+                  <p className="text-[12px] text-muted">Si no compran lo que falta, les quedan</p>
+                  <p className="mt-0.5 text-[20px] font-bold tracking-tight text-pos-text">+{cop(tot.pendiente)}</p>
+                  <p className="text-[12px] text-muted">
+                    {tot.cantidad - tot.comprados} {tot.cantidad - tot.comprados === 1 ? 'producto sin comprar' : 'productos sin comprar'} · {cop(tot.total)} estimado − {cop(tot.comprado)} comprado
+                  </p>
+                  {tope > 0 && (
+                    <p className={cx('mt-3 flex items-start gap-1.5 border-t border-line pt-3 text-[12px]', tot.total > tope ? 'text-neg-text' : 'text-ink-2')}>
+                      {tot.total > tope ? <CircleAlert className="mt-px size-3.5 shrink-0" /> : <Check className="mt-px size-3.5 shrink-0 text-pos-text" />}
+                      <span className="min-w-0">
+                        {tot.total > tope
+                          ? <>Si compran todo, se pasan <b className="font-semibold">{cop(tot.total - tope)}</b> del tope de {cop(tope)}</>
+                          : <>Comprando todo, quedan <b className="font-semibold">{cop(tope - tot.total)}</b> del tope de {cop(tope)}</>}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 {tot.comprado > 0 && (
                   <PastillaSuave icono={ReceiptText} onClick={registrarCompra}>Registrar gasto de {cop(tot.comprado)}</PastillaSuave>
@@ -115,6 +141,7 @@ function VistaLista() {
               ]}
             />
           )}
+          {botonNuevoGrupo}
           {visibles.length === 0 && (
             <Tarjeta>
               <Vacio icono={ShoppingBasket} titulo={todos.length === 0 ? 'La lista está vacía' : `Nada en "${filtro}"`}
@@ -146,7 +173,7 @@ function VistaLista() {
                         type="button"
                         aria-label={i.estado === 'Comprado' ? `Marcar ${i.producto} como pendiente` : `Marcar ${i.producto} como comprado`}
                         aria-pressed={i.estado === 'Comprado'}
-                        onClick={() => guardarItem({ id: i.id, estado: i.estado === 'Comprado' ? 'Pendiente' : 'Comprado' }).catch(() => {})}
+                        onClick={() => marcarItem(i, i.estado === 'Comprado' ? 'Pendiente' : 'Comprado')}
                         className={cx(
                           'foco grid size-7 shrink-0 place-items-center rounded-full border-2 transition',
                           i.estado === 'Comprado' ? 'border-pos bg-pos text-white' : 'border-line hover:border-ink',
@@ -174,12 +201,7 @@ function VistaLista() {
               </Tarjeta>
             );
           })}
-          {todos.length > 0 && (
-            <button type="button" onClick={() => setGrupo({ abierta: true, nombre: null })}
-              className="foco flex h-14 items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-line text-[14px] font-semibold text-muted transition hover:border-ink hover:text-ink">
-              <FolderPlus className="size-5" /> Nuevo grupo
-            </button>
-          )}
+          {botonNuevoGrupo}
         </div>
       </div>
 

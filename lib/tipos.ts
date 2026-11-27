@@ -58,6 +58,10 @@ export type Rubro = {
   icono: string | null;
   /** Fijo (se paga completo) o flexible (se gasta de a poco). Nulo = como su categoría. */
   control?: ControlRubro | null;
+  /** Ingreso diario: valor por día. El valor de cada mes = por_dia × días de cobro del mes. Nulo = por mes. */
+  por_dia?: number | null;
+  /** Qué días llega el ingreso diario */
+  dias_cobro?: DiasCobro | null;
 };
 
 export type ControlRubro = 'fijo' | 'flexible';
@@ -112,7 +116,9 @@ export type ItemLista = {
 
 export type Movimiento = {
   id: number;
-  fecha: string; // AAAA-MM-DD
+  fecha: string; // AAAA-MM-DD: el día en que entró o salió la plata
+  /** Mes del presupuesto en que cuenta (AAAA-MM). Puede ser distinto al de la fecha: un sueldo del 25 Nov que cubre Dic. */
+  mes: string;
   tipo: TipoMovimiento;
   descripcion: string;
   categoria: string;
@@ -211,6 +217,13 @@ export type Estado = {
 };
 
 /** Datos para crear o editar un rubro, opcionalmente reemplazando sus valores mes a mes. */
+export type DiasCobro = 'todos' | 'lun-vie' | 'lun-sab';
+export const DIAS_COBRO: { valor: DiasCobro; etiqueta: string; corta: string }[] = [
+  { valor: 'todos', etiqueta: 'Todos los días', corta: 'todos los días' },
+  { valor: 'lun-vie', etiqueta: 'Lun a vie', corta: 'lun a vie' },
+  { valor: 'lun-sab', etiqueta: 'Lun a sáb', corta: 'lun a sáb' },
+];
+
 export type DatosRubro = {
   categoria_id?: number;
   /** Al crear sin categoría: usa (o crea) la primera categoría de esta sección. */
@@ -223,6 +236,8 @@ export type DatosRubro = {
   cupo_de?: number | null;
   dia_corte?: number | null;
   dia_pago?: number | null;
+  por_dia?: number | null;
+  dias_cobro?: DiasCobro | null;
   recurrente?: boolean;
   control?: ControlRubro | null;
   icono?: string | null;

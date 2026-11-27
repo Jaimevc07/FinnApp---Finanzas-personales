@@ -2,26 +2,34 @@
 // Formulario para registrar o editar un movimiento real (ingreso o egreso).
 // Se elige la categoría y el ítem del presupuesto (p. ej. Transporte y Salud → Combustible) para ver
 // cuánto queda de ese ítem en el mes; con tarjeta de crédito, en qué extracto entra y cuándo se paga.
-import { CalendarClock, Check, CreditCard, Trash2, UserRound } from 'lucide-react';
+import { Banknote, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, CreditCard, Landmark, Trash2, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   categoriasMovimiento, cuposTarjetas, pagoDeCompra, realPorCategoria, realPorRubro, tarjetaPrincipal, valorCelda,
 } from '@/lib/calculos';
 import { conSigno, cop, fechaCorta, hoyISO } from '@/lib/formato';
 import { iconoDe, iconoRubro } from '@/lib/iconos';
-import { etiquetaMes } from '@/lib/meses';
+import { diaSueldo, etiquetaMes } from '@/lib/meses';
 import { cuando, quienFue } from '@/lib/miembros';
-import { MEDIOS_PAGO, type TipoMovimiento } from '@/lib/tipos';
+import { MEDIOS_PAGO, type Periodo, type TipoMovimiento } from '@/lib/tipos';
 import { AvisoMesFueraCompacto } from './aviso-mes';
 import { useFinanzas } from './proveedor';
 import { BotonAcento, BotonSecundario, cx } from './ui/botones';
-import { Campo, Entrada, EntradaDinero, Selector } from './ui/campos';
-import { Medidor } from './ui/datos';
+import { Calendario } from './ui/calendario';
+import { Campo, Entrada, EntradaDinero } from './ui/campos';
+import { Insignia, Medidor } from './ui/datos';
 import { Hoja } from './ui/hoja';
 import { Segmentado } from './ui/segmentado';
 
+const ICONO_MEDIO: Record<(typeof MEDIOS_PAGO)[number], LucideIcon> = {
+  'Débito / transferencia': Landmark, Efectivo: Banknote, 'Tarjeta de crédito': CreditCard,
+};
+const ETIQUETA_MEDIO: Record<(typeof MEDIOS_PAGO)[number], string> = {
+  'Débito / transferencia': 'Débito o transferencia', Efectivo: 'Efectivo', 'Tarjeta de crédito': 'Tarjeta de crédito',
+};
+
 export function HojaRegistro() {
-  const { estado, registro, cerrarRegistro, guardarMovimiento, borrarMovimiento, avisar, setPeriodoId } = useFinanzas();
+  const { estado, registro, cerrarRegistro, guardarMovimiento, borrarMovimiento, avisar, periodoId, setPeriodoId } = useFinanzas();
   const borrador = registro.movimiento;
   // Con id se edita un movimiento existente; sin id es un borrador precargado.
   const edicion = borrador?.id ? borrador : null;
@@ -36,6 +44,8 @@ export function HojaRegistro() {
   const [auto, setAuto] = useState(false);
   const [medio, setMedio] = useState<string>(MEDIOS_PAGO[0]);
   const [fecha, setFecha] = useState(hoyISO());
+  // Mes del presupuesto en que cuenta: el del filtro de mes, aunque la fecha sea de otro (sueldo adelantado)
+  const [mes, setMes] = useState(periodoId);
   const [tarjetaId, setTarjetaId] = useState<number | ''>('');
   const [enviando, setEnviando] = useState(false);
 
@@ -64,6 +74,7 @@ export function HojaRegistro() {
     setAuto(false);
     setMedio(borrador?.medio ?? MEDIOS_PAGO[0]);
     setFecha(borrador?.fecha ?? hoyISO());
+    setMes(borrador?.mes ?? borrador?.fecha?.slice(0, 7) ?? (periodoId || hoyISO().slice(0, 7)));
     // '' = la primera tarjeta con cupo · 0 = otra tarjeta. Una compra vieja sin tarjeta queda como "otra".
     const guardada = borrador?.tarjeta_id && estado ? estado.rubros.find(r => r.id === borrador.tarjeta_id) : undefined;
     setTarjetaId(guardada && estado ? tarjetaPrincipal(estado, guardada).id : (borrador?.id && borrador.medio === 'Tarjeta de crédito' ? 0 : ''));
@@ -74,8 +85,8 @@ export function HojaRegistro() {
   // por defecto: en ingresos, "Ingresos Extra" (los fijos ya están en el plan); en egresos, la primera.
   const porDefecto = (tipo === 'ingreso' ? categorias.find(c => /extra/i.test(c)) : undefined) ?? categorias[0] ?? '';
   const cat = categorias.includes(categoria) ? categoria : porDefecto;
-  const mesMov = fecha.slice(0, 7);
-  const fueraDelPlan = !!estado && /^\d{4}-\d{2}/.test(fecha) && !estado.periodos.some(p => p.id === mesMov);
+  const mesMov = /^\d{4}-\d{2}$/.test(mes) ? mes : fecha.slice(0, 7);
+  const fueraDelPlan = !!estado && /^\d{4}-\d{2}$/.test(mesMov) && !estado.periodos.some(p => p.id === mesMov);
 
   // Ítems del presupuesto de la categoría en el mes del movimiento (los que tienen monto van primero)
   const catPlan = estado?.categorias.find(c => c.nombre === cat);
@@ -93,7 +104,7 @@ export function HojaRegistro() {
   const item = elegidos.length === 1 ? elegidos[0] : undefined;
   const planCat = items.reduce((s, x) => s + x.plan, 0);
   const yaGastado = estado && tipo === 'egreso' && planCat > 0
-    ? (realPorCategoria(estado, mesMov).get(cat) ?? 0) - (edicion && edicion.categoria === cat && edicion.fecha?.startsWith(mesMov) ? edicion.valor ?? 0 : 0)
+    ? (realPorCategoria(estado, mesMov).get(cat) ?? 0) - (edicion && edicion.categoria === cat && edicion.mes === mesMov ? edicion.valor ?? 0 : 0)
     : 0;
   const conEste = yaGastado + (tipo === 'egreso' ? valor : 0);
   // Se pueden elegir varios ítems cuando se empieza por ellos (sin valor ni descripción) en un registro nuevo
@@ -166,7 +177,7 @@ export function HojaRegistro() {
         // Un movimiento por ítem, para que cada uno cuente contra su presupuesto
         for (const x of elegidos) {
           await guardarMovimiento({
-            tipo, valor: montos[x.r.id], descripcion: x.r.nombre, categoria: cat, medio, fecha,
+            tipo, valor: montos[x.r.id], descripcion: x.r.nombre, categoria: cat, medio, fecha, mes: mesMov,
             tarjeta_id: conTarjeta && tarjeta ? tarjeta.id : null, rubro_id: x.r.id,
           });
           guardados++;
@@ -178,7 +189,7 @@ export function HojaRegistro() {
         return;
       }
       await guardarMovimiento({
-        id: edicion?.id, tipo, valor, descripcion: descripcion.trim() || item?.r.nombre || cat, categoria: cat, medio, fecha,
+        id: edicion?.id, tipo, valor, descripcion: descripcion.trim() || item?.r.nombre || cat, categoria: cat, medio, fecha, mes: mesMov,
         tarjeta_id: conTarjeta && tarjeta ? tarjeta.id : null,
         rubro_id: item?.r.id ?? null,
       });
@@ -238,6 +249,9 @@ export function HojaRegistro() {
       <form id="form-registro" onSubmit={guardar} className="flex min-w-0 flex-col gap-4 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-0">
         <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:overscroll-contain lg:py-1 lg:pr-6 lg:pb-5 lg:pl-1">
           <div className="min-w-0 empty:hidden order-1 lg:order-none">
+          {estado && <MesDelRegistro mes={mesMov} fecha={fecha} tipo={tipo} periodos={estado.periodos} onMes={setMes} />}
+          </div>
+          <div className="min-w-0 empty:hidden order-1 lg:order-none">
           <Segmentado
             etiqueta="Tipo de movimiento"
             valor={tipo}
@@ -247,7 +261,7 @@ export function HojaRegistro() {
           </div>
           <div className="min-w-0 empty:hidden order-2 lg:order-none">
           <Campo etiqueta="Valor" htmlFor="r-valor">
-            <EntradaDinero id="r-valor" grande valor={valor} onValor={cambiarValor} placeholder="0" autoFocus={!borrador} readOnly={varios} />
+            <EntradaDinero id="r-valor" grande limpiable valor={valor} onValor={cambiarValor} placeholder="0" autoFocus={!borrador} readOnly={varios} />
             {varios && <p className="mt-1 text-[12px] text-muted">Es la suma de los {elegidos.length} ítems. Cambia el monto de cada uno abajo.</p>}
           </Campo>
           </div>
@@ -259,15 +273,29 @@ export function HojaRegistro() {
           </Campo>
           </div>
           <div className="min-w-0 empty:hidden order-7 lg:order-none">
-          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+          <div className="flex min-w-0 flex-col gap-4">
             <Campo etiqueta="Fecha" htmlFor="r-fecha">
-              <Entrada id="r-fecha" type="date" value={fecha} onChange={e => setFecha(e.target.value)} required />
+              <Calendario id="r-fecha" valor={fecha} onValor={setFecha} />
             </Campo>
-            <Campo etiqueta={tipo === 'ingreso' ? 'Llegó por' : 'Medio de pago'} htmlFor="r-medio">
-              <Selector id="r-medio" value={medio} onChange={e => setMedio(e.target.value)}>
-                {MEDIOS_PAGO.map(x => <option key={x}>{x}</option>)}
-              </Selector>
-            </Campo>
+            <div className="min-w-0">
+              <p id="r-medio" className="mb-1.5 text-[12px] font-semibold text-muted">{tipo === 'ingreso' ? 'Llegó por' : 'Medio de pago'}</p>
+              <div role="radiogroup" aria-labelledby="r-medio" className="grid grid-cols-3 gap-2">
+                {MEDIOS_PAGO.map(x => {
+                  const elegido = medio === x;
+                  const Icono = ICONO_MEDIO[x];
+                  return (
+                    <button key={x} type="button" role="radio" aria-checked={elegido} onClick={() => setMedio(x)}
+                      className={cx('foco flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-center transition active:scale-[0.97]',
+                        elegido ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2 hover:bg-surface-3')}>
+                      <span className={cx('grid size-8 place-items-center rounded-xl', elegido ? 'bg-surface text-accent-strong' : 'bg-surface text-ink-2')}>
+                        <Icono className="size-4" aria-hidden />
+                      </span>
+                      <span className={cx('text-[12px] leading-tight font-semibold', elegido ? 'text-ink' : 'text-ink-2')}>{ETIQUETA_MEDIO[x]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
           </div>
           <div className="min-w-0 empty:hidden order-8 lg:order-none">
@@ -409,6 +437,8 @@ export function HojaRegistro() {
                 {items.map(x => {
                   const elegido = seleccion.includes(x.r.id);
                   const queda = x.plan - x.antes;
+                  // Ya se recibió (o pagó) todo lo del presupuesto: la casilla va en verde.
+                  const cumplido = x.plan > 0 && x.antes >= x.plan;
                   return (
                     <div key={x.r.id} className={cx('min-w-0 rounded-xl transition', elegido ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2 hover:bg-surface-3')}>
                       <button type="button" role={multiple ? 'checkbox' : 'radio'} aria-checked={elegido} onClick={() => elegirItem(x)}
@@ -424,9 +454,11 @@ export function HojaRegistro() {
                           </span>
                         </span>
                         <span className={cx('grid size-5 shrink-0 place-items-center border-2', multiple ? 'rounded-md' : 'rounded-full',
-                          elegido ? 'border-accent-fill bg-accent-fill text-accent-ink' : 'border-line bg-surface')}>
-                          {elegido && <Check className="size-3" strokeWidth={3} />}
+                          elegido ? 'border-accent-fill bg-accent-fill text-accent-ink' : cumplido ? 'border-pos bg-pos text-white' : 'border-line bg-surface')}
+                          title={!elegido && cumplido ? (tipo === 'ingreso' ? 'Ya se recibió completo' : 'Ya está pago') : undefined}>
+                          {(elegido || cumplido) && <Check className="size-3" strokeWidth={3} />}
                         </span>
+                        {!elegido && cumplido && <span className="sr-only">{tipo === 'ingreso' ? 'Ya se recibió completo' : 'Ya está pago'}</span>}
                       </button>
                       {varios && elegido && (
                         <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
@@ -485,6 +517,53 @@ function ResumenItem({ tipo, valor, categoria, nombre, plan, antes, mes }: {
           : (queda >= 0 ? <><span>Restante en el mes</span><span className="tabular-nums">{cop(queda)}</span></>
             : <><span>Te pasas del presupuesto</span><span className="tabular-nums">{cop(-queda)}</span></>)}
       </p>
+    </div>
+  );
+}
+
+/**
+ * En qué mes del presupuesto cuenta el movimiento. Arranca en el mes del filtro y no depende de la fecha:
+ * un sueldo que llega el 25 Nov puede contar para Dic.
+ */
+function MesDelRegistro({ mes, fecha, tipo, periodos, onMes }: {
+  mes: string; fecha: string; tipo: TipoMovimiento; periodos: Periodo[]; onMes: (mes: string) => void;
+}) {
+  const idx = periodos.findIndex(p => p.id === mes);
+  const p = periodos[idx];
+  const mover = (d: number) => {
+    // Fuera del plan, las flechas llevan al mes más cercano del plan
+    const n = idx < 0 ? (d > 0 ? periodos.find(x => x.id > mes) : periodos.findLast(x => x.id < mes)) : periodos[idx + d];
+    if (n) onMes(n.id);
+  };
+  const mesFecha = fecha.slice(0, 7);
+  const distinto = /^\d{4}-\d{2}$/.test(mesFecha) && mesFecha !== mes;
+  const antes = idx < 0 ? !periodos.some(x => x.id < mes) : idx <= 0;
+  const despues = idx < 0 ? !periodos.some(x => x.id > mes) : idx >= periodos.length - 1;
+  return (
+    <div className="rounded-2xl bg-accent-soft p-2">
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={() => mover(-1)} disabled={antes} aria-label="Mes anterior"
+          className="foco grid size-11 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-surface active:scale-[0.97] disabled:opacity-30">
+          <ChevronLeft className="size-5" />
+        </button>
+        <div className="min-w-0 flex-1 text-center" aria-live="polite">
+          <p className="text-[11px] font-semibold text-accent-strong">Cuenta en el presupuesto de</p>
+          <p className="flex items-center justify-center gap-1.5 text-[15px] font-bold">
+            <CalendarDays className="size-4 shrink-0 text-accent-strong" aria-hidden />
+            <span className="truncate">{p?.etiqueta ?? etiquetaMes(mes)}</span>
+            {p && <Insignia tono="pos" className="hidden min-[380px]:inline-flex">Sueldo {diaSueldo(p.cobro)}</Insignia>}
+          </p>
+        </div>
+        <button type="button" onClick={() => mover(1)} disabled={despues} aria-label="Mes siguiente"
+          className="foco grid size-11 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-surface active:scale-[0.97] disabled:opacity-30">
+          <ChevronRight className="size-5" />
+        </button>
+      </div>
+      {distinto && (
+        <p className="px-2 pt-1 pb-0.5 text-center text-[12px] text-ink-2">
+          {tipo === 'ingreso' ? 'Llegó' : 'Salió'} el {fechaCorta(fecha)}, pero cuenta para <b className="font-semibold">{p?.etiqueta ?? etiquetaMes(mes)}</b>.
+        </p>
+      )}
     </div>
   );
 }

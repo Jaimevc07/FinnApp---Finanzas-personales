@@ -1,5 +1,20 @@
 // Utilidades de meses del plan (ids AAAA-MM). Compartidas por el servidor y el cliente.
-import type { Estado } from './tipos';
+import type { DiasCobro, Estado } from './tipos';
+
+/**
+ * Días del mes (AAAA-MM) en que llega un ingreso diario: todos, de lunes a viernes o de lunes a sábado.
+ * Con `hasta`, cuenta solo hasta ese día del mes (inclusive).
+ */
+export function diasDeCobro(periodoId: string, dias: DiasCobro | null | undefined, hasta?: number): number {
+  const [a, m] = periodoId.split('-').map(Number);
+  const fin = Math.min(hasta ?? 31, new Date(a, m, 0).getDate());
+  let n = 0;
+  for (let d = 1; d <= fin; d++) {
+    const w = new Date(a, m - 1, d).getDay();
+    if (dias === 'lun-vie' ? w >= 1 && w <= 5 : dias === 'lun-sab' ? w >= 1 : true) n++;
+  }
+  return n;
+}
 
 export const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -71,7 +86,7 @@ export function mesesFueraDelPlan(e: Pick<Estado, 'periodos' | 'movimientos'>): 
   const enPlan = new Set(e.periodos.map(p => p.id));
   const cuenta = new Map<string, number>();
   for (const m of e.movimientos) {
-    const id = m.fecha.slice(0, 7);
+    const id = m.mes;
     if (!enPlan.has(id)) cuenta.set(id, (cuenta.get(id) ?? 0) + 1);
   }
   return [...cuenta.entries()].map(([id, cantidad]) => ({ id, cantidad })).sort((a, b) => a.id.localeCompare(b.id));

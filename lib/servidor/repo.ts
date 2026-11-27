@@ -7,7 +7,7 @@ import type { DatosPlantilla } from './plantilla';
 import { quien } from './sesion';
 import { planDeudas, valorCelda } from '../calculos';
 import { cop } from '../formato';
-import { cobroDe, esMes, etiquetaMes, mesAnterior, mesSiguiente } from '../meses';
+import { cobroDe, diasDeCobro, esMes, etiquetaMes, mesAnterior, mesSiguiente } from '../meses';
 import {
   CONFIG_NUMERICA, ESTADOS_COMPRA, SECCIONES,
   type Actividad, type Categoria, type Config, type DatosRubro, type Estado, type ItemLista, type Lista, type Meta,
@@ -21,6 +21,10 @@ const monto = (v: unknown) => Math.max(0, Number(v) || 0);
 const diaDelMes = (v: unknown) => { const n = Math.round(Number(v)); return n >= 1 && n <= 31 ? n : null; };
 /** Fijo o flexible de un ítem; cualquier otra cosa = como su categoría (nulo). */
 const controlDe = (v: unknown) => (v === 'fijo' || v === 'flexible' ? v : null);
+/** Días en que llega un ingreso diario; cualquier otra cosa = todos los días. */
+const diasCobroDe = (v: unknown) => (v === 'lun-vie' || v === 'lun-sab' ? v : 'todos');
+/** Valor por día de un ingreso diario (> 0) o nulo si el ítem es por mes. */
+const porDiaDe = (v: unknown) => { const n = Number(v); return v !== null && v !== '' && n > 0 ? n : null; };
 const montoONulo = (v: unknown) => (v === null || v === undefined || v === '' ? null : Math.max(0, Number(v) || 0));
 /** Clave de ícono (p. ej. "piggy-bank"); cualquier otra cosa queda en nulo = automático. */
 const icono = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : null);
@@ -75,14 +79,14 @@ export async function leerEstado(): Promise<Estado> {
     (SELECT COALESCE(json_agg(t ORDER BY t.orden), '[]') FROM (SELECT id, etiqueta, cobro, orden FROM periodos) t) AS periodos,
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (SELECT id, nombre, seccion, control, orden, icono FROM categorias) t) AS categorias,
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
-      SELECT id, categoria_id, nombre, orden, saldo_usd, saldo, tasa, cupo, cupo_de, dia_corte, dia_pago, recurrente, icono, control FROM rubros) t) AS rubros,
+      SELECT id, categoria_id, nombre, orden, saldo_usd, saldo, tasa, cupo, cupo_de, dia_corte, dia_pago, recurrente, icono, control, por_dia, dias_cobro FROM rubros) t) AS rubros,
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
       SELECT id, nombre, detalle, objetivo, periodo_objetivo, modo, ahorrado, rubro_id, orden, icono, pausada_desde, aporte_pausado FROM metas) t) AS metas,
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (SELECT id, nombre, rubro_id, presupuesto, orden, icono FROM listas) t) AS listas,
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
       SELECT id, lista_id, categoria, producto, cantidad, precio, estado, orden, creado_por, editado_por FROM items) t) AS items,
     (SELECT COALESCE(json_agg(t ORDER BY t.fecha DESC, t.id DESC), '[]') FROM (
-      SELECT id, fecha, tipo, descripcion, categoria, medio, valor, tarjeta_id, rubro_id, creado, creado_por, editado_por, editado FROM movimientos) t) AS movimientos`))!;
+      SELECT id, fecha, mes, tipo, descripcion, categoria, medio, valor, tarjeta_id, rubro_id, creado, creado_por, editado_por, editado FROM movimientos) t) AS movimientos`))!;
 
   const config = { saldo_inicial: 0 } as Record<string, unknown>;
   for (const c of r.config) config[c.clave] = CONFIG_NUMERICA.includes(c.clave as keyof Config) ? Number(c.valor) || 0 : c.valor;
@@ -168,9 +172,10 @@ export async function crearRubro(b: DatosRubro & Fila): Promise<number> {
     // Viajes, eventos y deudas son de unos meses; lo demás se repite salvo que se diga lo contrario.
     const recurrente = 'recurrente' in b ? !!b.recurrente : !['evento', 'deuda'].includes(cat.seccion);
     const comparte = await cupoCompartido(null, b.cupo_de);
-    const id = await insertar('INSERT INTO rubros (categoria_id, nombre, orden, saldo, saldo_usd, tasa, cupo, cupo_de, recurrente, icono, dia_corte, dia_pago, control) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    const porDia = porDiaDe(b.por_dia);
+    const id = await insertar('INSERT INTO rubros (categoria_id, nombre, orden, saldo, saldo_usd, tasa, cupo, cupo_de, recurrente, icono, dia_corte, dia_pago, control, por_dia, dias_cobro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       categoria, texto(b.nombre, 120) || 'Nuevo rubro', await siguienteOrden('rubros'), montoONulo(b.saldo), montoONulo(b.saldo_usd), montoONulo(b.tasa),
-      comparte ? null : montoONulo(b.cupo), comparte, recurrente ? 1 : 0, icono(b.icono), diaDelMes(b.dia_corte), diaDelMes(b.dia_pago), controlDe(b.control));
+      comparte ? null : montoONulo(b.cupo), comparte, recurrente ? 1 : 0, icono(b.icono), diaDelMes(b.dia_corte), diaDelMes(b.dia_pago), controlDe(b.control), porDia, porDia ? diasCobroDe(b.dias_cobro) : null);
     await escribirValores(id, (b.valores as Record<string, unknown>) ?? {}, b.autos);
     await registrar(tipoDeSeccion(cat.seccion), `agregó ${ARTICULO[cat.seccion] ?? 'el rubro'} «${texto(b.nombre, 120) || 'Nuevo rubro'}»`);
     return id;
@@ -203,11 +208,15 @@ export async function actualizarRubro(id: number, b: DatosRubro & Fila) {
     if ('recurrente' in b) await ejecutar('UPDATE rubros SET recurrente = ? WHERE id = ?', b.recurrente ? 1 : 0, id);
     if ('icono' in b) await ejecutar('UPDATE rubros SET icono = ? WHERE id = ?', icono(b.icono), id);
     if ('control' in b) await ejecutar('UPDATE rubros SET control = ? WHERE id = ?', controlDe(b.control), id);
+    if ('por_dia' in b) {
+      const porDia = porDiaDe(b.por_dia);
+      await ejecutar('UPDATE rubros SET por_dia = ?, dias_cobro = ? WHERE id = ?', porDia, porDia ? diasCobroDe(b.dias_cobro) : null, id);
+    }
     if (b.valores) await escribirValores(id, b.valores as Record<string, unknown>, b.autos);
     const r = await rubroConSeccion(id);
     const NOMBRES: Record<string, string> = {
       nombre: 'nombre', categoria_id: 'categoría', saldo: 'saldo', saldo_usd: 'saldo en dólares', tasa: 'interés', cupo: 'cupo',
-      cupo_de: 'cupo compartido', dia_corte: 'día de corte', dia_pago: 'día de pago', recurrente: 'frecuencia', icono: 'ícono', control: 'fijo o flexible', valores: 'montos',
+      cupo_de: 'cupo compartido', dia_corte: 'día de corte', dia_pago: 'día de pago', recurrente: 'frecuencia', icono: 'ícono', control: 'fijo o flexible', por_dia: 'valor por día', dias_cobro: 'días de cobro', valores: 'montos',
     };
     const cambios = Object.keys(NOMBRES).filter(k => k in b && (b as Fila)[k] !== undefined).map(k => NOMBRES[k]);
     if (r) await registrar(tipoDeSeccion(r.seccion), `editó ${ARTICULO[r.seccion] ?? 'el rubro'} «${r.nombre}»`, cambios.length ? `Cambió: ${cambios.join(', ')}` : '', `rubro:${id}`);
@@ -419,10 +428,12 @@ export async function borrarGrupo(listaId: number, nombre: unknown) {
 /* ---------- Tablas simples: movimientos e ítems de listas ---------- */
 const TABLAS = {
   movimientos: {
-    cols: ['fecha', 'tipo', 'descripcion', 'categoria', 'medio', 'valor', 'tarjeta_id', 'rubro_id'],
+    cols: ['fecha', 'mes', 'tipo', 'descripcion', 'categoria', 'medio', 'valor', 'tarjeta_id', 'rubro_id'],
     async validar(r: Fila) {
       if ('tipo' in r && r.tipo !== 'ingreso' && r.tipo !== 'egreso') throw new Error('Tipo no válido');
       if ('fecha' in r && !/^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha))) throw new Error('Fecha no válida');
+      // Mes del presupuesto en que cuenta (AAAA-MM). Sin mes, la base toma el de la fecha.
+      if ('mes' in r && r.mes && !/^\d{4}-\d{2}$/.test(String(r.mes))) throw new Error('Mes no válido');
       if (r.tarjeta_id != null && !(await una('SELECT 1 FROM rubros WHERE id = ?', Number(r.tarjeta_id)))) throw new Error('Tarjeta no encontrada');
       if (r.rubro_id != null && !(await una('SELECT 1 FROM rubros WHERE id = ?', Number(r.rubro_id)))) throw new Error('Ítem del presupuesto no encontrado');
     },
@@ -447,7 +458,7 @@ async function limpiar(t: TablaSimple, body: Fila) {
   // Sin tarjeta (o medio distinto de tarjeta de crédito) = nulo
   if ('tarjeta_id' in r) r.tarjeta_id = Number(r.tarjeta_id) > 0 ? Number(r.tarjeta_id) : null;
   if ('rubro_id' in r) r.rubro_id = Number(r.rubro_id) > 0 ? Number(r.rubro_id) : null;
-  for (const k of ['descripcion', 'categoria', 'producto', 'medio', 'fecha', 'tipo', 'estado']) if (k in r) r[k] = texto(r[k]);
+  for (const k of ['descripcion', 'categoria', 'producto', 'medio', 'fecha', 'mes', 'tipo', 'estado']) if (k in r) r[k] = texto(r[k]);
   await def.validar(r);
   return r;
 }
@@ -552,6 +563,10 @@ export async function agregarPeriodo(posicion: 'anterior' | 'siguiente' = 'sigui
       LEFT JOIN valores v ON v.rubro_id = r.id AND v.periodo_id = ?::text
     `, id, id, ultimo.id);
     for (const c of cuotas) await ejecutar('UPDATE valores SET valor = ? WHERE rubro_id = ? AND periodo_id = ?', c.valor, c.rubro, id);
+    // Ingresos diarios: el mes nuevo vale lo del día × sus días de cobro (no lo mismo que el mes anterior).
+    for (const r of e.rubros.filter(x => x.recurrente && (x.por_dia ?? 0) > 0)) {
+      await ejecutar('UPDATE valores SET valor = ? WHERE rubro_id = ? AND periodo_id = ?', Math.round(r.por_dia! * diasDeCobro(id, r.dias_cobro)), r.id, id);
+    }
     await registrar('plan', `agregó ${etiquetaMes(id)} al final del plan`);
   });
 }
@@ -718,9 +733,9 @@ export async function importar(e: Estado & { mercado?: Omit<ItemLista, 'lista_id
     for (const [i, x] of e.rubros.entries()) {
       const c = cat.get(Number(x.categoria_id));
       if (!c) continue;
-      rub.set(Number(x.id), await insertar('INSERT INTO rubros (categoria_id, nombre, orden, saldo_usd, saldo, tasa, cupo, recurrente, icono, dia_corte, dia_pago, control) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      rub.set(Number(x.id), await insertar('INSERT INTO rubros (categoria_id, nombre, orden, saldo_usd, saldo, tasa, cupo, recurrente, icono, dia_corte, dia_pago, control, por_dia, dias_cobro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         c, texto(x.nombre, 120), i, montoONulo(x.saldo_usd), montoONulo(x.saldo), montoONulo(x.tasa), montoONulo(x.cupo), x.recurrente === false ? 0 : 1, icono(x.icono),
-        diaDelMes(x.dia_corte), diaDelMes(x.dia_pago), controlDe(x.control)));
+        diaDelMes(x.dia_corte), diaDelMes(x.dia_pago), controlDe(x.control), porDiaDe(x.por_dia), porDiaDe(x.por_dia) ? diasCobroDe(x.dias_cobro) : null));
     }
     // El cupo compartido se enlaza después: la deuda principal puede venir más abajo
     for (const x of e.rubros) {
