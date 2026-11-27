@@ -1,7 +1,7 @@
 'use client';
 import { ArrowDownLeft, ArrowUpRight, CreditCard, Minus, Plus, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
-import { ComoVaElMes } from '@/components/plan-vs-real';
+import { ComoVaElMes } from '@/components/como-va-mes';
 import { useDatos } from '@/components/proveedor';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import { ConDatos } from '@/components/shell';
@@ -10,9 +10,10 @@ import { Estadistica, FilaMovimiento, MontoHeroe } from '@/components/ui/datos';
 import { EncabezadoPantalla, Tarjeta, Vacio } from '@/components/ui/estructura';
 import { Segmentado } from '@/components/ui/segmentado';
 import { AvisoMesFuera } from '@/components/aviso-mes';
-import { planVsReal } from '@/lib/calculos';
+import { planVsReal, recibidoPorRubro } from '@/lib/calculos';
 import { etiquetaMes, mesesFueraDelPlan } from '@/lib/meses';
-import { cop, delta, fechaLarga } from '@/lib/formato';
+import { cop, delta, fechaLarga, numero } from '@/lib/formato';
+import { cx } from '@/components/ui/botones';
 import { iconoDe } from '@/lib/iconos';
 import type { Movimiento } from '@/lib/tipos';
 import { quienFue } from '@/lib/miembros';
@@ -34,6 +35,9 @@ function VistaMovimientos() {
   const lista = r.movs.filter(m => filtro === 'todos' || m.tipo === filtro);
   const conTarjeta = r.movs.filter(m => m.tipo === 'egreso' && m.medio === 'Tarjeta de crédito').reduce((s, m) => s + m.valor, 0);
   const fuera = mesesFueraDelPlan(estado);
+  // Si se cumple lo que falta del plan: entra lo que falta por recibir y sale lo que falta por gastar
+  const porRecibir = [...recibidoPorRubro(estado, periodoId).values()].reduce((s, x) => s + x.pendiente, 0);
+  const quedaria = r.ingresos + porRecibir - r.egresos - r.pendiente;
 
   const porDia = new Map<string, Movimiento[]>();
   for (const m of lista) porDia.set(m.fecha, [...(porDia.get(m.fecha) ?? []), m]);
@@ -60,6 +64,20 @@ function VistaMovimientos() {
             <SelectorPeriodo />
             <MontoHeroe centrado etiqueta={`Balance real de ${fila?.periodo.etiqueta ?? ''}`} valor={r.ingresos - r.egresos}
               detalle={`${r.movs.length} ${r.movs.length === 1 ? 'movimiento registrado' : 'movimientos registrados'}`} />
+            {fila && (
+              <div className="w-full rounded-2xl bg-surface p-3 text-center shadow-card lg:bg-surface-2 lg:shadow-none"
+                aria-label={`Si siguen el plan, al cierre les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${numero(Math.abs(quedaria))} pesos`}>
+                <p className="text-[12px] font-medium text-muted">Si siguen el plan, al cierre de {fila.periodo.etiqueta} les {Math.round(quedaria) < 0 ? 'faltaría' : 'quedaría'}</p>
+                <p className={cx('mt-0.5 text-[24px] font-bold leading-tight tracking-tight', Math.round(quedaria) < 0 ? 'text-neg-text' : 'text-ink')}>
+                  {Math.round(quedaria) < 0 ? '−' : ''}{cop(Math.abs(quedaria))}
+                </p>
+                <p className="mt-1 text-[12px] text-muted">
+                  {porRecibir > 0 || r.pendiente > 0
+                    ? <>Faltan por recibir <b className="font-semibold text-pos-text">+{cop(porRecibir)}</b> y por gastar <b className="font-semibold text-neg-text">−{cop(r.pendiente)}</b></>
+                    : 'Ya se recibió y se gastó todo lo del plan'}
+                </p>
+              </div>
+            )}
             <div className="flex gap-2">
               <PastillaSuave icono={Plus} tono="pos" onClick={() => abrirRegistro(null, 'ingreso')}>Ingreso</PastillaSuave>
               <PastillaSuave icono={Minus} tono="neg" onClick={() => abrirRegistro(null, 'egreso')}>Egreso</PastillaSuave>
