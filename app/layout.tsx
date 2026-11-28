@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
 import { RegistrarSW } from '@/components/registrar-sw';
+import { SesionDesdeEnlace } from '@/components/sesion-desde-enlace';
 import './globals.css';
 import { scriptTono } from '@/lib/tono';
 
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh bg-bg font-sans text-ink antialiased">
         {children}
+        <SesionDesdeEnlace />
         <RegistrarSW />
       </body>
     </html>

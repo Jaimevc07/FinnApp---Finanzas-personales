@@ -130,8 +130,10 @@ que abre la sesión en el servidor (funciona aunque el correo se abra en otro di
 2. **Plantillas** (*Authentication → Emails → Templates*): pega las de `supabase/plantillas-correo/`.
    - *Confirm signup* → `confirmar-cuenta.html` · asunto «Confirma tu cuenta de Finanzas Hogar»
    - *Reset password* → `recuperar-contrasena.html` · asunto «Crea una contraseña nueva para Finanzas Hogar»
-3. **URLs** (*Authentication → URL Configuration*): *Site URL* = el dominio de Vercel; en
-   *Redirect URLs* agrega `https://<tu-dominio>/auth/confirmar` y `http://localhost:3000/auth/confirmar`.
+3. **URLs** (*Authentication → URL Configuration*): *Site URL* = el dominio de Vercel (nunca
+   `localhost`: si un enlace no está en la lista, Supabase manda a la persona a la *Site URL*); en
+   *Redirect URLs* agrega `https://<tu-dominio>/**` y `http://localhost:3000/**`. Si el correo llega
+   con la plantilla de Supabase, la app igual toma la sesión del enlace (`components/sesion-desde-enlace.tsx`).
 4. *Sign In / Providers → Email*: "Confirm email" activado y "Allow new users to sign up" **activado**
    (las cuentas nuevas de los enlaces de invitación se crean con registro normal; sin un enlace nadie
    entra a la app aunque se registre).
