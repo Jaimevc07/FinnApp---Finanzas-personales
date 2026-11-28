@@ -85,6 +85,10 @@ type Ctx = {
   registro: Registro;
   abrirRegistro: (m?: Partial<Movimiento> | null, tipo?: TipoMovimiento) => void;
   cerrarRegistro: () => void;
+  /** Recibo de un movimiento (se guarda el id: muestra siempre los datos actuales). Desde ahí se edita. */
+  recibo: { abierto: boolean; id: number | null };
+  verRecibo: (id: number) => void;
+  cerrarRecibo: () => void;
 };
 
 const Contexto = createContext<Ctx | null>(null);
@@ -132,6 +136,10 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
   const [avisoAccion, setAvisoAccion] = useState<AccionAviso | null>(null);
   const [periodoId, setPeriodoCrudo] = useState('');
   const [registro, setRegistro] = useState<Registro>({ abierto: false, movimiento: null, tipo: 'egreso' });
+  const [recibo, setRecibo] = useState<{ abierto: boolean; id: number | null }>({ abierto: false, id: null });
+  // El id se conserva al cerrar, para que la hoja muestre el recibo mientras anima su salida
+  const verRecibo = useCallback((id: number) => setRecibo({ abierto: true, id }), []);
+  const cerrarRecibo = useCallback(() => setRecibo(r => ({ ...r, abierto: false })), []);
   const temporizadores = useRef(new Map<string, { t: ReturnType<typeof setTimeout>; fn: () => Promise<unknown> }>());
   const tAviso = useRef<ReturnType<typeof setTimeout>>(undefined);
   // El cuaderno de esta pestaña se fija al abrirla: aunque otra pestaña elija otro, esta sigue en el suyo.
@@ -339,7 +347,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     else diferir(`celda:${rubroId}:${pid}`, () => pedir('PUT', 'celdas', body));
   }, [bloqueado, diferir, pedir, setEstado]);
 
-  const valor = useMemo<Omit<Ctx, 'estado' | 'conexion' | 'aviso' | 'avisoAccion' | 'periodoId' | 'filas' | 'fila' | 'registro' | 'puedeEditar' | 'esPropietario' | 'refrescar' | 'refrescando'>>(() => ({
+  const valor = useMemo<Omit<Ctx, 'estado' | 'conexion' | 'aviso' | 'avisoAccion' | 'periodoId' | 'filas' | 'fila' | 'registro' | 'recibo' | 'verRecibo' | 'cerrarRecibo' | 'puedeEditar' | 'esPropietario' | 'refrescar' | 'refrescando'>>(() => ({
     avisar,
     setPeriodoId,
     setConfig,
@@ -412,7 +420,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
 
   return (
     <Contexto.Provider value={{
-      ...valor, estado, conexion, aviso, avisoAccion, periodoId, filas, fila, registro, puedeEditar, esPropietario: permiso === 'propietario',
+      ...valor, estado, conexion, aviso, avisoAccion, periodoId, filas, fila, registro, recibo, verRecibo, cerrarRecibo, puedeEditar, esPropietario: permiso === 'propietario',
       refrescar, refrescando,
     }}>
       <ProveedorSoloLectura value={!!estado && !puedeEditar}>{children}</ProveedorSoloLectura>

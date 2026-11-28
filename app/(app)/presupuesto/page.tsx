@@ -432,7 +432,7 @@ function ValorMes({ rubro, periodoId, onCambio }: { rubro: Rubro; periodoId: str
 
 /** Ingresos de Movimientos de esta categoría en el mes: así se ve lo que de verdad entró. */
 function IngresosRegistrados({ categoria }: { categoria: string }) {
-  const { estado, periodoId, fila, abrirRegistro } = useDatos();
+  const { estado, periodoId, fila, abrirRegistro, verRecibo } = useDatos();
   const movs = movimientosDe(estado, periodoId).filter(m => m.tipo === 'ingreso' && m.categoria === categoria);
   if (!movs.length) return null;
   return (
@@ -443,7 +443,7 @@ function IngresosRegistrados({ categoria }: { categoria: string }) {
       <ul className="flex flex-col">
         {movs.map(m => (
           <li key={m.id}>
-            <button type="button" onClick={() => abrirRegistro(m)}
+            <button type="button" onClick={() => verRecibo(m.id)}
               className="foco flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-1 text-left hover:brightness-95">
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-medium text-ink">{m.descripcion}</span>

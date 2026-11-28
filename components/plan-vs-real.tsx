@@ -70,7 +70,7 @@ export function EstadoCategoria({ f, corto }: { f: PlanVsReal; corto?: boolean }
 
 /** Gastos del mes que no tienen ítem del presupuesto: van al final de la categoría, solo en ese mes. */
 export function GastosExtra({ f, mes, className }: { f: PlanVsReal; mes: string; className?: string }) {
-  const { abrirRegistro, puedeEditar } = useDatos();
+  const { verRecibo, puedeEditar } = useDatos();
   if (!f.movsSinItem.length) return null;
   return (
     <div className={cx('rounded-2xl bg-neg-soft p-3', className)}>
@@ -79,12 +79,12 @@ export function GastosExtra({ f, mes, className }: { f: PlanVsReal; mes: string;
         <b className="font-semibold tabular-nums text-neg-text">−{cop(f.sinItem)}</b>
       </p>
       <p className="mt-0.5 text-[11px] text-ink-2">
-        No estaba en el presupuesto.{puedeEditar && f.items.length > 0 ? ' Si era de un ítem, tócalo y elígelo.' : ''}
+        No estaba en el presupuesto.{puedeEditar && f.items.length > 0 ? ' Si era de un ítem, tócalo, edítalo y elígelo.' : ''}
       </p>
       <ul className="mt-1 flex flex-col">
         {f.movsSinItem.map(m => (
           <li key={m.id}>
-            <button type="button" onClick={() => abrirRegistro(m)}
+            <button type="button" onClick={() => verRecibo(m.id)}
               className="foco flex min-h-11 w-full items-center gap-2 rounded-xl px-1 text-left hover:brightness-95">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium text-ink">{m.descripcion || m.categoria}</span>

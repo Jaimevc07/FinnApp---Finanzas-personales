@@ -302,7 +302,7 @@ function BloqueCupo({ c }: { c: CupoTarjeta }) {
  * corte entra en ese extracto; después del corte, en el siguiente.
  */
 function ComprasDelMes({ tarjeta }: { tarjeta: Rubro }) {
-  const { estado, periodoId, abrirRegistro } = useDatos();
+  const { estado, periodoId, abrirRegistro, verRecibo } = useDatos();
   const t = tarjetaPrincipal(estado, tarjeta);
   const { compras, total, porMesPago } = comprasDeTarjeta(estado, t.id, periodoId);
   const conFechas = !!(t.dia_corte && t.dia_pago);
@@ -318,7 +318,7 @@ function ComprasDelMes({ tarjeta }: { tarjeta: Rubro }) {
         <ul className="mt-2 flex flex-col divide-y divide-line">
           {compras.map(m => (
             <li key={m.id}>
-              <button type="button" onClick={() => abrirRegistro(m)} className="foco -mx-1 flex w-[calc(100%+0.5rem)] items-start gap-2 rounded-lg px-1 py-2 text-left hover:bg-surface-2">
+              <button type="button" onClick={() => verRecibo(m.id)} className="foco -mx-1 flex w-[calc(100%+0.5rem)] items-start gap-2 rounded-lg px-1 py-2 text-left hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-medium text-ink">{m.descripcion}</span>
                   <span className="block truncate text-muted">{fechaCorta(m.fecha)} · {m.categoria}</span>

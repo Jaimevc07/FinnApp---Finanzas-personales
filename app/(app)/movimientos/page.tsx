@@ -37,7 +37,7 @@ function FiltroTipo({ valor, onChange, className }: { valor: Filtro; onChange: (
 }
 
 function VistaMovimientos() {
-  const { estado, periodoId, fila, abrirRegistro } = useDatos();
+  const { estado, periodoId, fila, abrirRegistro, verRecibo } = useDatos();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const r = planVsReal(estado, periodoId, fila);
   const lista = r.movs.filter(m => filtro === 'todos' || m.tipo === filtro);
@@ -158,7 +158,7 @@ function VistaMovimientos() {
                           tipo={m.tipo}
                           icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
                           color={colorCategoria(m.categoria, estado.categorias)}
-                          onClick={() => abrirRegistro(m)}
+                          onClick={() => verRecibo(m.id)}
                         />
                       ))}
                     </div>

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import { Aurora } from './aurora';
 import { HojaRegistro } from './hoja-registro';
+import { HojaRecibo } from './recibo';
 import { TirarParaActualizar } from './tirar-para-actualizar';
 import { BarraLateral, NavegacionInferior } from './navegacion';
 import { useFinanzas } from './proveedor';
@@ -49,6 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <NavegacionInferior />
       <TirarParaActualizar />
       <HojaRegistro />
+      <HojaRecibo />
       <Suspense>
         <AbrirDesdeAtajo />
       </Suspense>

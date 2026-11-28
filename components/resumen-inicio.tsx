@@ -23,7 +23,7 @@ const VISIBLES = 10;
 
 /** Todos los movimientos del mes seleccionado, en Inicio. */
 export function MovimientosDelMes() {
-  const { estado, periodoId, fila, abrirRegistro, puedeEditar } = useDatos();
+  const { estado, periodoId, fila, abrirRegistro, verRecibo, puedeEditar } = useDatos();
   const [todos, setTodos] = useState(false);
   // Lo último que se registró primero (por cuándo se anotó, no por la fecha del movimiento); sin esa marca, por id
   const movs = [...movimientosDe(estado, periodoId)].sort((a, b) => (b.creado ?? '').localeCompare(a.creado ?? '') || b.id - a.id);
@@ -56,7 +56,7 @@ export function MovimientosDelMes() {
                   tipo={m.tipo}
                   icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
                           color={colorCategoria(m.categoria, estado.categorias)}
-                  onClick={() => abrirRegistro(m)}
+                  onClick={() => verRecibo(m.id)}
                 />
               </li>
             ))}
