@@ -1,11 +1,13 @@
 'use client';
-// Barra lateral (escritorio) y barra inferior con FAB (móvil).
+// Barra lateral (escritorio) y barra flotante con el botón de registrar (móvil).
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { ArrowLeftRight, BookOpen, Calculator, ChevronsUpDown, Eye, House, Plus, RefreshCw, Settings, ShoppingBasket, Target, type LucideIcon } from 'lucide-react';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
 import { Marca } from './ui/marca';
+import { tonoDeRuta } from '@/lib/tono';
 
 type Destino = { href: string; etiqueta: string; corta: string; icono: LucideIcon };
 
@@ -61,7 +63,7 @@ export function BarraLateral() {
         <button
           type="button"
           onClick={() => abrirRegistro()}
-          className="foco mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-accent-fill text-[14px] font-bold text-accent-ink transition hover:bg-accent-fill-hover active:scale-[0.98]"
+          className="foco mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent-fill text-[14px] font-bold text-accent-ink transition hover:bg-accent-fill-hover active:scale-[0.98]"
         >
           <Plus className="size-[18px]" strokeWidth={2.4} /> Registrar movimiento
         </button>
@@ -80,12 +82,12 @@ export function BarraLateral() {
               href={d.href}
               aria-current={on ? 'page' : undefined}
               className={cx(
-                'foco flex h-11 items-center gap-3 rounded-2xl px-3 text-[14px] font-semibold transition',
-                // Seleccionado: naranja suave (nunca un bloque negro junto al botón naranja)
-                on ? 'bg-accent-soft text-ink' : 'text-ink-2 hover:bg-surface-2',
+                'foco flex h-11 items-center gap-3 rounded-full px-4 text-[14px] font-semibold transition',
+                // Seleccionado: píldora neutra (negra en claro, blanca en oscuro), como en la barra flotante del celular
+                on ? 'bg-ink text-on-ink' : 'text-ink-2 hover:bg-surface-2',
               )}
             >
-              <d.icono className={cx('size-[19px]', on && 'text-accent-strong')} strokeWidth={on ? 2.2 : 1.8} />
+              <d.icono className="size-[19px]" strokeWidth={on ? 2.2 : 1.8} />
               {d.etiqueta}
             </Link>
           );
@@ -103,54 +105,74 @@ export function BarraLateral() {
   );
 }
 
-// En el celular, Movimientos va junto a Inicio (se usa más) y Presupuesto pasa al otro lado del botón +
-const MOVIL = [DESTINOS[0], DESTINOS[2], null, DESTINOS[1], DESTINOS[3]];
+// En el celular: Inicio, Movimientos, Presupuesto y Plan en una píldora flotante; al lado, el botón de registrar
+const MOVIL = [DESTINOS[0], DESTINOS[2], DESTINOS[1], DESTINOS[3]];
 
+/** Barra flotante: píldora oscura con el destino activo en una píldora clara (ícono + nombre) y el botón + aparte.
+ *  Al cambiar de pestaña la píldora clara se encoge en la anterior y crece en la nueva (ancho y nombre con fundido),
+ *  y se marca al tocar, sin esperar a que cargue la ruta. */
 export function NavegacionInferior() {
   const path = usePathname();
-  const { abrirRegistro, puedeEditar, estado } = useFinanzas();
+  const { abrirRegistro, puedeEditar, estado, registro } = useFinanzas();
+  // Destino tocado mientras la ruta carga: se ve activo de inmediato
+  const [tocado, setTocado] = useState<string | null>(null);
+  useEffect(() => { setTocado(null); }, [path]);
+  const actual = tocado ?? MOVIL.find(d => activo(path, d.href))?.href;
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-[480px] grid-cols-5 items-center px-2">
-        {MOVIL.map((d, i) =>
-          d ? (
-            <li key={d.href} className="flex justify-center">
-              <Link
-                href={d.href}
-                aria-current={activo(path, d.href) ? 'page' : undefined}
-                className={cx(
-                  'foco relative flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-2xl text-[10.5px] font-semibold',
-                  activo(path, d.href) ? 'text-ink' : 'text-muted',
-                )}
-              >
-                <d.icono className="size-[22px]" strokeWidth={activo(path, d.href) ? 2.2 : 1.8} />
-                {d.corta}
-                {activo(path, d.href) && <span className="absolute -top-1 size-1 rounded-full bg-accent" aria-hidden />}
-              </Link>
-            </li>
-          ) : (
-            <li key={i} className="flex justify-center">
-              {!puedeEditar && estado ? (
-                <span className="flex flex-col items-center gap-0.5 text-[10.5px] font-semibold text-muted" title="Este cuaderno es de solo lectura para ti">
-                  <Eye className="size-[22px]" strokeWidth={1.8} /> Solo ver
-                </span>
-              ) : (
-              <button
-                type="button"
-                onClick={() => abrirRegistro()}
-                aria-label="Registrar movimiento"
-                className="foco -mt-7 grid size-14 place-items-center rounded-full bg-accent-fill text-accent-ink shadow-fin ring-4 ring-bg transition active:scale-95"
-              >
-                <Plus className="size-7" strokeWidth={2.4} />
-              </button>
-              )}
-            </li>
-          ),
+      <div className="pointer-events-auto mx-auto flex max-w-[420px] items-center gap-2">
+        <ul className="grano relative flex h-[60px] min-w-0 flex-1 items-center gap-1 rounded-full bg-[var(--fin-from)]/90 p-1.5 shadow-fin backdrop-blur-xl">
+          {MOVIL.map(d => {
+            const on = d.href === actual;
+            return (
+              <li key={d.href} className={cx('flex min-w-12 basis-12 transition-[flex-grow] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none', on ? 'grow' : 'grow-0')}>
+                <Link
+                  href={d.href}
+                  onClick={() => { if (!activo(path, d.href)) { setTocado(d.href); document.documentElement.dataset.tono = tonoDeRuta(d.href); } }}
+                  aria-current={on ? 'page' : undefined}
+                  aria-label={d.etiqueta}
+                  title={d.etiqueta}
+                  className={cx(
+                    'foco flex h-12 w-full min-w-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-bold transition-[background-color,color,padding,transform] duration-300 ease-out active:scale-[0.95]',
+                    on ? 'bg-fin-ink px-3.5 text-[var(--fin-from)]' : 'text-fin-muted hover:text-fin-ink',
+                  )}
+                >
+                  <d.icono className="size-[21px] shrink-0 transition-transform duration-300" strokeWidth={on ? 2.2 : 1.8} />
+                  <span
+                    aria-hidden={!on}
+                    className={cx(
+                      'truncate whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
+                      on ? 'ml-2 max-w-[120px] opacity-100 delay-75' : 'ml-0 max-w-0 opacity-0',
+                    )}
+                  >
+                    {d.corta}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {!puedeEditar && estado ? (
+          <span className="grid size-[60px] shrink-0 place-items-center rounded-full border border-line bg-surface text-muted shadow-card" title="Este cuaderno es de solo lectura para ti" role="img" aria-label="Solo lectura">
+            <Eye className="size-[22px]" strokeWidth={1.8} />
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => abrirRegistro()}
+            aria-label="Registrar movimiento"
+            aria-expanded={registro.abierto}
+            className={cx('fab-gradiente foco grid size-[60px] shrink-0 place-items-center rounded-full transition duration-300 active:scale-95',
+              registro.abierto && 'scale-90')}
+          >
+            {/* Con la hoja abierta el + gira y queda como × */}
+            <Plus className={cx('size-7 transition-transform duration-500 ease-[cubic-bezier(0.2,0.9,0.25,1.4)] motion-reduce:transition-none', registro.abierto && 'rotate-[135deg]')} strokeWidth={2.4} />
+          </button>
         )}
-      </ul>
+      </div>
     </nav>
   );
 }

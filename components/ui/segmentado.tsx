@@ -1,5 +1,5 @@
 'use client';
-// Control segmentado: fondo surface-2, opción activa en surface con sombra.
+// Control segmentado de píldoras: la opción activa va en negro con texto blanco; las demás, en gris suave.
 import { cx } from './botones';
 
 export type OpcionSegmentado<T extends string> = { valor: T; etiqueta: string; tono?: 'pos' | 'neg' };
@@ -8,7 +8,7 @@ export function Segmentado<T extends string>({
   opciones, valor, onChange, etiqueta, className,
 }: { opciones: OpcionSegmentado<T>[]; valor: T; onChange: (v: T) => void; etiqueta: string; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={etiqueta} className={cx('flex rounded-2xl bg-surface-2 p-1', className)}>
+    <div role="radiogroup" aria-label={etiqueta} className={cx('flex gap-1 rounded-full bg-surface-2 p-1', className)}>
       {opciones.map(o => {
         const activo = o.valor === valor;
         return (
@@ -19,12 +19,11 @@ export function Segmentado<T extends string>({
             aria-checked={activo}
             onClick={() => onChange(o.valor)}
             className={cx(
-              'foco h-9 min-w-0 flex-1 truncate rounded-xl px-2 text-[13px] font-semibold transition',
-              activo ? 'bg-surface shadow-card' : 'text-muted hover:text-ink',
-              activo && (o.tono === 'pos' ? 'text-pos-text' : o.tono === 'neg' ? 'text-neg-text' : 'text-ink'),
+              'foco inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-full px-2.5 text-[13px] font-semibold transition active:scale-[0.98]',
+              activo ? 'bg-ink text-on-ink' : 'text-ink-2 hover:bg-surface-3',
             )}
           >
-            {o.etiqueta}
+            <span className="truncate">{o.etiqueta}</span>
           </button>
         );
       })}

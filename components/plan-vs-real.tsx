@@ -152,9 +152,9 @@ function FilaItem({ x }: { x: ItemPlanReal }) {
         {pagado && <Check className="size-3" strokeWidth={3} />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="flex items-baseline justify-between gap-3 text-[13px]">
-          <span className={cx('min-w-0 truncate font-medium', pagado && 'text-ink-2')}>{x.rubro.nombre}</span>
-          <span className="shrink-0 tabular-nums"><b className="font-semibold">{cop(x.real)}</b> <span className="text-muted">de {cop(x.plan)}</span></span>
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+          <span className={cx('min-w-0 font-medium [overflow-wrap:anywhere]', pagado && 'text-ink-2')}>{x.rubro.nombre}</span>
+          <span className="whitespace-nowrap tabular-nums"><b className="font-semibold">{cop(x.real)}</b> <span className="text-muted">de {cop(x.plan)}</span></span>
         </p>
         {!pagado && (
           <div className="mt-1">

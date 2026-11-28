@@ -1,9 +1,9 @@
 'use client';
 // Pre-vista: los cuadernos de la cuenta (cada uno con sus propios datos y su gente), las invitaciones
 // recibidas y crear un cuaderno nuevo. Al elegir uno se entra a la app con sus datos.
-import { BookOpen, ChevronRight, CircleAlert, Clock, LogOut, Mail, Plus, Sparkles, SquareDashed } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, CircleAlert, LogOut, Mail, Plus, Sparkles, SquareDashed } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { cuadernoElegido, elegirCuaderno, olvidarCuaderno } from '@/lib/cuaderno-cliente';
 import { resolverIcono } from '@/lib/iconos';
 import { cuando, primerNombre } from '@/lib/miembros';
@@ -16,6 +16,9 @@ import { Campo, Entrada } from './ui/campos';
 import { Esqueleto, Tarjeta } from './ui/estructura';
 import { Hoja } from './ui/hoja';
 import { Marca } from './ui/marca';
+import { Aurora } from './aurora';
+import { BotonTema } from './boton-tema';
+import { colorCategoria, type ColorCategoria } from '@/lib/colores';
 import { SelectorIcono } from './ui/selector-icono';
 
 type Datos = { yo: { id: string; nombre: string; correo: string }; cuadernos: ResumenCuaderno[]; invitaciones: InvitacionRecibida[] };
@@ -67,21 +70,40 @@ export function PreVistaCuadernos() {
     window.location.href = '/login';
   }
 
+  const personas = datos ? new Set(datos.cuadernos.flatMap(c => c.personas.map(p => p.usuario_id))).size : 0;
+  const n = datos?.cuadernos.length ?? 0;
+  // El último que abriste va primero (bloque grande); los demás, en su orden
+  const ordenados = datos ? [...datos.cuadernos].sort((a, b) => Number(b.id === ultimo) - Number(a.id === ultimo)) : [];
+
   return (
     <main className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pb-16 md:max-w-[760px] lg:max-w-[1040px]">
+      <Aurora />
       <header className="flex items-center gap-3 pt-[max(env(safe-area-inset-top),16px)] pb-2 lg:pt-8">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-ink"><Marca className="size-6" claro /></span>
-        <p className="min-w-0 flex-1 text-[15px] font-bold tracking-tight">Finanzas Hogar</p>
-        {datos && <Avatar nombre={datos.yo.nombre} className="size-10" />}
+        {datos
+          ? <Avatar nombre={datos.yo.nombre} className="size-11" />
+          : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink"><Marca className="size-6" claro /></span>}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[22px] leading-tight font-bold tracking-tight lg:text-[26px]">{datos ? `Hola, ${primerNombre(datos.yo.nombre)}` : 'Hola'}</p>
+          <p className="mt-0.5 truncate text-[12px] text-muted lg:text-[13px]">Finanzas Hogar · <b className="font-semibold text-ink">elige un cuaderno</b></p>
+        </div>
+        <BotonTema />
         <BotonCircular etiqueta="Cerrar sesión" onClick={salir}><LogOut /></BotonCircular>
       </header>
 
-      <section className="mt-6 lg:mt-10">
-        <p className="text-[13px] text-muted">{datos ? `Hola, ${primerNombre(datos.yo.nombre)}` : 'Hola'}</p>
-        <h1 className="mt-1 text-[28px] leading-tight font-bold tracking-tight lg:text-[36px]">Tus cuadernos</h1>
-        <p className="mt-1 max-w-[520px] text-[14px] text-muted">
-          Cada cuaderno tiene su propio presupuesto, deudas, metas, listas y movimientos, y su propia gente. Elige uno para entrar.
-        </p>
+      {/* Cabecera sutil: título con su dato y la acción a la derecha */}
+      <section className="mt-6 flex items-end justify-between gap-4 lg:mt-10">
+        <div className="min-w-0">
+          <h1 className="text-[20px] leading-tight font-bold tracking-tight lg:text-[24px]">Tus cuadernos</h1>
+          <p className="mt-0.5 text-[13px] text-muted">
+            {datos
+              ? <>{n} {n === 1 ? 'cuaderno' : 'cuadernos'} · {personas} {personas === 1 ? 'persona' : 'personas'}{datos.invitaciones.length > 0 && <> · <b className="font-semibold text-accent-strong">{datos.invitaciones.length} {datos.invitaciones.length === 1 ? 'invitación' : 'invitaciones'}</b></>}</>
+              : 'Cargando…'}
+          </p>
+        </div>
+        <button type="button" onClick={() => setCreando(true)}
+          className="foco inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-on-ink transition hover:opacity-90 active:scale-[0.97]">
+          <Plus className="size-4" strokeWidth={2.4} /> Nuevo
+        </button>
       </section>
 
       {error && (
@@ -113,48 +135,37 @@ export function PreVistaCuadernos() {
         </Tarjeta>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Bento: el último que abriste en grande (2 columnas; en escritorio, 2×2) y los demás alrededor */}
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:auto-rows-[200px] lg:grid-cols-4 lg:gap-4">
         {!datos ? (
-          [0, 1, 2].map(i => <Esqueleto key={i} className="h-[168px] rounded-3xl" />)
+          <>
+            <Esqueleto className="col-span-2 h-[232px] rounded-3xl lg:row-span-2 lg:h-auto" />
+            {[0, 1].map(i => <Esqueleto key={i} className="h-[184px] rounded-3xl lg:h-auto" />)}
+          </>
         ) : (
           <>
-            {datos.cuadernos.map(c => {
-              // Sin ícono elegido: libro (adivinar por el nombre confunde, p. ej. "María" → mar)
-              const Icono = c.icono ? resolverIcono(c.icono, c.nombre, 'book-open') : BookOpen;
-              const visibles = c.personas.slice(0, 4);
-              return (
-                <button key={c.id} type="button" onClick={() => entrar(c.id)} disabled={ocupado !== null}
-                  className={cx('foco group flex min-h-[168px] flex-col rounded-3xl bg-surface p-5 text-left shadow-card transition hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-60',
-                    ultimo === c.id && 'ring-2 ring-accent')}>
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-strong"><Icono className="size-6" /></span>
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-[16px] leading-snug font-semibold">{c.nombre}</p>
-                      <div className="mt-1.5"><InsigniaPermiso permiso={c.permiso} /></div>
-                    </div>
-                    <ChevronRight className="mt-1 size-5 shrink-0 text-muted transition group-hover:translate-x-0.5" />
-                  </div>
-                  <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-                    <div className="flex items-center">
-                      <div className="flex -space-x-2">
-                        {visibles.map(p => <Avatar key={p.usuario_id} nombre={p.nombre} className="size-8 text-[11px] ring-2 ring-surface" />)}
-                      </div>
-                      <span className="ml-2 text-[12px] text-muted">
-                        {c.personas.length === 1 ? 'Solo tú' : `${c.personas.length} personas`}
-                      </span>
-                    </div>
-                    <span className="flex items-center gap-1 text-right text-[11px] text-muted">
-                      {ocupado === c.id ? 'Abriendo…' : ultimo === c.id ? 'El último que abriste' : c.ultimo_cambio ? <><Clock className="size-3" /> {cuando(c.ultimo_cambio)}</> : 'Sin cambios aún'}
-                    </span>
-                  </div>
-                </button>
-              );
+            {ordenados.map((c, i) => {
+              const props = {
+                c,
+                color: colorCategoria(c.nombre, datos.cuadernos),
+                abriendo: ocupado === c.id,
+                deshabilitado: ocupado !== null,
+                onEntrar: () => entrar(c.id),
+              };
+              return i === 0
+                ? <BloqueDestacado key={c.id} {...props} elUltimo={ultimo === c.id} />
+                : <BloqueCuaderno key={c.id} {...props} />;
             })}
+            {/* Vidrio: crear otro cuaderno */}
             <button type="button" onClick={() => setCreando(true)}
-              className="foco flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-line p-5 text-center transition hover:border-accent hover:bg-surface">
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent-fill text-accent-ink"><Plus className="size-6" strokeWidth={2.4} /></span>
-              <span className="text-[15px] font-semibold">Nuevo cuaderno</span>
-              <span className="max-w-[240px] text-[12px] text-muted">Para otro hogar, un viaje, un negocio o lo que quieras llevar aparte</span>
+              className={cx('foco group flex min-h-[184px] min-w-0 flex-col items-start justify-between rounded-3xl border border-line bg-surface/50 p-4 text-left shadow-card backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-surface/80 lg:p-5',
+                // En el celular, si queda solo en su fila (después del grande, un número par de bloques), ocupa las dos columnas
+                (ordenados.length === 0 || ordenados.length % 2 === 1) && 'col-span-2 lg:col-span-1')}>
+              <span className="fab-gradiente grid size-11 place-items-center rounded-2xl transition group-hover:rotate-90"><Plus className="size-5" strokeWidth={2.4} /></span>
+              <span>
+                <span className="block text-[15px] font-bold tracking-tight">Nuevo cuaderno</span>
+                <span className="mt-0.5 block text-[12px] text-muted">Otro hogar, un viaje, un negocio…</span>
+              </span>
             </button>
           </>
         )}
@@ -166,6 +177,80 @@ export function PreVistaCuadernos() {
 
       <HojaNuevoCuaderno abierta={creando} onCerrar={() => setCreando(false)} onCreado={entrar} />
     </main>
+  );
+}
+
+type PropsBloque = {
+  c: ResumenCuaderno; color: ColorCategoria; abriendo: boolean; deshabilitado: boolean; onEntrar: () => void;
+};
+
+/** Sin ícono elegido: libro (adivinar por el nombre confunde, p. ej. "María" → mar) */
+const iconoCuaderno = (c: ResumenCuaderno) => (c.icono ? resolverIcono(c.icono, c.nombre, 'book-open') : BookOpen);
+const tipoCuaderno = (c: ResumenCuaderno) => (c.permiso === 'propietario' ? 'Tuyo' : `Compartido · ${PERMISOS[c.permiso].titulo}`);
+const cuandoCambio = (c: ResumenCuaderno, abriendo: boolean) =>
+  abriendo ? 'Abriendo…' : c.ultimo_cambio ? `Cambió ${cuando(c.ultimo_cambio)}` : 'Sin cambios aún';
+
+function Caras({ c, tam = 'size-7 text-[10px]' }: { c: ResumenCuaderno; tam?: string }) {
+  return (
+    <span className="flex shrink-0 -space-x-2">
+      {c.personas.slice(0, 4).map(p => <Avatar key={p.usuario_id} nombre={p.nombre} className={cx(tam, 'ring-2 ring-white/30')} />)}
+    </span>
+  );
+}
+
+/** Bloque grande: el último cuaderno que abriste (o el primero), a todo color y con "Continuar". */
+function BloqueDestacado({ c, color, abriendo, deshabilitado, onEntrar, elUltimo }: PropsBloque & { elUltimo: boolean }) {
+  const Icono = iconoCuaderno(c);
+  return (
+    <button type="button" onClick={onEntrar} disabled={deshabilitado} aria-label={`Continuar en ${c.nombre}`}
+      className="tapa-color grano foco group relative col-span-2 flex min-h-[232px] min-w-0 flex-col overflow-hidden rounded-3xl p-5 text-left shadow-card transition duration-300 hover:-translate-y-0.5 active:scale-[0.99] disabled:cursor-default lg:row-span-2 lg:p-7"
+      style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
+      {/* Ícono gigante como marca de agua */}
+      <Icono aria-hidden className="pointer-events-none absolute -right-8 -bottom-10 size-56 rotate-12 opacity-[0.13] transition duration-500 group-hover:scale-110 group-hover:rotate-6 lg:size-72" strokeWidth={1.4} />
+      <span className="relative flex items-start justify-between gap-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
+          <span className="size-1.5 rounded-full bg-[var(--sec)]" /> {elUltimo ? 'El último que abriste' : 'Tu cuaderno'}
+        </span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/25"><Icono className="size-6" /></span>
+      </span>
+      <span className="relative mt-auto pt-6">
+        <span className="line-clamp-2 text-[26px] leading-[1.1] font-extrabold tracking-[-0.02em] lg:text-[34px]">{c.nombre}</span>
+        <span className="mt-1.5 block text-[12px] text-white/80 lg:text-[13px]">{tipoCuaderno(c)} · {cuandoCambio(c, abriendo)}</span>
+      </span>
+      <span className="relative mt-5 flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2">
+          <Caras c={c} tam="size-8 text-[11px]" />
+          <span className="truncate text-[12px] font-medium text-white/85">{c.personas.length === 1 ? 'Solo tú' : `${c.personas.length} personas`}</span>
+        </span>
+        <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-bold text-[#111113] shadow-sm transition group-hover:gap-2.5">
+          {abriendo ? 'Abriendo…' : 'Continuar'} <ArrowRight className="size-4" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** Bloque pequeño de color: los demás cuadernos. */
+function BloqueCuaderno({ c, color, abriendo, deshabilitado, onEntrar }: PropsBloque) {
+  const Icono = iconoCuaderno(c);
+  return (
+    <button type="button" onClick={onEntrar} disabled={deshabilitado} aria-label={`Entrar a ${c.nombre}`}
+      className="tapa-color grano foco group relative flex min-h-[184px] min-w-0 flex-col overflow-hidden rounded-3xl p-4 text-left shadow-card transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-default lg:p-5"
+      style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
+      <Icono aria-hidden className="pointer-events-none absolute -right-6 -bottom-6 size-32 rotate-12 opacity-[0.12] transition duration-500 group-hover:scale-110 group-hover:rotate-6" strokeWidth={1.4} />
+      <span className="relative flex items-start justify-between gap-2">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/20 ring-1 ring-white/25"><Icono className="size-5" /></span>
+        <ArrowUpRight className="size-5 shrink-0 opacity-0 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-90" aria-hidden />
+      </span>
+      <span className="relative mt-auto pt-4">
+        <span className="line-clamp-2 text-[15px] leading-snug font-bold tracking-tight lg:text-[16px]">{c.nombre}</span>
+        <span className="mt-0.5 block truncate text-[11px] text-white/75">{tipoCuaderno(c)}</span>
+      </span>
+      <span className="relative mt-3 flex min-w-0 items-center justify-between gap-2">
+        <Caras c={c} tam="size-6 text-[9px]" />
+        <span className="truncate text-[11px] text-white/75">{abriendo ? 'Abriendo…' : c.ultimo_cambio ? cuando(c.ultimo_cambio) : ''}</span>
+      </span>
+    </button>
   );
 }
 

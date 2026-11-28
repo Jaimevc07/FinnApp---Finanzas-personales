@@ -15,6 +15,7 @@ import {
 } from '@/lib/calculos';
 import { cop, delta, fechaCorta, pct } from '@/lib/formato';
 import { iconoDe } from '@/lib/iconos';
+import { colorCategoria } from '@/lib/colores';
 import { OTROS_GASTOS, type Estado } from '@/lib/tipos';
 import { quienFue } from '@/lib/miembros';
 
@@ -24,7 +25,8 @@ const VISIBLES = 10;
 export function MovimientosDelMes() {
   const { estado, periodoId, fila, abrirRegistro, puedeEditar } = useDatos();
   const [todos, setTodos] = useState(false);
-  const movs = movimientosDe(estado, periodoId);
+  // Lo último que se registró primero (por cuándo se anotó, no por la fecha del movimiento); sin esa marca, por id
+  const movs = [...movimientosDe(estado, periodoId)].sort((a, b) => (b.creado ?? '').localeCompare(a.creado ?? '') || b.id - a.id);
   const balance = movs.reduce((s, m) => s + (m.tipo === 'ingreso' ? m.valor : -m.valor), 0);
   const lista = todos ? movs : movs.slice(0, VISIBLES);
   const mes = fila?.periodo.etiqueta ?? '';
@@ -53,6 +55,7 @@ export function MovimientosDelMes() {
                   valor={m.valor}
                   tipo={m.tipo}
                   icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
+                          color={colorCategoria(m.categoria, estado.categorias)}
                   onClick={() => abrirRegistro(m)}
                 />
               </li>

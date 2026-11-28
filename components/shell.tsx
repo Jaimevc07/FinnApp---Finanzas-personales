@@ -1,14 +1,16 @@
 'use client';
 // Estructura de la app: barra lateral, contenido, barra inferior, hoja de registro y avisos.
 import { CloudOff, Eye } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, type ReactNode } from 'react';
+import { Aurora } from './aurora';
 import { HojaRegistro } from './hoja-registro';
 import { TirarParaActualizar } from './tirar-para-actualizar';
 import { BarraLateral, NavegacionInferior } from './navegacion';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
 import { Esqueleto } from './ui/estructura';
+import { tonoDeRuta } from '@/lib/tono';
 
 function AbrirDesdeAtajo() {
   // Atajo del ícono instalado: /movimientos?nuevo=1 abre directamente el registro.
@@ -22,10 +24,16 @@ function AbrirDesdeAtajo() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { aviso, avisoAccion, conexion, estado, puedeEditar } = useFinanzas();
+  // El color de la pestaña: toda la interfaz pasa suave de un tono al otro (@property en globals.css)
+  const path = usePathname();
+  useEffect(() => { document.documentElement.dataset.tono = tonoDeRuta(path); }, [path]);
   return (
     <div className="min-h-dvh lg:flex">
+      <Aurora />
       <BarraLateral />
-      <main className="min-w-0 flex-1 pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-12">
+      {/* overflow-x-clip + relative: nada que se pase de ancho (ni lo posicionado en absoluto) mueve la página de lado;
+          a diferencia de overflow-hidden, no rompe lo sticky */}
+      <main className="relative min-w-0 flex-1 overflow-x-clip pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-12">
         {conexion === 'sin-conexion' && (
           <div className="flex items-center justify-center gap-2 bg-ink px-4 py-2 text-[12px] font-medium text-on-ink">
             <CloudOff className="size-4" /> Sin conexión con el servidor: ves la última copia guardada.
@@ -49,11 +57,11 @@ export function Shell({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:bottom-8"
       >
         {aviso && (
-          <p className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink py-3 pr-2 pl-4 text-[13px] font-medium text-on-ink shadow-fin">
+          <p className="pointer-events-auto flex items-center gap-3 rounded-full bg-ink py-3 pr-2 pl-5 text-[13px] font-medium text-on-ink shadow-fin">
             <span className={cx(!avisoAccion && 'pr-2')}>{aviso}</span>
             {avisoAccion && (
               <button type="button" onClick={avisoAccion.fn}
-                className="foco -my-2 h-10 shrink-0 rounded-xl px-3 font-bold underline underline-offset-2 transition hover:opacity-80">
+                className="foco -my-2 h-10 shrink-0 rounded-full px-3 font-bold underline underline-offset-2 transition hover:opacity-80">
                 {avisoAccion.etiqueta}
               </button>
             )}

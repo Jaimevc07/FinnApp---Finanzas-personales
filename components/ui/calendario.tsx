@@ -40,7 +40,7 @@ export function Calendario({ id, valor, onValor }: { id?: string; valor: string;
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 gap-2">
         <button id={id} type="button" aria-expanded={abierto} onClick={() => setAbierto(a => !a)}
-          className="foco flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-2xl bg-surface-2 px-3.5 text-left transition hover:bg-surface-3">
+          className="foco flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-surface-2 px-3.5 text-left transition hover:bg-surface-3">
           <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
             {etiqueta && <span className="text-accent-strong">{etiqueta} · </span>}
@@ -50,7 +50,7 @@ export function Calendario({ id, valor, onValor }: { id?: string; valor: string;
         </button>
         {[{ f: hoy, t: 'Hoy' }, { f: ayer, t: 'Ayer' }].map(x => (
           <button key={x.t} type="button" aria-pressed={valida === x.f} onClick={() => { onValor(x.f); setAbierto(false); }}
-            className={cx('foco h-12 shrink-0 rounded-2xl px-3.5 text-[13px] font-semibold transition active:scale-[0.97]',
+            className={cx('foco h-[52px] shrink-0 rounded-[18px] px-3.5 text-[13px] font-semibold transition active:scale-[0.97]',
               valida === x.f ? 'bg-accent-soft text-accent-strong ring-2 ring-accent' : 'bg-surface-2 text-ink-2 hover:bg-surface-3')}>
             {x.t}
           </button>

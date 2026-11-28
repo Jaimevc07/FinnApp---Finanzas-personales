@@ -1,5 +1,7 @@
 'use client';
 // Campos de formulario. Fuente de 16 px en móvil para que iOS no haga zoom al enfocar.
+// Un Campo con una sola entrada (clase ctl) se dibuja como una tarjeta gris con la etiqueta pequeña adentro,
+// encima del valor (ver .campo en app/globals.css). Con otro contenido, la etiqueta queda encima.
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { numero } from '@/lib/formato';
@@ -7,12 +9,12 @@ import { cx } from './botones';
 import { useSoloLectura } from './solo-lectura';
 
 export const claseInput =
-  'foco h-12 w-full min-w-0 rounded-2xl border border-transparent bg-surface-2 px-4 text-[16px] text-ink placeholder:text-muted transition focus:border-accent focus:bg-surface lg:text-[15px]';
+  'foco h-[52px] w-full min-w-0 rounded-[18px] border border-transparent bg-surface-2 px-4 text-[16px] text-ink placeholder:text-muted transition focus:border-accent focus:bg-surface lg:text-[15px]';
 
 export function Campo({ etiqueta, ayuda, children, className, htmlFor }: { etiqueta: string; ayuda?: ReactNode; children: ReactNode; className?: string; htmlFor?: string }) {
   return (
-    <div className={cx('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={htmlFor} className="text-[12px] font-semibold text-muted">{etiqueta}</label>
+    <div className={cx('campo flex min-w-0 flex-col gap-1.5', className)}>
+      <label htmlFor={htmlFor} className="pl-1 text-[12px] font-semibold text-muted">{etiqueta}</label>
       {children}
       {ayuda && <p className="text-[12px] text-muted">{ayuda}</p>}
     </div>
@@ -20,12 +22,12 @@ export function Campo({ etiqueta, ayuda, children, className, htmlFor }: { etiqu
 }
 
 export function Entrada({ className, ...rest }: ComponentProps<'input'>) {
-  return <input className={cx(claseInput, className)} {...rest} />;
+  return <input className={cx(claseInput, 'ctl', className)} {...rest} />;
 }
 
 export function Selector({ className, children, ...rest }: ComponentProps<'select'>) {
   return (
-    <select className={cx(claseInput, 'appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10', className)} style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236b6a71%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")' }} {...rest}>
+    <select className={cx(claseInput, 'ctl appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10', className)} style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236b6a71%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")' }} {...rest}>
       {children}
     </select>
   );
@@ -53,7 +55,7 @@ export function EntradaDinero({
         inputMode="numeric"
         autoComplete="off"
         ref={ref}
-        className={cx(claseInput, 'text-right tabular-nums', grande ? 'h-16 pl-10 text-[28px] font-bold tracking-tight' : 'pl-8', limpiable && (grande ? 'pr-14' : 'pr-12'))}
+        className={cx(claseInput, !grande && 'ctl', 'text-right tabular-nums', grande ? 'h-16 pl-10 text-[28px] font-bold tracking-tight' : 'pl-8', limpiable && (grande ? 'pr-14' : 'pr-12'))}
         value={texto}
         onChange={e => {
           const n = Number(e.target.value.replace(/\D/g, '')) || 0;

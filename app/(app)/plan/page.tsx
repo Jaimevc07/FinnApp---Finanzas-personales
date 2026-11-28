@@ -7,6 +7,7 @@ import { useDatos } from '@/components/proveedor';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import { ConDatos } from '@/components/shell';
 import { PastillaSuave, cx } from '@/components/ui/botones';
+import { AccionesHeroe, BarraDato, BotonHeroe, ChipDato, CifraHeroe, EtiquetaHeroe, FilaChips, TarjetaDato } from '@/components/ui/heroe';
 import { Campo, Entrada, EntradaDinero } from '@/components/ui/campos';
 import { Insignia, Medidor, MontoHeroe } from '@/components/ui/datos';
 import { EncabezadoPantalla, Tarjeta, Vacio } from '@/components/ui/estructura';
@@ -62,12 +63,44 @@ function VistaPlan() {
 
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5 lg:col-span-7">
-          <section className="flex flex-col items-center gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
+          <section className="flex relative flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
             <SelectorPeriodo />
-            <MontoHeroe centrado etiqueta={`Deuda pendiente al cierre de ${periodo?.etiqueta ?? ''}`} valor={pendiente}
-              detalle={<>Pagado hasta ese mes: <b className="font-semibold text-ink">{cop(pagado)}</b> · Pagos en el plan: {cop(t.deudaExtinta)}</>} />
-            <Medidor className="max-w-sm" valor={pagado + pendiente ? pagado / (pagado + pendiente) : 0} tono={pendiente <= 0.5 && pagado > 0 ? 'pos' : 'ink'} etiqueta="Avance del plan de deudas" />
+            <div className="flex flex-col gap-3">
+              <EtiquetaHeroe icono={CreditCard}>Deuda pendiente al cierre de {periodo?.etiqueta ?? ''}</EtiquetaHeroe>
+              <CifraHeroe valor={pendiente} negativo={false} de={pagado + pendiente > 0 ? `/ ${copCorto(pagado + pendiente)}` : undefined} />
+              <p className="text-[13px] text-muted">Pagos en el plan: <b className="font-semibold text-ink">{cop(t.deudaExtinta)}</b></p>
+            </div>
+            <FilaChips>
+              <ChipDato tono="pos" valor={copCorto(pagado)} de=" pagado" />
+              <ChipDato tono="ink" valor={deudas.filter(d => d.liquidada).length} de={`/${deudas.length} liquidadas`} />
+            </FilaChips>
+            <AccionesHeroe>
+              <BotonHeroe icono={Plus} onClick={() => setDeuda({ abierta: true, rubro: null })}>Deuda</BotonHeroe>
+              <BotonHeroe variante="secundario" icono={Target} onClick={() => setMeta({ abierta: true, meta: null })}>Meta</BotonHeroe>
+            </AccionesHeroe>
           </section>
+
+          <div className="grid grid-cols-2 gap-3">
+            <TarjetaDato
+              titulo="Avance de deudas"
+              color="turquesa"
+              subtitulo={pendiente <= 0.5 && pagado > 0 ? 'Todo pagado' : 'Del plan de pagos'}
+              valor={pagado + pendiente > 0 ? Math.round((pagado / (pagado + pendiente)) * 100) : 0}
+              unidad="%"
+              tono={pendiente <= 0.5 && pagado > 0 ? 'pos' : undefined}
+              visual={<BarraDato valor={pagado + pendiente ? pagado / (pagado + pendiente) : 0} tono="pos" color={pendiente <= 0.5 && pagado > 0 ? undefined : 'turquesa'} />}
+              etiqueta={`Avance del plan de deudas: pagado ${cop(pagado)} de ${cop(pagado + pendiente)}`}
+            />
+            <TarjetaDato
+              titulo="Metas"
+              color="ambar"
+              subtitulo={metas.length ? `${metas.filter(m => m.cumplida).length} se cumplen` : 'Aún sin metas'}
+              valor={metas.length}
+              unidad={metas.length === 1 ? 'meta' : 'metas'}
+              visual={<BarraDato valor={metas.length ? metas.filter(m => m.cumplida).length / metas.length : 0} color="ambar" />}
+              etiqueta={`${metas.length} metas, ${metas.filter(m => m.cumplida).length} se cumplen con el plan`}
+            />
+          </div>
 
           <Tarjeta
             titulo="Deudas"

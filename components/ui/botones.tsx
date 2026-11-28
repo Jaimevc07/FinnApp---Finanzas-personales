@@ -23,14 +23,14 @@ function Pulsable({ href, className, children, ...rest }: BaseProps) {
   );
 }
 
-/** Ícono circular de 40 px para el encabezado (atrás, historial, ajustes). */
+/** Ícono circular de 44 px para el encabezado (atrás, historial, ajustes). */
 export function BotonCircular({ etiqueta, className, children, ...rest }: BaseProps & { etiqueta: string }) {
   return (
     <Pulsable
       aria-label={etiqueta}
       title={etiqueta}
       className={cx(
-        'foco grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink',
+        'foco grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink',
         'transition hover:bg-surface-2 active:scale-[0.96] [&_svg]:size-[18px]',
         className,
       )}
@@ -54,7 +54,7 @@ export function AccionCircular({ etiqueta, icono: Icono, className, ...rest }: B
 }
 
 const botonBase =
-  'foco inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-[18px]';
+  'foco inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-[18px]';
 
 /** Acción principal de la vista: negro con texto blanco (como "Add to Apple Wallet"). */
 export function BotonPrimario({ className, ...rest }: BaseProps) {

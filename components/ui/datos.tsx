@@ -60,8 +60,9 @@ export function Estadistica({
         )}
         <p className="line-clamp-2 text-[12px] font-medium leading-tight text-muted">{etiqueta}</p>
       </div>
-      <p className={cx('mt-2.5 truncate text-[20px] font-bold tracking-tight lg:text-[22px]', TONOS[tono])}>{valor}</p>
-      {detalle && <div className="mt-1 text-[12px] leading-snug text-muted">{detalle}</div>}
+      {/* En 390 px cada estadística mide ~170 px: el monto baja un punto y, si aún no cabe, pasa a otra línea en vez de cortarse */}
+      <p className={cx('mt-2.5 text-[18px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-[20px] xl:text-[22px]', TONOS[tono])}>{valor}</p>
+      {detalle && <div className="mt-1 text-[12px] leading-snug text-muted [overflow-wrap:anywhere]">{detalle}</div>}
     </div>
   );
 }
@@ -139,8 +140,10 @@ export function Insignia({ children, tono = 'neutro', className }: { children: R
 
 /** Ítem de lista de movimientos: tile con ícono, textos y monto con signo. */
 export function FilaMovimiento({
-  titulo, subtitulo, valor, tipo, icono: Icono, onClick,
-}: { titulo: string; subtitulo?: string; valor: number; tipo: 'ingreso' | 'egreso'; icono?: LucideIcon; onClick?: () => void }) {
+  titulo, subtitulo, valor, tipo, icono: Icono, color, onClick,
+}: { titulo: string; subtitulo?: string; valor: number; tipo: 'ingreso' | 'egreso'; icono?: LucideIcon;
+  /** Tono de la categoría (lib/colores.ts) para el tile del ícono de un egreso */
+  color?: string; onClick?: () => void }) {
   const IconoFinal = Icono ?? (tipo === 'ingreso' ? ArrowDownLeft : ArrowUpRight);
   return (
     <button
@@ -148,7 +151,7 @@ export function FilaMovimiento({
       onClick={onClick}
       className="foco flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left transition hover:bg-surface-2"
     >
-      <span className={cx('grid size-11 shrink-0 place-items-center rounded-2xl', tipo === 'ingreso' ? 'bg-pos-soft text-pos-text' : 'bg-surface-2 text-ink-2')}>
+      <span data-cat={tipo === 'egreso' ? color : undefined} className={cx('grid size-11 shrink-0 place-items-center rounded-2xl', tipo === 'ingreso' ? 'bg-pos-soft text-pos-text' : 'bg-surface-2 text-ink-2')}>
         <IconoFinal className="size-5" strokeWidth={1.9} />
       </span>
       <span className="min-w-0 flex-1">

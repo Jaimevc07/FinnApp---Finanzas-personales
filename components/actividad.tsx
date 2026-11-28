@@ -114,8 +114,8 @@ export function ListaActividad() {
             return (
               <button key={p.usuario_id ?? 'todos'} type="button" role="radio" aria-checked={on} onClick={() => setUsuario(p.usuario_id)}
                 className={cx('foco inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition active:scale-[0.97]',
-                  on ? 'bg-accent-soft text-ink ring-2 ring-accent' : 'bg-surface text-ink-2 shadow-card hover:bg-surface-2')}>
-                {p.usuario_id && <Avatar nombre={p.nombre} className="size-6 text-[10px]" />}
+                  on ? 'bg-ink text-on-ink' : 'bg-surface text-ink-2 shadow-card hover:bg-surface-2')}>
+                {p.usuario_id && <Avatar nombre={p.nombre} className={cx('size-6 text-[10px]', on && 'bg-on-ink! text-ink!')} />}
                 {p.usuario_id ? primerNombre(p.nombre) : p.nombre}
               </button>
             );

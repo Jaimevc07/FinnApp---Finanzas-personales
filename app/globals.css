@@ -5,23 +5,41 @@
   color-scheme: light;
   --bg: #f4f3f0;
   --surface: #ffffff;
-  --surface-2: #eeede9;
-  --surface-3: #e4e3df;
-  --line: #e6e5e1;
+  --surface-2: #efeeea;
+  --surface-3: #e2e1dc;
+  --line: #e4e3de;
   --ink: #111113;
   --ink-2: #3b3b40;
   --muted: #6b6a71;
   --on-ink: #ffffff;
 
-  --accent: #f26411;
-  --accent-strong: #c2410c;
-  --accent-soft: #fff1e8;
-  /* Relleno de botones y del FAB: naranja más profundo para que el texto blanco se lea (4,5:1).
-     Nunca texto negro sobre naranja ni bloques negros junto a rellenos naranjas. */
-  --accent-fill: #cf4a0a;
-  --accent-fill-hover: #b8410a;
+  /* Color de acción y selección: cambia según la pestaña (data-tono en <html>, ver más abajo). Violeta por defecto.
+     Los rellenos (accent-fill) llevan texto accent-ink con contraste ≥ 4,5:1. */
+  --accent: #7357ff;
+  --accent-strong: #5534e6;
+  --accent-soft: #f0edff;
+  --accent-fill: #5b3be8;
+  --accent-fill-hover: #4a2cd6;
   --accent-ink: #ffffff;
 
+  /* Naranja de marca como color secundario (fijo en todas las pestañas): degradados, halos, logo, FAB */
+  --sec: #f26411;
+  --sec-strong: #c2410c;
+  --sec-soft: #fff1e8;
+  --sec-fill: #cf4a0a;
+  --sec-ink: #ffffff;
+  /* Botón de registrar: degradado tono de la pestaña → naranja, ícono blanco */
+  --fab-a: var(--accent-fill);
+  --fab-b: var(--sec-fill);
+  --fab-c: var(--accent-fill);
+  --fab-ink: #ffffff;
+  --fab-borde: rgb(255 255 255 / 0);
+  /* Tapas de libros y carpetas (Tus cuadernos): el color del cuaderno tal cual; en oscuro, más profundo */
+  --tapa-pct: 100%;
+  /* Grano tipo película (clase .grano) y auroras del fondo (components/aurora.tsx) */
+  --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.3 0 0 0 -0.45'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+  --grano-op: 0.07;
+  --aurora-op: 0.5;
   --pos: #0e9f4e;
   --pos-text: #0b7a3b;
   --pos-soft: #e3f6ea;
@@ -35,7 +53,7 @@
   /* Tarjeta oscura tipo crédito: igual en claro y oscuro */
   --fin-from: #1b1b1e;
   --fin-to: #2f2f34;
-  --fin-glow: rgb(242 100 17 / 0.38);
+  --fin-glow: color-mix(in srgb, var(--accent) 40%, transparent);
   --fin-ink: #f5f5f4;
   --fin-muted: #a1a1a8;
   /* Montos sobre la tarjeta oscura (≥ 4,8:1 en ambos temas) */
@@ -45,79 +63,313 @@
   /* La tarjeta de atrás (tarjetas apiladas) */
   --fin-atras: #4a4a50;
 
-  --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 12px 32px -18px rgb(17 17 19 / 0.18);
+  --shadow-card: 0 0 0 1px rgb(17 17 19 / 0.035), 0 1px 2px rgb(17 17 19 / 0.04), 0 12px 32px -18px rgb(17 17 19 / 0.2);
   --shadow-fin: 0 24px 48px -24px rgb(17 17 19 / 0.55);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0b0b0c;
-    --surface: #161618;
-    --surface-2: #1f1f22;
-    --surface-3: #29292d;
-    --line: #2a2a2e;
+    /* Negro puro como la referencia: en OLED ahorra batería y las tarjetas flotan con un hilo claro */
+    --bg: #000000;
+    --surface: #111113;
+    --surface-2: #1b1b1e;
+    --surface-3: #27272b;
+    --line: #232327;
     --ink: #f5f5f4;
     --ink-2: #d4d4d6;
     --muted: #9b9aa1;
     --on-ink: #111113;
-    --accent: #ff7a2e;
-    --accent-strong: #ff8f4d;
-    --accent-soft: #2a1a10;
-    --accent-fill: #ff7a2e;
-    --accent-fill-hover: #ff8f4d;
-    --accent-ink: #111113;
+    --accent: #9b87ff;
+    --accent-strong: #b3a4ff;
+    --accent-soft: #1e1838;
+    --accent-fill: #9b87ff;
+    --accent-fill-hover: #b3a4ff;
+    --accent-ink: #0e0b1f;
+    --sec: #ff7a2e;
+    --sec-strong: #ff8f4d;
+    --sec-soft: #2a1a10;
+    --sec-fill: #ff7a2e;
+    --sec-ink: #111113;
+    /* En oscuro: gris → azul → negro con ícono blanco y un hilo claro (igual en todas las pestañas) */
+    --fab-a: #4b505c;
+    --fab-b: #2563eb;
+    --fab-c: #0a0a0c;
+    --fab-ink: #ffffff;
+    --fab-borde: rgb(255 255 255 / 0.14);
+  --tapa-pct: 62%;
+    --tapa-pct: 62%;
+    --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -0.5'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+    --grano-op: 0.06;
+    --aurora-op: 0.75;
     --pos: #2bc46b;
     --pos-text: #34d27a;
-    --pos-soft: #0f2a1a;
+    --pos-soft: #0f2418;
     --neg: #ff5c61;
     --neg-text: #ff6b70;
-    --neg-soft: #2e1213;
+    --neg-soft: #2a1011;
     --warn: #f5b82e;
     --warn-text: #f5b82e;
-    --warn-soft: #2b220c;
-    --fin-from: #26262a;
-    --fin-to: #0f0f11;
-    --fin-glow: rgb(255 122 46 / 0.32);
-    --fin-atras: #303035;
-    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.6);
-    --shadow-fin: 0 24px 48px -24px rgb(0 0 0 / 0.8);
+    --warn-soft: #261e0a;
+    --fin-from: #1c1c1f;
+    --fin-to: #0c0c0e;
+    --fin-glow: color-mix(in srgb, var(--accent) 34%, transparent);
+    --fin-atras: #2c2c31;
+    --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 40px -24px rgb(0 0 0 / 0.9);
+    --shadow-fin: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.9);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0b0c;
-  --surface: #161618;
-  --surface-2: #1f1f22;
-  --surface-3: #29292d;
-  --line: #2a2a2e;
+  /* Negro puro como la referencia: en OLED ahorra batería y las tarjetas flotan con un hilo claro */
+  --bg: #000000;
+  --surface: #111113;
+  --surface-2: #1b1b1e;
+  --surface-3: #27272b;
+  --line: #232327;
   --ink: #f5f5f4;
   --ink-2: #d4d4d6;
   --muted: #9b9aa1;
   --on-ink: #111113;
-  --accent: #ff7a2e;
-  --accent-strong: #ff8f4d;
-  --accent-soft: #2a1a10;
-  --accent-fill: #ff7a2e;
-  --accent-fill-hover: #ff8f4d;
-  --accent-ink: #111113;
+  --accent: #9b87ff;
+  --accent-strong: #b3a4ff;
+  --accent-soft: #1e1838;
+  --accent-fill: #9b87ff;
+  --accent-fill-hover: #b3a4ff;
+  --accent-ink: #0e0b1f;
+  --sec: #ff7a2e;
+  --sec-strong: #ff8f4d;
+  --sec-soft: #2a1a10;
+  --sec-fill: #ff7a2e;
+  --sec-ink: #111113;
+  /* En oscuro: gris → azul → negro con ícono blanco y un hilo claro (igual en todas las pestañas) */
+  --fab-a: #4b505c;
+  --fab-b: #2563eb;
+  --fab-c: #0a0a0c;
+  --fab-ink: #ffffff;
+  --fab-borde: rgb(255 255 255 / 0.14);
+  --tapa-pct: 62%;
+  --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -0.5'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+  --grano-op: 0.06;
+  --aurora-op: 0.75;
   --pos: #2bc46b;
   --pos-text: #34d27a;
-  --pos-soft: #0f2a1a;
+  --pos-soft: #0f2418;
   --neg: #ff5c61;
   --neg-text: #ff6b70;
-  --neg-soft: #2e1213;
+  --neg-soft: #2a1011;
   --warn: #f5b82e;
   --warn-text: #f5b82e;
-  --warn-soft: #2b220c;
-  --fin-from: #26262a;
-  --fin-to: #0f0f11;
-  --fin-glow: rgb(255 122 46 / 0.32);
-  --fin-atras: #303035;
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.6);
-  --shadow-fin: 0 24px 48px -24px rgb(0 0 0 / 0.8);
+  --warn-soft: #261e0a;
+  --fin-from: #1c1c1f;
+  --fin-to: #0c0c0e;
+  --fin-glow: color-mix(in srgb, var(--accent) 34%, transparent);
+  --fin-atras: #2c2c31;
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 40px -24px rgb(0 0 0 / 0.9);
+  --shadow-fin: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.9);
 }
+
+/* ---------- Un color por pestaña ----------
+   lib/tono.ts pone data-tono en <html> según la ruta (también antes de pintar, en app/layout.tsx).
+   Los colores están registrados con @property: al cambiar de pestaña toda la interfaz pasa de un tono al otro. */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #7357ff; }
+@property --accent-strong { syntax: '<color>'; inherits: true; initial-value: #7357ff; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #7357ff; }
+@property --accent-fill { syntax: '<color>'; inherits: true; initial-value: #7357ff; }
+@property --accent-fill-hover { syntax: '<color>'; inherits: true; initial-value: #7357ff; }
+@property --accent-ink { syntax: '<color>'; inherits: true; initial-value: #7357ff; }
+:root {
+  transition: --accent 450ms ease-out, --accent-strong 450ms ease-out, --accent-soft 450ms ease-out, --accent-fill 450ms ease-out, --accent-fill-hover 450ms ease-out, --accent-ink 450ms ease-out;
+}
+:root[data-tono="violeta"] {
+  --accent: #7357ff;
+  --accent-strong: #5534e6;
+  --accent-soft: #f0edff;
+  --accent-fill: #5b3be8;
+  --accent-fill-hover: #4a2cd6;
+  --accent-ink: #ffffff;
+}
+:root[data-tono="azul"] {
+  --accent: #2f7bff;
+  --accent-strong: #1d5fd0;
+  --accent-soft: #e8f1ff;
+  --accent-fill: #1f66e0;
+  --accent-fill-hover: #1957c4;
+  --accent-ink: #ffffff;
+}
+:root[data-tono="turquesa"] {
+  --accent: #06b6d4;
+  --accent-strong: #0e7490;
+  --accent-soft: #e0f7fb;
+  --accent-fill: #0e7c99;
+  --accent-fill-hover: #0b6a84;
+  --accent-ink: #ffffff;
+}
+:root[data-tono="fucsia"] {
+  --accent: #c935e0;
+  --accent-strong: #a21caf;
+  --accent-soft: #fbebfd;
+  --accent-fill: #a61fb8;
+  --accent-fill-hover: #8e1a9e;
+  --accent-ink: #ffffff;
+}
+:root[data-tono="rosa"] {
+  --accent: #ec4899;
+  --accent-strong: #be185d;
+  --accent-soft: #fdecf4;
+  --accent-fill: #c81e6a;
+  --accent-fill-hover: #ad195b;
+  --accent-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tono="violeta"]:not([data-theme="light"]) {
+    --accent: #9b87ff;
+    --accent-strong: #b3a4ff;
+    --accent-soft: #1e1838;
+    --accent-fill: #9b87ff;
+    --accent-fill-hover: #b3a4ff;
+    --accent-ink: #0e0b1f;
+  }
+  :root[data-tono="azul"]:not([data-theme="light"]) {
+    --accent: #5b9bff;
+    --accent-strong: #84b5ff;
+    --accent-soft: #0f1f38;
+    --accent-fill: #5b9bff;
+    --accent-fill-hover: #84b5ff;
+    --accent-ink: #07111f;
+  }
+  :root[data-tono="turquesa"]:not([data-theme="light"]) {
+    --accent: #22c3e0;
+    --accent-strong: #5dd6ec;
+    --accent-soft: #0a2a31;
+    --accent-fill: #22c3e0;
+    --accent-fill-hover: #5dd6ec;
+    --accent-ink: #04181c;
+  }
+  :root[data-tono="fucsia"]:not([data-theme="light"]) {
+    --accent: #e07bf2;
+    --accent-strong: #eaa0f6;
+    --accent-soft: #2a1030;
+    --accent-fill: #e07bf2;
+    --accent-fill-hover: #eaa0f6;
+    --accent-ink: #1c0a20;
+  }
+  :root[data-tono="rosa"]:not([data-theme="light"]) {
+    --accent: #ff6fae;
+    --accent-strong: #ff95c3;
+    --accent-soft: #2e1020;
+    --accent-fill: #ff6fae;
+    --accent-fill-hover: #ff95c3;
+    --accent-ink: #1f0914;
+  }
+}
+:root[data-theme="dark"][data-tono="violeta"] {
+  --accent: #9b87ff;
+  --accent-strong: #b3a4ff;
+  --accent-soft: #1e1838;
+  --accent-fill: #9b87ff;
+  --accent-fill-hover: #b3a4ff;
+  --accent-ink: #0e0b1f;
+}
+:root[data-theme="dark"][data-tono="azul"] {
+  --accent: #5b9bff;
+  --accent-strong: #84b5ff;
+  --accent-soft: #0f1f38;
+  --accent-fill: #5b9bff;
+  --accent-fill-hover: #84b5ff;
+  --accent-ink: #07111f;
+}
+:root[data-theme="dark"][data-tono="turquesa"] {
+  --accent: #22c3e0;
+  --accent-strong: #5dd6ec;
+  --accent-soft: #0a2a31;
+  --accent-fill: #22c3e0;
+  --accent-fill-hover: #5dd6ec;
+  --accent-ink: #04181c;
+}
+:root[data-theme="dark"][data-tono="fucsia"] {
+  --accent: #e07bf2;
+  --accent-strong: #eaa0f6;
+  --accent-soft: #2a1030;
+  --accent-fill: #e07bf2;
+  --accent-fill-hover: #eaa0f6;
+  --accent-ink: #1c0a20;
+}
+:root[data-theme="dark"][data-tono="rosa"] {
+  --accent: #ff6fae;
+  --accent-strong: #ff95c3;
+  --accent-soft: #2e1020;
+  --accent-fill: #ff6fae;
+  --accent-fill-hover: #ff95c3;
+  --accent-ink: #1f0914;
+}
+
+/* Paleta de categorías: cada categoría toma uno de estos tonos (lib/colores.ts) para su ícono */
+:root {
+  --cat-violeta-soft: #efebff;
+  --cat-violeta-text: #5534e6;
+  --cat-azul-soft: #e6f0ff;
+  --cat-azul-text: #1d5fd0;
+  --cat-turquesa-soft: #dff6fa;
+  --cat-turquesa-text: #0e7490;
+  --cat-fucsia-soft: #faeafd;
+  --cat-fucsia-text: #a21caf;
+  --cat-rosa-soft: #fdebf3;
+  --cat-rosa-text: #be185d;
+  --cat-ambar-soft: #fff3d6;
+  --cat-ambar-text: #92400e;
+  --cat-indigo-soft: #e9ecff;
+  --cat-indigo-text: #3f48cc;
+  --cat-cielo-soft: #e2f4ff;
+  --cat-cielo-text: #0369a1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cat-violeta-soft: #1e1838;
+    --cat-violeta-text: #b3a4ff;
+    --cat-azul-soft: #0f1f38;
+    --cat-azul-text: #84b5ff;
+    --cat-turquesa-soft: #0a2a31;
+    --cat-turquesa-text: #5dd6ec;
+    --cat-fucsia-soft: #2a1030;
+    --cat-fucsia-text: #eaa0f6;
+    --cat-rosa-soft: #2e1020;
+    --cat-rosa-text: #ff95c3;
+    --cat-ambar-soft: #2b220c;
+    --cat-ambar-text: #f5c04e;
+    --cat-indigo-soft: #141a3a;
+    --cat-indigo-text: #a5b0ff;
+    --cat-cielo-soft: #0b2133;
+    --cat-cielo-text: #7cc8f5;
+  }
+}
+:root[data-theme="dark"] {
+  --cat-violeta-soft: #1e1838;
+  --cat-violeta-text: #b3a4ff;
+  --cat-azul-soft: #0f1f38;
+  --cat-azul-text: #84b5ff;
+  --cat-turquesa-soft: #0a2a31;
+  --cat-turquesa-text: #5dd6ec;
+  --cat-fucsia-soft: #2a1030;
+  --cat-fucsia-text: #eaa0f6;
+  --cat-rosa-soft: #2e1020;
+  --cat-rosa-text: #ff95c3;
+  --cat-ambar-soft: #2b220c;
+  --cat-ambar-text: #f5c04e;
+  --cat-indigo-soft: #141a3a;
+  --cat-indigo-text: #a5b0ff;
+  --cat-cielo-soft: #0b2133;
+  --cat-cielo-text: #7cc8f5;
+}
+[data-cat="violeta"] { background-color: var(--cat-violeta-soft); color: var(--cat-violeta-text); }
+[data-cat="azul"] { background-color: var(--cat-azul-soft); color: var(--cat-azul-text); }
+[data-cat="turquesa"] { background-color: var(--cat-turquesa-soft); color: var(--cat-turquesa-text); }
+[data-cat="fucsia"] { background-color: var(--cat-fucsia-soft); color: var(--cat-fucsia-text); }
+[data-cat="rosa"] { background-color: var(--cat-rosa-soft); color: var(--cat-rosa-text); }
+[data-cat="ambar"] { background-color: var(--cat-ambar-soft); color: var(--cat-ambar-text); }
+[data-cat="indigo"] { background-color: var(--cat-indigo-soft); color: var(--cat-indigo-text); }
+[data-cat="cielo"] { background-color: var(--cat-cielo-soft); color: var(--cat-cielo-text); }
 
 @theme inline {
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -137,6 +389,11 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-fill: var(--accent-fill);
   --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-sec: var(--sec);
+  --color-sec-strong: var(--sec-strong);
+  --color-sec-soft: var(--sec-soft);
+  --color-sec-fill: var(--sec-fill);
+  --color-sec-ink: var(--sec-ink);
   --color-pos: var(--pos);
   --color-pos-text: var(--pos-text);
   --color-pos-soft: var(--pos-soft);
@@ -192,6 +449,146 @@ input[type='number']::-webkit-outer-spin-button {
   margin: 0;
 }
 
+/* Campo con una sola entrada: tarjeta gris con la etiqueta pequeña adentro y el valor debajo */
+.campo:has(> .ctl, > div.relative > .ctl) {
+  gap: 0;
+  padding-top: 9px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--surface-2);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.campo:has(> .ctl:focus, > div.relative > .ctl:focus) {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+/* Entradas que piden fondo blanco (formularios sobre un panel gris) */
+.campo:has(> .ctl.bg-surface\!, > div.relative[class*=':bg-surface'] > .ctl) {
+  background: var(--surface);
+}
+.campo:has(> .ctl, > div.relative > .ctl) > label {
+  padding: 0 16px;
+  font-size: 11px;
+  line-height: 14px;
+}
+.campo:has(> .ctl, > div.relative > .ctl) > p {
+  padding: 2px 16px 9px;
+}
+.campo > .ctl,
+.campo > div.relative > .ctl {
+  height: 34px;
+  border: 0;
+  border-radius: 0 0 17px 17px;
+  background-color: transparent;
+  font-weight: 600;
+}
+.campo > .ctl::placeholder,
+.campo > div.relative > .ctl::placeholder {
+  font-weight: 400;
+}
+.campo > .ctl:focus-visible,
+.campo > div.relative > .ctl:focus-visible {
+  box-shadow: none;
+}
+
+/* Al cambiar de tema (lib/tema.ts agrega la clase unos 300 ms): los colores pasan suave */
+.cambiando-tema,
+.cambiando-tema *,
+.cambiando-tema *::before,
+.cambiando-tema *::after {
+  transition: background-color 280ms ease-out, border-color 280ms ease-out, color 280ms ease-out, fill 280ms ease-out, box-shadow 280ms ease-out !important;
+}
+
+@keyframes girar-tema {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Estética IA: grano, auroras y bordes que brillan ---------- */
+
+/* Grano tipo película: utilidad `grano` (admite variantes, p. ej. lg:grano). El elemento debe estar posicionado
+   (relative, absolute o fixed): el ruido va en un ::after que lo cubre, por encima del contenido y sin recibir toques. */
+@utility grano {
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background-image: var(--grano);
+    background-size: 180px 180px;
+    opacity: var(--grano-op);
+    pointer-events: none;
+  }
+}
+
+/* Auroras del fondo: manchas del tono de la pestaña y del naranja que derivan lento */
+.aurora { opacity: var(--aurora-op); }
+.aurora > span {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.aurora .a1 {
+  top: -18vmax; left: -14vmax; width: 60vmax; height: 60vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 65%);
+  animation: deriva-1 22s ease-in-out infinite alternate;
+}
+.aurora .a2 {
+  top: -10vmax; right: -20vmax; width: 52vmax; height: 52vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sec) 38%, transparent) 0%, transparent 65%);
+  animation: deriva-2 26s ease-in-out infinite alternate;
+}
+.aurora .a3 {
+  top: 38vh; left: 10vw; width: 46vmax; height: 46vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, color-mix(in srgb, var(--sec) 22%, transparent)) 0%, transparent 65%);
+  animation: deriva-3 30s ease-in-out infinite alternate;
+}
+@keyframes deriva-1 { to { transform: translate(12vw, 8vh) scale(1.15); } }
+@keyframes deriva-2 { to { transform: translate(-14vw, 12vh) scale(0.9); } }
+@keyframes deriva-3 { to { transform: translate(8vw, -10vh) scale(1.2); } }
+
+/* Borde que brilla y gira (tono de la pestaña → naranja), como las tarjetas de las apps de IA */
+@property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.borde-ia {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(from var(--giro), var(--accent), var(--sec), color-mix(in srgb, var(--accent) 20%, transparent), var(--accent)) border-box;
+  animation: girar-borde 4s linear infinite;
+}
+@keyframes girar-borde { to { --giro: 360deg; } }
+
+/* Texto en degradado (tono de la pestaña → naranja) */
+.texto-ia {
+  background: linear-gradient(120deg, var(--accent), var(--sec));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Botón de registrar: degradado plano (tono de la pestaña ↔ naranja) que fluye de lado a lado */
+.fab-gradiente {
+  background: linear-gradient(120deg, var(--fab-a), var(--fab-b), var(--fab-c));
+  background-size: 220% 220%;
+  color: var(--fab-ink);
+  box-shadow: inset 0 0 0 1px var(--fab-borde), var(--shadow-fin);
+  animation: fluir-gradiente 5s ease-in-out infinite;
+}
+@keyframes fluir-gradiente {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Tus cuadernos: portada con el color del cuaderno. Llega en --c (var(--cat-<tono>-text));
+   --tapa lo hace apto para texto blanco en ambos temas. */
+.tapa-color {
+  --tapa: color-mix(in oklch, var(--c) var(--tapa-pct), black);
+  background: linear-gradient(120deg, color-mix(in oklch, var(--tapa) 82%, white), var(--tapa) 60%, color-mix(in oklch, var(--tapa) 85%, var(--sec)));
+  color: #ffffff;
+}
+
 /* Hoja inferior (dialog nativo) */
 dialog.hoja {
   margin: auto auto 0;
@@ -229,6 +626,145 @@ dialog.hoja[open] {
     max-width: 960px;
   }
 }
+/* Abrir: el fondo oscurece con fundido. Cerrar (data-cerrando, lo pone components/ui/hoja.tsx): la hoja baja y el fondo se aclara */
+dialog.hoja[open]::backdrop {
+  animation: fondo-entra 260ms ease-out;
+}
+dialog.hoja[open][data-cerrando] {
+  animation: bajar 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+dialog.hoja[open][data-cerrando]::backdrop {
+  animation: fondo-sale 240ms ease-in forwards;
+}
+@media (min-width: 1024px) {
+  dialog.hoja[open][data-cerrando] {
+    animation: desaparecer 200ms ease-in forwards;
+  }
+}
+
+/* ---------- Hoja espectacular (registrar movimiento) ----------
+   Sube con rebote y un halo naranja, una línea de luz recorre el borde de arriba,
+   y el contenido entra en cascada. Al cerrar cae con un leve encogimiento y desenfoque. */
+dialog.hoja-espectacular[open] {
+  animation: subir-rebote 620ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+dialog.hoja-espectacular[open]::backdrop {
+  background:
+    radial-gradient(80% 50% at 25% 100%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
+    radial-gradient(70% 45% at 85% 100%, color-mix(in srgb, var(--sec) 30%, transparent), transparent 70%),
+    rgb(11 11 12 / 0.5);
+  backdrop-filter: blur(6px);
+  animation: fondo-entra 420ms ease-out;
+}
+dialog.hoja-espectacular::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 32px;
+  right: 32px;
+  z-index: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), color-mix(in srgb, var(--sec) 60%, white), var(--sec), transparent);
+  background-size: 220% 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+dialog.hoja-espectacular[open]::before {
+  animation: luz-borde 1200ms 240ms ease-out both;
+}
+dialog.hoja-espectacular[data-entrando] .hoja-asa {
+  animation: asa 520ms 260ms cubic-bezier(0.2, 0.9, 0.25, 1.4) both;
+}
+dialog.hoja-espectacular[data-entrando] .hoja-cabeza {
+  animation: cascada 440ms 110ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > * {
+  animation: cascada 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: 420ms;
+}
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(1) { animation-delay: 150ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(2) { animation-delay: 185ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(3) { animation-delay: 220ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(4) { animation-delay: 255ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(5) { animation-delay: 290ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(6) { animation-delay: 325ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(7) { animation-delay: 360ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-cuerpo form > * > *:nth-child(8) { animation-delay: 395ms; }
+dialog.hoja-espectacular[data-entrando] .hoja-pie {
+  animation: cascada-pie 480ms 300ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+dialog.hoja-espectacular[open][data-cerrando] {
+  animation: caer 300ms cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+}
+dialog.hoja-espectacular[open][data-cerrando]::backdrop {
+  animation: fondo-sale 300ms ease-in forwards;
+}
+dialog.hoja-espectacular[data-cerrando] :is(.hoja-cabeza, .hoja-cuerpo, .hoja-pie) {
+  animation: desvanecer 180ms ease-in forwards;
+}
+@media (min-width: 1024px) {
+  dialog.hoja-espectacular[open] {
+    animation: aparecer-3d 560ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  dialog.hoja-espectacular[open][data-cerrando] {
+    animation: alejar 240ms cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+  }
+  dialog.hoja-espectacular::before {
+    left: 48px;
+    right: 48px;
+  }
+}
+
+@keyframes fondo-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fondo-sale { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bajar {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
+@keyframes desaparecer {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+@keyframes subir-rebote {
+  0% { transform: translateY(100%) scale(0.94); box-shadow: 0 -40px 90px -10px color-mix(in srgb, var(--accent) 55%, transparent); }
+  55% { transform: translateY(-1.5%) scale(1.004); }
+  78% { transform: translateY(0.5%); }
+  100% { transform: none; }
+}
+@keyframes aparecer-3d {
+  0% { opacity: 0; transform: perspective(1400px) translateY(48px) rotateX(12deg) scale(0.88); filter: blur(10px); box-shadow: 0 0 120px 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  55% { opacity: 1; transform: perspective(1400px) translateY(-6px) rotateX(-1.5deg) scale(1.012); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes caer {
+  from { transform: none; filter: none; }
+  to { transform: translateY(105%) scale(0.94); filter: blur(3px); }
+}
+@keyframes alejar {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: perspective(1400px) translateY(28px) rotateX(8deg) scale(0.92); filter: blur(6px); }
+}
+@keyframes luz-borde {
+  0% { opacity: 0; background-position: 120% 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; background-position: -120% 0; }
+}
+@keyframes asa {
+  from { width: 0; opacity: 0; }
+  to { width: 40px; opacity: 1; }
+}
+@keyframes cascada {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes cascada-pie {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes desvanecer {
+  to { opacity: 0; }
+}
 @keyframes subir {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
@@ -240,6 +776,8 @@ dialog.hoja[open] {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 }

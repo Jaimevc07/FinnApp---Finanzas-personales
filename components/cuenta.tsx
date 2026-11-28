@@ -23,7 +23,9 @@ export const PERMISOS: Record<Permiso, { titulo: string; texto: string }> = {
 /** Círculo con las iniciales de una persona. */
 export function Avatar({ nombre, className, apagado }: { nombre: string; className?: string; apagado?: boolean }) {
   return (
-    <span aria-hidden className={cx('grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold',
+    // El tamaño y la letra por defecto solo si no llegan en className (dos size-* chocarían)
+    <span aria-hidden className={cx('grid shrink-0 place-items-center rounded-full font-bold',
+      !className?.includes('size-') && 'size-10', !className?.includes('text-[') && 'text-[13px]',
       apagado ? 'bg-surface-2 text-muted' : 'bg-ink text-on-ink', className)}>
       {iniciales(nombre)}
     </span>

@@ -8,6 +8,7 @@ import {
   categoriasMovimiento, cuposTarjetas, pagoDeCompra, realPorCategoria, realPorRubro, tarjetaPrincipal, valorCelda,
 } from '@/lib/calculos';
 import { conSigno, cop, fechaCorta, hoyISO } from '@/lib/formato';
+import { colorCategoria } from '@/lib/colores';
 import { iconoDe, iconoRubro } from '@/lib/iconos';
 import { diaSueldo, etiquetaMes } from '@/lib/meses';
 import { cuando, quienFue } from '@/lib/miembros';
@@ -225,6 +226,7 @@ export function HojaRegistro() {
   return (
     <Hoja
       ancha
+      espectacular
       abierta={registro.abierto}
       onCerrar={cerrarRegistro}
       titulo={edicion ? 'Editar movimiento' : 'Registrar movimiento'}
@@ -412,7 +414,7 @@ export function HojaRegistro() {
                   <button key={c} type="button" role="radio" aria-checked={elegida} onClick={() => { if (c !== cat) soltarItems(); setCategoria(c); }}
                     className={cx('foco inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition active:scale-[0.97]',
                       elegida ? 'bg-accent-soft text-ink ring-2 ring-accent' : 'bg-surface-2 text-ink-2 hover:bg-surface-3')}>
-                    <Icono className={cx('size-4 shrink-0', elegida ? 'text-accent-strong' : 'text-muted')} aria-hidden />
+                    <Icono className={cx('size-4 shrink-0', elegida && 'text-accent-strong')} style={elegida ? undefined : { color: `var(--cat-${colorCategoria(c, estado?.categorias)}-text)` }} aria-hidden />
                     <span className="min-w-0 truncate">{c}</span>
                     {elegida && <Check className="size-3.5 shrink-0 text-accent-strong" strokeWidth={3} aria-hidden />}
                   </button>

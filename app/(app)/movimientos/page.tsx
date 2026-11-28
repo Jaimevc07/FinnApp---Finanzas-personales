@@ -1,20 +1,21 @@
 'use client';
-import { ArrowDownLeft, ArrowUpRight, CreditCard, Minus, Plus, ReceiptText } from 'lucide-react';
+import { ArrowLeftRight, CreditCard, Minus, Plus, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import { ComoVaElMes } from '@/components/como-va-mes';
 import { useDatos } from '@/components/proveedor';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import { ConDatos } from '@/components/shell';
-import { BotonPrimario, PastillaSuave } from '@/components/ui/botones';
-import { Estadistica, FilaMovimiento, MontoHeroe } from '@/components/ui/datos';
+import { BotonPrimario } from '@/components/ui/botones';
+import { AccionesHeroe, BarraDato, BotonHeroe, ChipDato, CifraHeroe, EtiquetaHeroe, FilaChips, TarjetaDato, partirMonto } from '@/components/ui/heroe';
+import { FilaMovimiento } from '@/components/ui/datos';
 import { EncabezadoPantalla, Tarjeta, Vacio } from '@/components/ui/estructura';
 import { Segmentado } from '@/components/ui/segmentado';
 import { AvisoMesFuera } from '@/components/aviso-mes';
 import { planVsReal, recibidoPorRubro } from '@/lib/calculos';
 import { etiquetaMes, mesesFueraDelPlan } from '@/lib/meses';
-import { cop, delta, fechaLarga, numero } from '@/lib/formato';
-import { cx } from '@/components/ui/botones';
+import { cop, copCorto, delta, fechaLarga, numero } from '@/lib/formato';
 import { iconoDe } from '@/lib/iconos';
+import { colorCategoria } from '@/lib/colores';
 import type { Movimiento } from '@/lib/tipos';
 import { quienFue } from '@/lib/miembros';
 
@@ -25,6 +26,13 @@ export default function Movimientos() {
     <ConDatos>
       <VistaMovimientos />
     </ConDatos>
+  );
+}
+
+function FiltroTipo({ valor, onChange, className }: { valor: Filtro; onChange: (v: Filtro) => void; className?: string }) {
+  return (
+    <Segmentado etiqueta="Filtrar" valor={valor} onChange={onChange} className={className}
+      opciones={[{ valor: 'todos', etiqueta: 'Todos' }, { valor: 'ingreso', etiqueta: 'Ingresos', tono: 'pos' }, { valor: 'egreso', etiqueta: 'Egresos', tono: 'neg' }]} />
   );
 }
 
@@ -59,37 +67,46 @@ function VistaMovimientos() {
       ))}
 
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-span-5">
-          <section className="flex flex-col items-center gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
+          <section className="flex relative flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
             <SelectorPeriodo />
-            <MontoHeroe centrado etiqueta={`Balance real de ${fila?.periodo.etiqueta ?? ''}`} valor={r.ingresos - r.egresos}
-              detalle={`${r.movs.length} ${r.movs.length === 1 ? 'movimiento registrado' : 'movimientos registrados'}`} />
-            {fila && (
-              <div className="w-full rounded-2xl bg-surface p-3 text-center shadow-card lg:bg-surface-2 lg:shadow-none"
-                aria-label={`Si siguen el plan, al cierre les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${numero(Math.abs(quedaria))} pesos`}>
-                <p className="text-[12px] font-medium text-muted">Si siguen el plan, al cierre de {fila.periodo.etiqueta} les {Math.round(quedaria) < 0 ? 'faltaría' : 'quedaría'}</p>
-                <p className={cx('mt-0.5 text-[24px] font-bold leading-tight tracking-tight', Math.round(quedaria) < 0 ? 'text-neg-text' : 'text-ink')}>
-                  {Math.round(quedaria) < 0 ? '−' : ''}{cop(Math.abs(quedaria))}
-                </p>
-                <p className="mt-1 text-[12px] text-muted">
-                  {porRecibir > 0 || r.pendiente > 0
-                    ? <>Faltan por recibir <b className="font-semibold text-pos-text">+{cop(porRecibir)}</b> y por gastar <b className="font-semibold text-neg-text">−{cop(r.pendiente)}</b></>
-                    : 'Ya se recibió y se gastó todo lo del plan'}
-                </p>
-              </div>
-            )}
-            <div className="flex gap-2">
-              <PastillaSuave icono={Plus} tono="pos" onClick={() => abrirRegistro(null, 'ingreso')}>Ingreso</PastillaSuave>
-              <PastillaSuave icono={Minus} tono="neg" onClick={() => abrirRegistro(null, 'egreso')}>Egreso</PastillaSuave>
+            <div className="flex flex-col gap-3">
+              <EtiquetaHeroe icono={ArrowLeftRight}>Balance real de {fila?.periodo.etiqueta ?? etiquetaMes(periodoId)}</EtiquetaHeroe>
+              <CifraHeroe valor={r.ingresos - r.egresos} de={`· ${r.movs.length} ${r.movs.length === 1 ? 'movimiento' : 'movimientos'}`} />
             </div>
+            <FilaChips>
+              <ChipDato tono="pos" valor={`+${copCorto(r.ingresos)}`} de={fila ? `/${copCorto(fila.ingresos)}` : undefined} titulo="Ingresos reales frente al plan" />
+              <ChipDato tono="neg" valor={`−${copCorto(r.egresos)}`} de={fila ? `/${copCorto(fila.egresos)}` : undefined} titulo="Egresos reales frente al plan" />
+            </FilaChips>
+            <AccionesHeroe>
+              <BotonHeroe icono={Plus} onClick={() => abrirRegistro(null, 'ingreso')}>Ingreso</BotonHeroe>
+              <BotonHeroe variante="secundario" icono={Minus} onClick={() => abrirRegistro(null, 'egreso')}>Egreso</BotonHeroe>
+            </AccionesHeroe>
           </section>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Estadistica icono={ArrowDownLeft} etiqueta="Ingresos reales" valor={`+${cop(r.ingresos)}`} tono="pos"
-              detalle={fila ? `Plan: ${cop(fila.ingresos)}` : undefined} />
-            <Estadistica icono={ArrowUpRight} etiqueta="Egresos reales" valor={`−${cop(r.egresos)}`} tono="neg"
-              detalle={fila ? `Plan: ${cop(fila.egresos)}` : undefined} />
-          </div>
+          {fila && (
+            <div className="grid grid-cols-2 gap-3">
+              <TarjetaDato
+                titulo="Al cierre del mes"
+                color="violeta"
+                subtitulo="Si siguen el plan"
+                valor={`${Math.round(quedaria) < 0 ? '−' : ''}${partirMonto(copCorto(Math.abs(quedaria)))[0]}`}
+                unidad={partirMonto(copCorto(Math.abs(quedaria)))[1]}
+                tono={Math.round(quedaria) < 0 ? 'neg' : undefined}
+                visual={<BarraDato valor={r.ingresos + porRecibir > 0 ? (r.egresos + r.pendiente) / (r.ingresos + porRecibir) : 0} tono="neg" color={Math.round(quedaria) < 0 ? undefined : 'violeta'} />}
+                etiqueta={`Si siguen el plan, al cierre de ${fila.periodo.etiqueta} les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${numero(Math.abs(quedaria))} pesos`}
+              />
+              <TarjetaDato
+                titulo="Falta por mover"
+                color="cielo"
+                subtitulo={<><span className="text-pos-text">+{copCorto(porRecibir)}</span> · <span className="text-neg-text">−{copCorto(r.pendiente)}</span></>}
+                valor={partirMonto(copCorto(r.pendiente))[0]}
+                unidad={partirMonto(copCorto(r.pendiente))[1]}
+                visual={<BarraDato valor={r.plan > 0 ? r.enPlan / r.plan : 0} color="cielo" />}
+                etiqueta={`Faltan por recibir ${cop(porRecibir)} y por gastar ${cop(r.pendiente)}`}
+              />
+            </div>
+          )}
 
           {conTarjeta > 0 && (
             <div className="flex items-start gap-3 rounded-3xl bg-neg-soft p-4">
@@ -104,13 +121,17 @@ function VistaMovimientos() {
           <ComoVaElMes r={r} mes={fila?.periodo.etiqueta ?? etiquetaMes(periodoId)} />
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <Tarjeta
             sinPadding
             titulo="Historial"
-            accion={<Segmentado etiqueta="Filtrar" valor={filtro} onChange={setFiltro} className="w-[230px]"
-              opciones={[{ valor: 'todos', etiqueta: 'Todos' }, { valor: 'ingreso', etiqueta: 'Ingresos', tono: 'pos' }, { valor: 'egreso', etiqueta: 'Egresos', tono: 'neg' }]} />}
+            subtitulo={`${lista.length} ${lista.length === 1 ? 'movimiento' : 'movimientos'}`}
+            // En móvil el filtro no cabe al lado del título sin cortar "Ingresos": baja a su propia fila
+            accion={<div className="hidden sm:block"><FiltroTipo valor={filtro} onChange={setFiltro} className="w-[264px]" /></div>}
           >
+            <div className="-mt-1 px-5 pb-1 sm:hidden">
+              <FiltroTipo valor={filtro} onChange={setFiltro} className="w-full" />
+            </div>
             <div className="px-3 pb-4 lg:px-4">
               {lista.length === 0 ? (
                 <Vacio
@@ -136,6 +157,7 @@ function VistaMovimientos() {
                           valor={m.valor}
                           tipo={m.tipo}
                           icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
+                          color={colorCategoria(m.categoria, estado.categorias)}
                           onClick={() => abrirRegistro(m)}
                         />
                       ))}

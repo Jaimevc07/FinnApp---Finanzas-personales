@@ -110,14 +110,17 @@ export function Columnas({
           <span className="opacity-70">{datos[activo].etiqueta}</span> · <b className="font-semibold">{cop(datos[activo].valor)}</b>
         </div>
       )}
-      <table className="sr-only">
-        <caption>{titulo}</caption>
-        <tbody>
-          {datos.map(d => (
-            <tr key={d.id}><th scope="row">{d.etiqueta}</th><td>{cop(d.valor)}</td></tr>
-          ))}
-        </tbody>
-      </table>
+      {/* sr-only en un div: una <table> ignora width:1px y overflow, y puede ensanchar la página */}
+      <div className="sr-only">
+        <table>
+          <caption>{titulo}</caption>
+          <tbody>
+            {datos.map(d => (
+              <tr key={d.id}><th scope="row">{d.etiqueta}</th><td>{cop(d.valor)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

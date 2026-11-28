@@ -7,7 +7,6 @@ import { diaSueldo, MESES, mesActual } from '@/lib/meses';
 import { useDatos } from './proveedor';
 import { cx } from './ui/botones';
 import { Hoja } from './ui/hoja';
-import { Insignia } from './ui/datos';
 
 export function SelectorPeriodo({ className }: { className?: string }) {
   const { estado, periodoId, setPeriodoId, filas } = useDatos();
@@ -25,26 +24,26 @@ export function SelectorPeriodo({ className }: { className?: string }) {
   const abrir = () => { setAnio((p?.id ?? periodoId).slice(0, 4) || anios[0]); setAbierto(true); };
 
   return (
-    <div className={cx('flex items-center justify-center gap-2', className)}>
+    <div className={cx('flex items-center justify-center gap-0.5', className)}>
+      {/* Sutil: sin borde ni sombra, todo en gris salvo el mes; las zonas táctiles siguen de 44 px */}
       <button type="button" onClick={() => mover(-1)} disabled={idx <= 0} aria-label="Mes anterior"
-        className="foco grid size-9 place-items-center rounded-full text-ink-2 transition hover:bg-surface disabled:opacity-30">
+        className="foco grid size-11 place-items-center rounded-full text-muted transition hover:bg-surface-2/70 hover:text-ink disabled:opacity-30">
         <ChevronLeft className="size-[18px]" />
       </button>
       <button
         type="button"
         onClick={abrir}
-        className="foco inline-flex h-10 min-w-0 items-center gap-2 rounded-full border border-line bg-surface pr-2 pl-1.5 shadow-card transition hover:bg-surface-2"
+        className="foco inline-flex h-11 min-w-0 items-center gap-1.5 rounded-full px-3 transition hover:bg-surface-2/70"
         aria-haspopup="dialog"
+        aria-label={p ? `${p.etiqueta}, sueldo ${diaSueldo(p.cobro)}. Elegir mes` : 'Elegir mes'}
       >
-        <span className="grid size-7 place-items-center rounded-full bg-ink text-on-ink">
-          <CalendarDays className="size-[14px]" />
-        </span>
-        <span className="truncate text-[13px] font-semibold">{p?.etiqueta ?? '—'}</span>
-        {p && <Insignia tono="pos" className="hidden min-[380px]:inline-flex">Sueldo {diaSueldo(p.cobro)}</Insignia>}
-        <ChevronDown className="size-4 text-muted" />
+        <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
+        <span className="truncate text-[14px] font-semibold text-ink">{p?.etiqueta ?? '—'}</span>
+        {p && <span className="hidden truncate text-[12px] text-muted min-[380px]:inline">· Sueldo {diaSueldo(p.cobro)}</span>}
+        <ChevronDown className="size-3.5 shrink-0 text-muted" aria-hidden />
       </button>
       <button type="button" onClick={() => mover(1)} disabled={idx >= estado.periodos.length - 1} aria-label="Mes siguiente"
-        className="foco grid size-9 place-items-center rounded-full text-ink-2 transition hover:bg-surface disabled:opacity-30">
+        className="foco grid size-11 place-items-center rounded-full text-muted transition hover:bg-surface-2/70 hover:text-ink disabled:opacity-30">
         <ChevronRight className="size-[18px]" />
       </button>
 

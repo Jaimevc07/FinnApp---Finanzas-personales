@@ -8,8 +8,8 @@ import { ConDatos } from '@/components/shell';
 import { BotonPrimario, PastillaSuave, cx } from '@/components/ui/botones';
 import { Campo, Entrada } from '@/components/ui/campos';
 import { EncabezadoPantalla, Tarjeta } from '@/components/ui/estructura';
+import { aplicarTema, temaGuardado, type Tema } from '@/lib/tema';
 
-type Tema = 'sistema' | 'claro' | 'oscuro';
 type Modo = 'ceros' | 'vacio' | 'plantilla';
 
 const OPCIONES_RESTABLECER: { valor: Modo; titulo: string; texto: string; icono: typeof Eraser }[] = [
@@ -32,15 +32,6 @@ export default function Ajustes() {
   );
 }
 
-function aplicarTema(t: Tema) {
-  const r = document.documentElement;
-  if (t === 'sistema') delete r.dataset.theme;
-  else r.dataset.theme = t === 'oscuro' ? 'dark' : 'light';
-  const oscuro = t === 'oscuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', oscuro ? '#0b0b0c' : '#f4f3f0'));
-  try { if (t === 'sistema') localStorage.removeItem('fh-tema'); else localStorage.setItem('fh-tema', t); } catch { /* */ }
-}
-
 function VistaAjustes() {
   const { estado, puedeEditar, restablecer, importar, cargarPlantilla, avisar } = useDatos();
   const [tema, setTema] = useState<Tema>('sistema');
@@ -55,7 +46,7 @@ function VistaAjustes() {
   const [cargando, setCargando] = useState(false);
 
   useEffect(() => {
-    try { const t = localStorage.getItem('fh-tema'); if (t === 'claro' || t === 'oscuro') setTema(t); } catch { /* */ }
+    setTema(temaGuardado());
     setInstalada(matchMedia('(display-mode: standalone)').matches);
     const h = (e: Event) => { e.preventDefault(); setInstalar(e as EventoInstalar); };
     window.addEventListener('beforeinstallprompt', h);

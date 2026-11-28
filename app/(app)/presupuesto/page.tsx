@@ -1,10 +1,11 @@
 'use client';
-import { ArrowDownLeft, ArrowRight, CalendarClock, CalendarDays, CalendarMinus, CalendarPlus, ChevronDown, Circle, CircleCheck, Copy, CreditCard, Ellipsis, Eraser, FolderPlus, Plane, Plus, Repeat, Sparkles, Target, Trash2 } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, Calculator, CalendarClock, CalendarDays, CalendarMinus, CalendarPlus, ChevronDown, Circle, CircleCheck, Copy, CreditCard, Ellipsis, Eraser, FolderPlus, Plane, Plus, Repeat, Sparkles, Target, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { HojaDeuda, HojaEvento, type EventoSel } from '@/components/deudas';
 import { HojaMeta } from '@/components/metas';
 import { useDatos } from '@/components/proveedor';
+import { AccionesHeroe, BarraDato, BotonHeroe, ChipDato, CifraHeroe, EtiquetaHeroe, FilaChips, TarjetaDato, partirMonto } from '@/components/ui/heroe';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import { ConDatos } from '@/components/shell';
 import { BotonAcento, BotonSecundario, PastillaSuave, cx } from '@/components/ui/botones';
@@ -19,6 +20,7 @@ import { calcularMetas, esFlexible, mesesConValor, movimientosDe, planDeudas, pl
 import { EstadoCategoria, EstadoPago, GastosExtra } from '@/components/plan-vs-real';
 import { conSigno, cop, copCorto, delta, fechaCorta, hoyISO, numero, pct } from '@/lib/formato';
 import { iconoCategoria } from '@/lib/iconos';
+import { colorCategoria } from '@/lib/colores';
 import { diaSueldo, diasDeCobro, etiquetaMes, mesAnterior, mesSiguiente } from '@/lib/meses';
 import { claveCelda, CONTROLES, DIAS_COBRO, MEDIOS_PAGO, type Categoria, type ControlRubro, type DatosRubro, type DiasCobro, type Meta, type Periodo, type Rubro, type Seccion } from '@/lib/tipos';
 
@@ -104,27 +106,46 @@ function PorMes() {
   return (
     <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
       <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-span-4">
-        <SelectorPeriodo />
-        <Tarjeta>
-          <div className="grid grid-cols-2 gap-4">
-            <Cifra etiqueta="Ingresos" valor={`+${cop(fila.ingresos)}`} clase="text-pos-text" />
-            <Cifra etiqueta="Egresos" valor={`−${cop(fila.egresos)}`} clase="text-neg-text" />
-            <Cifra etiqueta={fila.flujo < 0 ? 'Falta en el mes' : 'Sobra en el mes'} valor={delta(fila.flujo)} clase={fila.flujo < 0 ? 'text-neg-text' : ''} />
-            <Cifra etiqueta="En la cuenta al cierre" valor={cop(fila.caja)} clase={fila.caja < 0 ? 'text-neg-text' : ''} />
+        <section className="flex relative flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
+          <SelectorPeriodo />
+          <div className="flex flex-col gap-3">
+            <EtiquetaHeroe icono={Calculator}>{fila.flujo < 0 ? 'Falta en el mes' : 'Sobra en el mes'}</EtiquetaHeroe>
+            <CifraHeroe valor={fila.flujo} de={fila.ingresos > 0 ? `/ ${copCorto(fila.ingresos)}` : undefined} />
+            <p className="text-[13px] text-muted">
+              En la cuenta al cierre: <b className={cx('font-semibold', fila.caja < 0 ? 'text-neg-text' : 'text-ink')}>{cop(fila.caja)}</b>
+            </p>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-3 border-t border-line pt-4 text-[12px]">
-            <MiniCifra etiqueta="Gastos del hogar" valor={fila.operativo} />
-            <MiniCifra etiqueta="Deudas" valor={fila.deudas} />
-            <MiniCifra etiqueta="Viajes y eventos" valor={fila.eventos} />
-            <MiniCifra etiqueta="Ahorro y metas" valor={fila.ahorro} />
-          </div>
+          <FilaChips>
+            <ChipDato tono="pos" valor={`+${copCorto(fila.ingresos)}`} de=" entra" />
+            <ChipDato tono="neg" valor={`−${copCorto(fila.egresos)}`} de=" sale" />
+          </FilaChips>
           {!mesVacio && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {estado.periodos.length > 1 && <PastillaSuave icono={Copy} tono="neutro" onClick={() => setCopiando(true)}>Copiar de otro mes</PastillaSuave>}
-              <PastillaSuave icono={Eraser} tono="neutro" onClick={() => setVaciando(true)}>Dejar en $ 0</PastillaSuave>
-            </div>
+            <AccionesHeroe>
+              {estado.periodos.length > 1 && <BotonHeroe icono={Copy} onClick={() => setCopiando(true)}>Copiar mes</BotonHeroe>}
+              <BotonHeroe variante="secundario" icono={Eraser} onClick={() => setVaciando(true)}>Dejar en $ 0</BotonHeroe>
+            </AccionesHeroe>
           )}
-        </Tarjeta>
+        </section>
+
+        {/* Una tarjeta por grupo: al tocarla se ven sus categorías abajo */}
+        <div className="grid grid-cols-2 gap-3">
+          {([
+            ['ingreso', 'Ingresos', fila.ingresos, 'Lo que entra'],
+            ['operativo', 'Gastos', fila.operativo, 'Del hogar'],
+            ['compromisos', 'Deudas', fila.deudas + fila.eventos, fila.eventos > 0 ? `Viajes ${copCorto(fila.eventos)}` : 'Y eventos'],
+            ['ahorro', 'Ahorro', fila.ahorro, 'Y metas'],
+          ] as const).map(([v, titulo, valor, sub]) => {
+            const [num, unidad] = partirMonto(copCorto(valor));
+            const color = ({ ingreso: undefined, operativo: 'ambar', compromisos: 'fucsia', ahorro: 'indigo' } as const)[v];
+            return (
+              <TarjetaDato key={v} titulo={titulo} subtitulo={sub} valor={num} unidad={unidad}
+                tono={v === 'ingreso' && valor > 0 ? 'pos' : undefined}
+                activa={grupo === v} onClick={() => setGrupo(v)} color={color}
+                visual={<BarraDato valor={v === 'ingreso' ? (fila.ingresos > 0 ? 1 : 0) : fila.ingresos > 0 ? valor / fila.ingresos : 0} tono="pos" color={color} />}
+                etiqueta={`${titulo}: ${cop(valor)}${v !== 'ingreso' && fila.ingresos > 0 ? `, ${Math.round((valor / fila.ingresos) * 100)} % de lo que entra` : ''}. Ver sus categorías`} />
+            );
+          })}
+        </div>
         {mesVacio && sugerido && (
           <section className="flex items-start gap-4 rounded-3xl bg-surface p-5 shadow-card">
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-strong"><Copy className="size-5" /></span>
@@ -159,7 +180,7 @@ function PorMes() {
               key={cat.id}
               titulo={
                 <span className="flex items-center gap-2">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink-2"><Icono className="size-4" /></span>
+                  <span data-cat={colorCategoria(cat.nombre, estado.categorias)} className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink-2"><Icono className="size-4" /></span>
                   {cat.nombre}
                   {cat.control && <Insignia tono={cat.control === 'Flexible' ? 'accent' : 'neutro'}>{cat.control}</Insignia>}
                 </span>

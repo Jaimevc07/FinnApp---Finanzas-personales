@@ -7,7 +7,8 @@ import { useDatos } from '@/components/proveedor';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import { ConDatos } from '@/components/shell';
 import { BotonPrimario, cx } from '@/components/ui/botones';
-import { Insignia, Medidor, MontoHeroe } from '@/components/ui/datos';
+import { Insignia, Medidor } from '@/components/ui/datos';
+import { AccionesHeroe, BotonHeroe, ChipDato, CifraHeroe, EtiquetaHeroe, FilaChips } from '@/components/ui/heroe';
 import { EncabezadoPantalla, Tarjeta, Vacio } from '@/components/ui/estructura';
 import { presupuestoLista, totalesLista } from '@/lib/calculos';
 import { cop } from '@/lib/formato';
@@ -29,22 +30,29 @@ function VistaListas() {
     return { lista: l, ...t, tope: presupuestoLista(estado, l, periodoId) };
   });
   const porComprar = resumen.reduce((s, r) => s + r.pendiente, 0);
+  const pendientes = resumen.reduce((s, r) => s + r.cantidad - r.comprados, 0);
 
   return (
     <>
       <EncabezadoPantalla titulo="Listas de compras" subtitulo={<>Una lista por cada compra · <b className="font-semibold text-ink">con su propio tope</b></>} />
 
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <section className="flex flex-col items-center gap-5 lg:sticky lg:top-6 lg:col-span-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
+        <section className="relative flex min-w-0 flex-col gap-5 lg:col-span-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
           <SelectorPeriodo />
-          <MontoHeroe centrado etiqueta="Por comprar en todas las listas" valor={porComprar}
-            detalle={`${estado.listas.length} ${estado.listas.length === 1 ? 'lista' : 'listas'} · ${resumen.reduce((s, r) => s + r.cantidad - r.comprados, 0)} productos pendientes`} />
-          <BotonPrimario onClick={() => setCreando(true)} className="min-w-[200px]">
-            <Plus strokeWidth={2.4} /> Nueva lista
-          </BotonPrimario>
+          <div className="flex flex-col gap-3">
+            <EtiquetaHeroe icono={ShoppingBasket}>Por comprar en todas las listas</EtiquetaHeroe>
+            <CifraHeroe valor={porComprar} negativo={false} />
+          </div>
+          <FilaChips>
+            <ChipDato tono="accent" valor={estado.listas.length} de={estado.listas.length === 1 ? ' lista' : ' listas'} />
+            <ChipDato tono="ink" valor={pendientes} de={pendientes === 1 ? ' producto pendiente' : ' productos pendientes'} />
+          </FilaChips>
+          <AccionesHeroe>
+            <BotonHeroe icono={Plus} onClick={() => setCreando(true)}>Nueva lista</BotonHeroe>
+          </AccionesHeroe>
         </section>
 
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           {resumen.length === 0 ? (
             <Tarjeta>
               <Vacio icono={ShoppingBasket} titulo="Aún no hay listas"

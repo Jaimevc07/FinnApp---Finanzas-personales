@@ -11,7 +11,7 @@ export function EncabezadoPantalla({
     <header className={cx('flex items-center gap-3 pt-[max(env(safe-area-inset-top),16px)] pb-2 lg:pt-8', className)}>
       {izquierda}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[18px] font-semibold leading-tight tracking-tight lg:text-[22px]">{titulo}</h1>
+        <h1 className="truncate text-[22px] font-bold leading-tight tracking-tight lg:text-[26px]">{titulo}</h1>
         {subtitulo && <p className="mt-0.5 truncate text-[12px] text-muted lg:text-[13px]">{subtitulo}</p>}
       </div>
       {derecha && <div className="flex shrink-0 items-center gap-2">{derecha}</div>}
@@ -30,7 +30,7 @@ export function Tarjeta({
       {(titulo || accion) && (
         <div className={cx('mb-4 flex items-start justify-between gap-3', sinPadding && 'px-5 pt-5 lg:px-6 lg:pt-6')}>
           <div className="min-w-0">
-            {titulo && <h2 className="text-[15px] font-semibold tracking-tight">{titulo}</h2>}
+            {titulo && <h2 className="text-[16px] font-bold tracking-tight">{titulo}</h2>}
             {subtitulo && <p className="mt-0.5 text-[12px] text-muted">{subtitulo}</p>}
           </div>
           {accion}
