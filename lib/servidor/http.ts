@@ -53,6 +53,29 @@ export async function responder(fn: () => unknown | Promise<unknown>, o: boolean
   }
 }
 
+/**
+ * Rutas del negocio (pedidos, carta): valida sesión, cuaderno de negocio y permiso, corre la acción dentro
+ * del cuaderno (como responder) y responde con lo que la acción devuelve. Con conEstado, agrega el estado
+ * completo del cuaderno (cuando la acción cambia los movimientos). `despues` corre ya confirmada la transacción.
+ */
+export async function enNegocio<T extends object>(
+  fn: (c: CuadernoActual) => Promise<T>,
+  o: { permiso?: Permiso; conEstado?: boolean; despues?: (datos: T) => Promise<unknown> } = {},
+) {
+  try {
+    const q = await miembroActual();
+    const c = await cuadernoActual(q);
+    exigirPermiso(c, o.permiso ?? 'editor');
+    if (c.tipo !== 'negocio') throw new Error('Esto solo está disponible en un cuaderno de negocio');
+    const datos = await comoMiembro({ ...q, cuaderno: c }, () => enCuaderno(c.id, () => fn(c)));
+    if (o.despues) await o.despues(datos).catch(e => console.error('[api] después de guardar:', e instanceof Error ? e.message : e));
+    if (!o.conEstado) return json(datos);
+    return json({ ...datos, estado: await estadoCompleto(q, c) });
+  } catch (e) {
+    return respuestaDeError(e);
+  }
+}
+
 /** Lecturas del cuaderno de la petición (permiso mínimo: lector). */
 export async function conCuaderno(fn: (q: Quien, c: CuadernoActual) => Promise<Response>, permiso: Permiso = 'lector') {
   try {

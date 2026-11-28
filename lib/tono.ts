@@ -7,6 +7,9 @@ export const TONOS_RUTA: [string, Tono][] = [
   ['/presupuesto', 'turquesa'],
   ['/plan', 'fucsia'],
   ['/listas', 'rosa'],
+  // Cuaderno de negocio: Pedidos (inicio) violeta, Productos turquesa, Movimientos azul, Carta rosa
+  ['/productos', 'turquesa'],
+  ['/carta', 'rosa'],
 ];
 
 export const tonoDeRuta = (path: string): Tono => TONOS_RUTA.find(([p]) => path.startsWith(p))?.[1] ?? 'violeta';

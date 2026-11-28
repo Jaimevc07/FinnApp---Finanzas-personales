@@ -2,11 +2,13 @@
 // (no con el rol de datos), así que cada consulta filtra el cuaderno a mano y valida el permiso.
 import { randomBytes } from 'node:crypto';
 import semilla from '../semilla.json';
-import type { Estado, Invitacion, InvitacionRecibida, Miembro, Permiso, ResumenCuaderno } from '../tipos';
+import { NOMBRE_CATEGORIA_VENTAS, type Estado, type Invitacion, type InvitacionRecibida, type Miembro, type Permiso, type ResumenCuaderno, type TipoCuaderno } from '../tipos';
+import { hoyNegocio } from '../pedidos';
 import { ejecutar, enCuaderno, insertar, sembrar, todas, transaccion, una, vaciar } from './db';
 import { crearCuentaConCorreo } from './correo';
 import { contrasenaDe, nombreDe } from './miembros';
-import { guardarConfig, leerEstado, registrar } from './repo';
+import { extenderPlanIndefinido, guardarConfig, leerEstado, registrar } from './repo';
+import { cobroDe, esMes, etiquetaMes, mesActual, mesSiguiente } from '../meses';
 import { comoMiembro, ErrorAcceso, exigirPermiso, olvidarMiembros, quien, type CuadernoActual, type Quien } from './sesion';
 
 type Fila = Record<string, unknown>;
@@ -31,6 +33,8 @@ const exigirQuien = (): Quien & { cuaderno: CuadernoActual } => {
 /* ---------- Estado completo: datos del cuaderno + su gente ---------- */
 /** Datos del cuaderno (con el rol de datos) más miembros, invitaciones y permiso (con el usuario del servidor). */
 export async function estadoCompleto(q: Quien, c: CuadernoActual): Promise<Estado> {
+  // Plan sin fecha de fin: antes de leer, se agregan los meses que falten (solo quien puede editar)
+  if (c.permiso !== 'lector') await comoMiembro({ ...q, cuaderno: c }, () => enCuaderno(c.id, () => extenderPlanIndefinido()));
   const [e, miembros, invitaciones] = await Promise.all([
     enCuaderno(c.id, leerEstado),
     todas<Miembro>(`SELECT m.usuario_id::text AS usuario_id, m.nombre, m.correo, m.rol, cm.activo, cm.permiso
@@ -47,7 +51,7 @@ export async function estadoCompleto(q: Quien, c: CuadernoActual): Promise<Estad
 /* ---------- Pre-vista: mis cuadernos e invitaciones ---------- */
 export async function misCuadernos(q: Quien): Promise<ResumenCuaderno[]> {
   return todas<ResumenCuaderno>(`
-    SELECT c.id, c.nombre, c.icono, cm.permiso,
+    SELECT c.id, c.nombre, c.icono, cm.permiso, c.tipo,
       (SELECT COALESCE(json_agg(json_build_object('nombre', m.nombre, 'usuario_id', m.usuario_id) ORDER BY x.creado), '[]')
          FROM cuaderno_miembros x JOIN miembros m ON m.usuario_id = x.usuario_id WHERE x.cuaderno_id = c.id AND x.activo) AS personas,
       (SELECT MAX(fecha) FROM actividad a WHERE a.cuaderno_id = c.id) AS ultimo_cambio
@@ -65,18 +69,57 @@ export async function invitacionesParaMi(q: Quien): Promise<InvitacionRecibida[]
     ORDER BY i.creado DESC`, q.correo.toLowerCase(), q.id);
 }
 
-/** Crea un cuaderno con el ejemplo del Excel o en blanco (categorías y meses, sin montos). */
+/**
+ * Crea un cuaderno. inicio:
+ * - 'ejemplo': el presupuesto de ejemplo del Excel, con sus meses.
+ * - 'blanco': las categorías del hogar, sin ítems ni montos.
+ * - 'lienzo': nada creado (ni categorías): se arma desde cero.
+ * En 'blanco' y 'lienzo', el plan va desde el mes `desde` (AAAA-MM) y dura `meses` (1 a 36), si llegan.
+ * Con `meses` = 0 el plan no tiene fin: va hasta el próximo mes y se extiende solo (plan_indefinido).
+ *
+ * tipo 'negocio': no usa `inicio` ni los meses. Nace sin ítems, con plan sin fin desde el mes en curso y con las
+ * categorías del negocio (Ventas; Arriendo, Servicios y Sueldos fijos; Insumos y Otros gastos variables).
+ */
 export async function crearCuaderno(q: Quien, b: Fila): Promise<number> {
   const nombre = nombreCuaderno(b.nombre);
-  const id = await insertar('INSERT INTO cuadernos (nombre, icono, creado_por) VALUES (?, ?, ?)', nombre, icono(b.icono), q.id);
+  const tipo: TipoCuaderno = b.tipo === 'negocio' ? 'negocio' : 'hogar';
+  const id = await insertar('INSERT INTO cuadernos (nombre, icono, creado_por, tipo) VALUES (?, ?, ?, ?)', nombre, icono(b.icono), q.id, tipo);
   try {
     await ejecutar(`INSERT INTO cuaderno_miembros (cuaderno_id, usuario_id, permiso) VALUES (?, ?, 'propietario')`, id, q.id);
-    const c: CuadernoActual = { id, nombre, icono: icono(b.icono), permiso: 'propietario' };
+    const c: CuadernoActual = { id, nombre, icono: icono(b.icono), permiso: 'propietario', tipo };
     await comoMiembro({ ...q, cuaderno: c }, () => enCuaderno(id, async () => {
+      if (tipo === 'negocio') {
+        await sembrar(semilla);
+        await vaciar(false);
+        await ejecutar('DELETE FROM categorias');
+        // Plan sin fin desde el mes en curso (hora de Colombia) hasta el próximo; después crece solo
+        await mesesDelPlan(hoyNegocio().slice(0, 7), 2);
+        await guardarConfig({ plan_indefinido: '1', hogar: nombre }, false);
+        for (const [i, [cat, seccion, control]] of CATEGORIAS_NEGOCIO.entries()) {
+          await ejecutar('INSERT INTO categorias (nombre, seccion, control, orden) VALUES (?, ?, ?, ?)', cat, seccion, control, i);
+        }
+        await registrar('ajustes', `creó el cuaderno «${nombre}»`, 'Cuaderno de negocio');
+        return;
+      }
+      const inicio = b.inicio === 'ejemplo' ? 'ejemplo' : b.inicio === 'lienzo' ? 'lienzo' : 'blanco';
       await sembrar(semilla);
-      if (b.inicio !== 'ejemplo') await vaciar(false);
+      if (inicio !== 'ejemplo') {
+        await vaciar(false);
+        // Lienzo: sin categorías (la de ahorro se crea sola con la primera meta)
+        if (inicio === 'lienzo') await ejecutar('DELETE FROM categorias');
+        const indefinido = Number(b.meses) === 0;
+        if (esMes(b.desde)) {
+          // Sin fin: desde el mes elegido hasta el próximo (al menos uno); después crece solo
+          const n = indefinido
+            ? Math.max(1, Math.min(36, mesesEntre(b.desde, mesSiguiente(mesActual())) + 1))
+            : Math.min(36, Math.max(1, Math.round(Number(b.meses) || 12)));
+          await mesesDelPlan(b.desde, n);
+        }
+        if (indefinido) await guardarConfig({ plan_indefinido: '1' }, false);
+      }
       await guardarConfig({ hogar: nombre }, false);
-      await registrar('ajustes', `creó el cuaderno «${nombre}»`, b.inicio === 'ejemplo' ? 'Con los datos de ejemplo' : 'En blanco');
+      await registrar('ajustes', `creó el cuaderno «${nombre}»`,
+        { ejemplo: 'Con los datos de ejemplo', blanco: 'En blanco, con las categorías', lienzo: 'Lienzo en blanco' }[inicio]);
     }));
   } catch (e) {
     await ejecutar('DELETE FROM cuadernos WHERE id = ?', id);
@@ -84,6 +127,26 @@ export async function crearCuaderno(q: Quien, b: Fila): Promise<number> {
   }
   olvidarMiembros();
   return id;
+}
+
+/** Con qué categorías nace un negocio: [nombre, sección, control]. Fijo o Flexible separa gastos fijos de variables. */
+const CATEGORIAS_NEGOCIO: [string, 'ingreso' | 'operativo', string | null][] = [
+  [NOMBRE_CATEGORIA_VENTAS, 'ingreso', null],
+  ['Arriendo', 'operativo', 'Fijo'], ['Servicios', 'operativo', 'Fijo'], ['Sueldos', 'operativo', 'Fijo'],
+  ['Insumos', 'operativo', 'Flexible'], ['Otros gastos', 'operativo', 'Flexible'],
+];
+
+/** Meses de `a` a `b` (AAAA-MM): 0 si es el mismo, negativo si `b` es anterior. */
+const mesesEntre = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5)) - Number(a.slice(5));
+
+/** Reemplaza los meses del plan (cuaderno sin valores ni movimientos): `n` meses desde `desde`. */
+async function mesesDelPlan(desde: string, n: number) {
+  await ejecutar('DELETE FROM periodos');
+  let id = desde;
+  for (let i = 0; i < n; i++) {
+    await ejecutar('INSERT INTO periodos (id, etiqueta, cobro, orden) VALUES (?, ?, ?, ?)', id, etiquetaMes(id), cobroDe(id), i);
+    id = mesSiguiente(id);
+  }
 }
 
 /* ---------- Cuaderno actual ---------- */
@@ -172,11 +235,11 @@ export async function cancelarInvitacion(id: number) {
 }
 
 type InvitacionCompleta = {
-  id: number; cuaderno_id: number; cuaderno: string; correo: string; permiso: Exclude<Permiso, 'propietario'>;
+  id: number; cuaderno_id: number; cuaderno: string; tipo: TipoCuaderno; correo: string; permiso: Exclude<Permiso, 'propietario'>;
   invitado_por: string | null; aceptada: string | null; rechazada: string | null; vencida: boolean;
 };
 const porToken = (token: string) => una<InvitacionCompleta>(`
-  SELECT i.id, i.cuaderno_id, c.nombre AS cuaderno, i.correo, i.permiso, m.nombre AS invitado_por, i.aceptada, i.rechazada, i.vence <= now() AS vencida
+  SELECT i.id, i.cuaderno_id, c.nombre AS cuaderno, c.tipo, i.correo, i.permiso, m.nombre AS invitado_por, i.aceptada, i.rechazada, i.vence <= now() AS vencida
   FROM invitaciones i JOIN cuadernos c ON c.id = i.cuaderno_id LEFT JOIN miembros m ON m.usuario_id = i.invitado_por
   WHERE i.token = ?`, token);
 
@@ -199,7 +262,7 @@ async function unirse(i: InvitacionCompleta, q: Quien) {
       ON CONFLICT (cuaderno_id, usuario_id) DO UPDATE SET permiso = excluded.permiso, activo = true`, i.cuaderno_id, q.id, i.permiso);
     await ejecutar('UPDATE invitaciones SET aceptada = now(), aceptada_por = ? WHERE id = ?', q.id, i.id);
   });
-  const c: CuadernoActual = { id: i.cuaderno_id, nombre: i.cuaderno, icono: null, permiso: i.permiso };
+  const c: CuadernoActual = { id: i.cuaderno_id, nombre: i.cuaderno, icono: null, permiso: i.permiso, tipo: i.tipo };
   await comoMiembro({ ...q, cuaderno: c }, () => enCuaderno(i.cuaderno_id,
     () => registrar('miembros', 'se unió al cuaderno', `Invitación de ${i.invitado_por ?? 'alguien'} · ${PERMISO_TEXTO[i.permiso]}`), false));
   olvidarMiembros();

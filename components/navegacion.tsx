@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowLeftRight, BookOpen, Calculator, ChevronsUpDown, Eye, House, Plus, RefreshCw, Settings, ShoppingBasket, Target, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Calculator, ChevronsUpDown, ClipboardList, Eye, House, Package, Plus, QrCode, RefreshCw, Settings, ShoppingBasket, Store, Target, type LucideIcon } from 'lucide-react';
+import { usePedidos } from './negocio/pedidos';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
 import { Marca } from './ui/marca';
@@ -19,6 +20,19 @@ export const DESTINOS: Destino[] = [
   { href: '/listas', etiqueta: 'Listas de compras', corta: 'Listas', icono: ShoppingBasket },
   { href: '/ajustes', etiqueta: 'Ajustes', corta: 'Ajustes', icono: Settings },
 ];
+
+/** Cuaderno de negocio: pedidos, productos, movimientos y carta (sin presupuesto, deudas ni listas). */
+export const DESTINOS_NEGOCIO: Destino[] = [
+  { href: '/', etiqueta: 'Pedidos', corta: 'Pedidos', icono: ClipboardList },
+  { href: '/productos', etiqueta: 'Productos', corta: 'Productos', icono: Package },
+  { href: '/movimientos', etiqueta: 'Movimientos', corta: 'Movimientos', icono: ArrowLeftRight },
+  { href: '/carta', etiqueta: 'Carta por QR', corta: 'Carta', icono: QrCode },
+  { href: '/ajustes', etiqueta: 'Ajustes', corta: 'Ajustes', icono: Settings },
+];
+
+/** Pantallas que solo existen en un tipo de cuaderno: si se entra por la dirección, se vuelve al inicio. */
+export const SOLO_HOGAR = ['/presupuesto', '/plan', '/listas'];
+export const SOLO_NEGOCIO = ['/productos', '/carta'];
 
 const activo = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
@@ -36,7 +50,9 @@ export function EstadoConexion({ className }: { className?: string }) {
 
 export function BarraLateral() {
   const path = usePathname();
-  const { estado, abrirRegistro, puedeEditar, refrescar, refrescando } = useFinanzas();
+  const { estado, abrirRegistro, puedeEditar, refrescar, refrescando, esNegocio } = useFinanzas();
+  const { abrirToma } = usePedidos();
+  const CuadernoIcono = esNegocio ? Store : BookOpen;
   return (
     <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
       <Link href="/" className="foco flex items-center gap-2.5 rounded-2xl px-2">
@@ -51,9 +67,9 @@ export function BarraLateral() {
       {/* Cuaderno actual: lleva a la pre-vista para cambiar de cuaderno */}
       <Link href="/cuadernos" className="foco mt-5 flex items-center gap-2.5 rounded-2xl bg-surface-2 px-3 py-2.5 transition hover:bg-surface-3"
         aria-label={`Cuaderno: ${estado?.cuaderno?.nombre ?? '…'}. Cambiar de cuaderno`}>
-        <BookOpen className="size-[18px] shrink-0 text-accent-strong" />
+        <CuadernoIcono className="size-[18px] shrink-0 text-accent-strong" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] text-muted">Cuaderno</span>
+          <span className="block text-[11px] text-muted">{esNegocio ? 'Negocio' : 'Cuaderno'}</span>
           <span className="block truncate text-[13px] font-semibold">{estado?.cuaderno?.nombre ?? estado?.config.hogar ?? '…'}</span>
         </span>
         <ChevronsUpDown className="size-4 shrink-0 text-muted" />
@@ -62,10 +78,10 @@ export function BarraLateral() {
       {puedeEditar ? (
         <button
           type="button"
-          onClick={() => abrirRegistro()}
+          onClick={() => (esNegocio ? abrirToma() : abrirRegistro())}
           className="foco mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent-fill text-[14px] font-bold text-accent-ink transition hover:bg-accent-fill-hover active:scale-[0.98]"
         >
-          <Plus className="size-[18px]" strokeWidth={2.4} /> Registrar movimiento
+          <Plus className="size-[18px]" strokeWidth={2.4} /> {esNegocio ? 'Nuevo pedido' : 'Registrar movimiento'}
         </button>
       ) : estado && (
         <p className="mt-4 flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-[12px] font-semibold text-ink-2">
@@ -74,7 +90,7 @@ export function BarraLateral() {
       )}
 
       <nav className="mt-6 flex flex-col gap-1" aria-label="Principal">
-        {DESTINOS.map(d => {
+        {(esNegocio ? DESTINOS_NEGOCIO : DESTINOS).map(d => {
           const on = activo(path, d.href);
           return (
             <Link
@@ -107,17 +123,23 @@ export function BarraLateral() {
 
 // En el celular: Inicio, Movimientos, Presupuesto y Plan en una píldora flotante; al lado, el botón de registrar
 const MOVIL = [DESTINOS[0], DESTINOS[2], DESTINOS[1], DESTINOS[3]];
+// En un negocio: Pedidos, Productos, Movimientos y Carta; el botón + toma un pedido
+const MOVIL_NEGOCIO = DESTINOS_NEGOCIO.slice(0, 4);
 
 /** Barra flotante: píldora oscura con el destino activo en una píldora clara (ícono + nombre) y el botón + aparte.
  *  Al cambiar de pestaña la píldora clara se encoge en la anterior y crece en la nueva (ancho y nombre con fundido),
  *  y se marca al tocar, sin esperar a que cargue la ruta. */
 export function NavegacionInferior() {
   const path = usePathname();
-  const { abrirRegistro, puedeEditar, estado, registro } = useFinanzas();
+  const { abrirRegistro, puedeEditar, estado, registro, esNegocio } = useFinanzas();
+  const { abrirToma, toma } = usePedidos();
+  const destinos = esNegocio ? MOVIL_NEGOCIO : MOVIL;
+  // Con la hoja de registrar (o la toma del pedido) abierta, el + gira y queda como ×
+  const abierto = esNegocio ? toma.abierta : registro.abierto;
   // Destino tocado mientras la ruta carga: se ve activo de inmediato
   const [tocado, setTocado] = useState<string | null>(null);
   useEffect(() => { setTocado(null); }, [path]);
-  const actual = tocado ?? MOVIL.find(d => activo(path, d.href))?.href;
+  const actual = tocado ?? destinos.find(d => activo(path, d.href))?.href;
   return (
     <nav
       aria-label="Principal"
@@ -125,7 +147,7 @@ export function NavegacionInferior() {
     >
       <div className="pointer-events-auto mx-auto flex max-w-[420px] items-center gap-2">
         <ul className="grano relative flex h-[60px] min-w-0 flex-1 items-center gap-1 rounded-full bg-[var(--fin-from)]/90 p-1.5 shadow-fin backdrop-blur-xl">
-          {MOVIL.map(d => {
+          {destinos.map(d => {
             const on = d.href === actual;
             return (
               <li key={d.href} className={cx('flex min-w-12 basis-12 transition-[flex-grow] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none', on ? 'grow' : 'grow-0')}>
@@ -162,14 +184,14 @@ export function NavegacionInferior() {
         ) : (
           <button
             type="button"
-            onClick={() => abrirRegistro()}
-            aria-label="Registrar movimiento"
-            aria-expanded={registro.abierto}
+            onClick={() => (esNegocio ? abrirToma() : abrirRegistro())}
+            aria-label={esNegocio ? 'Nuevo pedido' : 'Registrar movimiento'}
+            aria-expanded={abierto}
             className={cx('fab-gradiente foco grid size-[60px] shrink-0 place-items-center rounded-full transition duration-300 active:scale-95',
-              registro.abierto && 'scale-90')}
+              abierto && 'scale-90')}
           >
             {/* Con la hoja abierta el + gira y queda como × */}
-            <Plus className={cx('size-7 transition-transform duration-500 ease-[cubic-bezier(0.2,0.9,0.25,1.4)] motion-reduce:transition-none', registro.abierto && 'rotate-[135deg]')} strokeWidth={2.4} />
+            <Plus className={cx('size-7 transition-transform duration-500 ease-[cubic-bezier(0.2,0.9,0.25,1.4)] motion-reduce:transition-none', abierto && 'rotate-[135deg]')} strokeWidth={2.4} />
           </button>
         )}
       </div>

@@ -607,6 +607,28 @@ input[type='number']::-webkit-outer-spin-button {
   to { clip-path: inset(0 0 -40px 0); transform: none; }
 }
 
+/* Asistente de nuevo cuaderno (components/nuevo-cuaderno.tsx): pantalla completa y pasos que entran de lado */
+dialog.asistente {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog.asistente::backdrop { background: var(--bg); }
+dialog.asistente[open] { animation: asistente-entra 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.paso-entra-der { animation: paso-der 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.paso-entra-izq { animation: paso-izq 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes asistente-entra { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes paso-der { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes paso-izq { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+
 /* Hoja inferior (dialog nativo) */
 dialog.hoja {
   margin: auto auto 0;

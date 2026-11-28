@@ -15,6 +15,9 @@ instala como app (PWA) en iPhone y Android.
 | **Ajustes** | El cuaderno (nombre, cambiar, salir, eliminar), personas e invitaciones, tu cuenta, tema, instalar, copias y restablecer |
 | **Actividad** | Quién registró o cambió qué (movimientos, presupuesto, deudas, metas, listas), con filtro por persona |
 
+Un cuaderno puede ser de **hogar** (las vistas de arriba) o de **negocio**. El tipo se elige al crearlo
+y no cambia después. Ver [Cuaderno de negocio](#cuaderno-de-negocio).
+
 Reglas del plan que conviene conocer:
 
 - **Agregar un mes al final** copia solo lo que se repite cada mes; los viajes, eventos y rubros de
@@ -36,6 +39,37 @@ La plantilla tiene las hojas *Presupuesto* (una fila por rubro y una columna por
 agregar meses escribiendo el encabezado, p. ej. "Feb 2028"), *Metas*, *Configuración* e
 *Instrucciones*.
 
+## Cuaderno de negocio
+
+Para locales pequeños (1 a 3 personas: comidas rápidas, cafeterías, tiendas), desde un celular o un
+computador. No usa hardware (ni lector de códigos, ni impresora) y necesita conexión.
+
+| Vista | Qué hace |
+|---|---|
+| **Pedidos** (inicio) | Lo vendido hoy, los pedidos por cobrar (de cualquier día) y los de hoy. Se actualiza cada 5 s: lo que se toma en el celular aparece en el computador |
+| **Tomar pedido** (botón +) | Se tocan los productos (cada toque suma uno), se ve el total y se guarda sin cobrar o se cobra. Nota por ítem, descuento e ítems de valor libre |
+| **Cobrar** | El pago se marca a mano: todo o un abono, en efectivo (con el cambio), transferencia o tarjeta. Se puede deshacer |
+| **Productos** | Nombre, precio, grupo, ícono y si hoy está disponible. Lo que ya se vendió no se borra: se archiva |
+| **Movimientos** | Las ventas cobradas entran solas como **un ingreso por día y por medio de pago**; ahí también se registran los gastos (fijos o variables) |
+| **Carta por QR** | Se sube la carta (imágenes o PDF), la app da una dirección pública (`/carta/<nombre>`) y códigos QR para imprimir, con el conteo de escaneos |
+| **Ajustes** | Lo del cuaderno y sus personas, más las categorías de gastos e ingresos. No hay restablecer, importar ni plantilla de Excel |
+
+Cómo funciona por dentro:
+
+- **Pedidos:** un pedido guarda el nombre y el precio de cada producto al momento de vender, así que
+  cambiar un precio no cambia las ventas pasadas. El estado (por cobrar, pagado, cancelado) se deduce
+  de sus pagos. Los pedidos no viajan en el estado del cuaderno: van por `/api/pedidos`.
+- **Días:** los pedidos, los pagos, las ventas del día y los escaneos se cuentan en hora de Colombia
+  (`America/Bogota`), aunque el servidor corra en otra zona.
+- **Carta:** se guarda siempre como imágenes JPG en el bucket público `cartas` de Supabase Storage (un
+  PDF se convierte en el navegador). `/q/<código>` cuenta el escaneo y redirige a la carta: un QR
+  impreso sigue sirviendo aunque cambie la dirección de la carta. Estas dos rutas son públicas y no
+  muestran nada más del negocio.
+- **Dirección de los QR:** llevan `NEXT_PUBLIC_SITE_URL` si está definida y, si no, la dirección desde la
+  que se generan. Como un QR impreso es permanente, define esa variable en Vercel con el dominio definitivo.
+- Las cuentas de un pedido (total, pagado, lo que falta) están en `lib/pedidos.ts` y tienen pruebas:
+  `npm test`.
+
 ## Correr en el computador
 
 Requiere Node.js 22.13 o superior y la cadena de conexión de Supabase en `.env.local`
@@ -45,11 +79,14 @@ Requiere Node.js 22.13 o superior y la cadena de conexión de Supabase en `.env.
 npm install
 npm run dev          # desarrollo: http://localhost:3000
 npm run build && npm start   # producción
+npm test             # pruebas de las cuentas de un pedido (node --test, sin dependencias)
 ```
 
 ## Base de datos (Supabase)
 
-- El esquema está en `supabase/migrations/`. Se aplica una vez (SQL Editor de Supabase o MCP).
+- El esquema está en `supabase/migrations/`. Se aplica una vez (SQL Editor de Supabase o MCP), en orden.
+  La última, `20261128000000_negocio.sql`, agrega el tipo de cuaderno, los productos, los pedidos con
+  sus pagos, la carta por QR y el bucket `cartas`: **hay que aplicarla antes de publicar esta versión**.
 - La app se conecta desde el servidor con `DATABASE_URL` por el **pooler en modo transacción**
   (puerto 6543). La conexión directa de Supabase es solo IPv6 y Vercel no la soporta.
 - Las tablas tienen **RLS activo y sin políticas**: la API pública de Supabase (clave publicable o

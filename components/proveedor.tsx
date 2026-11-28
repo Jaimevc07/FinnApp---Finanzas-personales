@@ -7,7 +7,7 @@ import { quienFue } from '@/lib/miembros';
 import { supabaseNavegador } from '@/lib/supabase/cliente';
 import {
   claveCelda, type Categoria, type Config, type DatosRubro, type Estado, type ItemLista, type Lista, type Meta,
-  type ModoRestablecer, type Movimiento, type Permiso, type Seccion, type TipoMovimiento,
+  type ModoRestablecer, type Movimiento, type Permiso, type Producto, type Seccion, type TipoMovimiento,
 } from '@/lib/tipos';
 import { ProveedorSoloLectura } from './ui/solo-lectura';
 
@@ -35,6 +35,15 @@ type Ctx = {
   refrescar: () => Promise<void>;
   refrescando: boolean;
   esPropietario: boolean;
+  /** Cuaderno de negocio: productos, pedidos y carta en vez de presupuesto, deudas y listas */
+  esNegocio: boolean;
+  /** Llamada a la API de la app con el cuaderno de esta pestaña (para lo que no viaja en el estado: pedidos, carta) */
+  pedir: <T>(metodo: string, url: string, body?: unknown, silencioso?: boolean) => Promise<T>;
+  /** Deja el estado que devolvió una ruta propia (p. ej. al registrar un pago cambian los movimientos) */
+  ponerEstado: (e: Estado) => void;
+  /** Negocio: crea o cambia un producto; quitarlo lo archiva si ya se vendió */
+  guardarProducto: (p: Partial<Omit<Producto, 'orden'>>) => Promise<void>;
+  quitarProducto: (id: number) => Promise<void>;
 
   setConfig: (parcial: Partial<Config>) => void;
   setCelda: (rubroId: number, periodoId: string, valor: number, opc?: { propagar?: boolean; auto?: boolean }) => void;
@@ -205,7 +214,8 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     if (!id) { irACuadernos(); return; }
     cuadernoId.current = id;
     const local = leerLocal(cache(id));
-    if (local) { try { setEstadoCrudo(JSON.parse(local)); } catch { /* copia dañada */ } }
+    // Copias guardadas antes de que existieran los productos no traen esa lista
+    if (local) { try { setEstadoCrudo({ productos: [], ...JSON.parse(local) }); } catch { /* copia dañada */ } }
     pedir<Estado>('GET', 'estado').then(setEstado).catch(() => {});
   }, [pedir, setEstado]);
 
@@ -347,8 +357,12 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     else diferir(`celda:${rubroId}:${pid}`, () => pedir('PUT', 'celdas', body));
   }, [bloqueado, diferir, pedir, setEstado]);
 
-  const valor = useMemo<Omit<Ctx, 'estado' | 'conexion' | 'aviso' | 'avisoAccion' | 'periodoId' | 'filas' | 'fila' | 'registro' | 'recibo' | 'verRecibo' | 'cerrarRecibo' | 'puedeEditar' | 'esPropietario' | 'refrescar' | 'refrescando'>>(() => ({
+  const valor = useMemo<Omit<Ctx, 'estado' | 'conexion' | 'aviso' | 'avisoAccion' | 'periodoId' | 'filas' | 'fila' | 'registro' | 'recibo' | 'verRecibo' | 'cerrarRecibo' | 'puedeEditar' | 'esPropietario' | 'esNegocio' | 'refrescar' | 'refrescando'>>(() => ({
     avisar,
+    pedir,
+    ponerEstado: e => setEstado(e),
+    guardarProducto: ({ id, ...p }) => (id ? mutar('PATCH', `productos/${id}`, p) : mutar('POST', 'productos', p)),
+    quitarProducto: id => mutar('DELETE', `productos/${id}`),
     setPeriodoId,
     setConfig,
     setCelda,
@@ -411,7 +425,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     },
     abrirRegistro: (m = null, tipo = 'egreso') => setRegistro({ abierto: true, movimiento: m, tipo: m?.tipo ?? tipo }),
     cerrarRegistro: () => setRegistro(r => ({ ...r, abierto: false })),
-  }), [avisar, marcarItem, mutar, mutarConEstado, pedir, setCelda, setConfig, setPeriodoId, vaciar]);
+  }), [avisar, marcarItem, mutar, mutarConEstado, pedir, setCelda, setConfig, setEstado, setPeriodoId, vaciar]);
 
   const filas = useMemo(() => (estado ? serie(estado) : []), [estado]);
   const fila = filas.find(f => f.periodo.id === periodoId);
@@ -421,6 +435,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
   return (
     <Contexto.Provider value={{
       ...valor, estado, conexion, aviso, avisoAccion, periodoId, filas, fila, registro, recibo, verRecibo, cerrarRecibo, puedeEditar, esPropietario: permiso === 'propietario',
+      esNegocio: estado?.cuaderno?.tipo === 'negocio',
       refrescar, refrescando,
     }}>
       <ProveedorSoloLectura value={!!estado && !puedeEditar}>{children}</ProveedorSoloLectura>

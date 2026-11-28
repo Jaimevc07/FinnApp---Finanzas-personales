@@ -8,9 +8,11 @@ import { configSupabase } from './lib/supabase/config';
 const PUBLICAS = new Set([
   '/login', '/auth/callback', '/auth/confirmar', '/api/auth/config', '/api/auth/registro', '/api/auth/recuperar', '/api/auth/reenviar',
 ]);
-const PUBLICAS_PREFIJO = ['/invitacion/', '/api/invitacion/', '/unirse/', '/api/unirse/'];
+// /q/ (lo que abre un QR) y /carta/ (la carta pública de un local) van con la barra final:
+// la pantalla de gestión /carta sigue pidiendo sesión.
+const PUBLICAS_PREFIJO = ['/invitacion/', '/api/invitacion/', '/unirse/', '/api/unirse/', '/q/', '/carta/'];
 /** Pantallas que no necesitan un cuaderno elegido */
-const SIN_CUADERNO = ['/cuadernos', '/login', '/invitacion/', '/auth/', '/unirse/', '/restablecer'];
+const SIN_CUADERNO = ['/cuadernos', '/login', '/invitacion/', '/auth/', '/unirse/', '/restablecer', '/q/', '/carta/'];
 
 function redirigir(req: NextRequest, res: NextResponse, ruta: string, conVolver: boolean) {
   const destino = req.nextUrl.clone();

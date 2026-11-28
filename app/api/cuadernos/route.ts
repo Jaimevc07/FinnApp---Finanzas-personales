@@ -11,7 +11,7 @@ export function GET() {
   });
 }
 
-/** { nombre, icono?, inicio: 'blanco' | 'ejemplo' } → { id } */
+/** { nombre, icono?, tipo?: 'hogar' | 'negocio', inicio: 'lienzo' | 'blanco' | 'ejemplo', desde?: 'AAAA-MM', meses?: number } → { id } */
 export function POST(req: Request) {
   return conCuenta(async q => json({ id: await crearCuaderno(q, await cuerpo(req)) }));
 }

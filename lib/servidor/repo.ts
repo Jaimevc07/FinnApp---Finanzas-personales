@@ -7,9 +7,9 @@ import type { DatosPlantilla } from './plantilla';
 import { quien } from './sesion';
 import { planDeudas, valorCelda } from '../calculos';
 import { cop } from '../formato';
-import { cobroDe, diasDeCobro, esMes, etiquetaMes, mesAnterior, mesSiguiente } from '../meses';
+import { cobroDe, diasDeCobro, esMes, etiquetaMes, mesActual, mesAnterior, mesSiguiente } from '../meses';
 import {
-  CONFIG_NUMERICA, ESTADOS_COMPRA, SECCIONES,
+  CONFIG_NUMERICA, ESTADOS_COMPRA, NOMBRE_CATEGORIA_VENTAS, SECCIONES, type Producto,
   type Actividad, type Categoria, type Config, type DatosRubro, type Estado, type ItemLista, type Lista, type Meta,
   type Miembro, type ModoRestablecer, type Movimiento, type Periodo, type Rubro, type TipoActividad,
 } from '../tipos';
@@ -30,6 +30,11 @@ const montoONulo = (v: unknown) => (v === null || v === undefined || v === '' ? 
 const icono = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : null);
 const siguienteOrden = async (tabla: string) => (await una<{ m: number }>(`SELECT COALESCE(MAX(orden), -1) + 1 AS m FROM ${tabla}`))!.m;
 const UPSERT_VALOR = 'ON CONFLICT (rubro_id, periodo_id) DO UPDATE SET valor = excluded.valor, auto = excluded.auto';
+
+/** El cuaderno de la petición es de negocio (productos, pedidos y carta en vez de presupuesto). */
+export const esNegocio = () => quien()?.cuaderno?.tipo === 'negocio';
+/** Restablecer, importar y la plantilla borran datos de los que dependen los pedidos: no van en un negocio. */
+const soloHogar = () => { if (esNegocio()) throw new Error('Esto no está disponible en un cuaderno de negocio'); };
 
 /* ---------- Quién hizo qué ---------- */
 /**
@@ -72,7 +77,7 @@ export async function leerEstado(): Promise<Estado> {
     config: { clave: string; valor: string }[];
     valores: { rubro_id: number; periodo_id: string; valor: number; auto: number }[];
     periodos: Periodo[]; categorias: Categoria[]; rubros: (Omit<Rubro, 'recurrente'> & { recurrente: number })[];
-    metas: Meta[]; listas: Lista[]; items: ItemLista[]; movimientos: Movimiento[];
+    metas: Meta[]; listas: Lista[]; items: ItemLista[]; movimientos: Movimiento[]; productos: Producto[];
   }>(`SELECT
     (SELECT COALESCE(json_agg(t ORDER BY t.clave), '[]') FROM (SELECT clave, valor FROM config) t) AS config,
     (SELECT COALESCE(json_agg(t), '[]') FROM (SELECT rubro_id, periodo_id, valor, auto FROM valores) t) AS valores,
@@ -86,7 +91,9 @@ export async function leerEstado(): Promise<Estado> {
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
       SELECT id, lista_id, categoria, producto, cantidad, precio, estado, orden, creado_por, editado_por FROM items) t) AS items,
     (SELECT COALESCE(json_agg(t ORDER BY t.fecha DESC, t.id DESC), '[]') FROM (
-      SELECT id, fecha, mes, tipo, descripcion, categoria, medio, valor, tarjeta_id, rubro_id, creado, creado_por, editado_por, editado FROM movimientos) t) AS movimientos`))!;
+      SELECT id, fecha, mes, tipo, descripcion, categoria, medio, valor, tarjeta_id, rubro_id, creado, creado_por, editado_por, editado, ventas_dia FROM movimientos) t) AS movimientos,
+    (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
+      SELECT id, nombre, precio, grupo, icono, activo, archivado, orden FROM productos) t) AS productos`))!;
 
   const config = { saldo_inicial: 0 } as Record<string, unknown>;
   for (const c of r.config) config[c.clave] = CONFIG_NUMERICA.includes(c.clave as keyof Config) ? Number(c.valor) || 0 : c.valor;
@@ -102,15 +109,17 @@ export async function leerEstado(): Promise<Estado> {
     listas: r.listas,
     items: r.items,
     movimientos: r.movimientos,
+    productos: r.productos,
     miembros: [],
   };
 }
 
 /* ---------- Configuración ---------- */
-const CLAVES_CONFIG: (keyof Config)[] = ['hogar', 'trm', 'trm_referencia', 'saldo_inicial', 'ingreso_2028', 'operativo_2028', 'cuota_carro_2028', 'nota_2028'];
+const CLAVES_CONFIG: (keyof Config)[] = ['hogar', 'trm', 'trm_referencia', 'saldo_inicial', 'ingreso_2028', 'operativo_2028', 'cuota_carro_2028', 'nota_2028', 'plan_indefinido'];
 const NOMBRE_CONFIG: Record<keyof Config, string> = {
   hogar: 'nombre del hogar', trm: 'TRM', trm_referencia: 'TRM de referencia', saldo_inicial: 'saldo inicial',
   ingreso_2028: 'ingresos después del plan', operativo_2028: 'gasto después del plan', cuota_carro_2028: 'cuotas después del plan', nota_2028: 'nota',
+  plan_indefinido: 'plan sin fecha de fin',
 };
 export async function guardarConfig(body: Fila, conRegistro = true) {
   const filas = Object.entries(body)
@@ -252,6 +261,10 @@ export async function actualizarCategoria(id: number, b: Fila) {
     if (b.nombre !== undefined) {
       const nombre = texto(b.nombre, 80);
       if (!nombre) throw new Error('Escribe un nombre');
+      // Negocio: las ventas cobradas entran a la categoría "Ventas"; cambiarle el nombre las dejaría sueltas
+      if (esNegocio() && nombre !== NOMBRE_CATEGORIA_VENTAS && await una('SELECT 1 FROM categorias WHERE id = ? AND nombre = ?', id, NOMBRE_CATEGORIA_VENTAS)) {
+        throw new Error('La categoría «Ventas» no se puede renombrar: ahí entran las ventas de los pedidos');
+      }
       if (await una('SELECT 1 FROM categorias WHERE nombre = ? AND id <> ?', nombre, id)) throw new Error('Ya existe una categoría con ese nombre');
       const anterior = (await una<{ nombre: string }>('SELECT nombre FROM categorias WHERE id = ?', id))?.nombre;
       await ejecutar('UPDATE categorias SET nombre = ? WHERE id = ?', nombre, id);
@@ -267,6 +280,10 @@ export async function actualizarCategoria(id: number, b: Fila) {
 
 export async function borrarCategoria(id: number) {
   const c = await una<{ nombre: string; seccion: string }>('SELECT nombre, seccion FROM categorias WHERE id = ?', id);
+  if (c && esNegocio()) {
+    if (c.nombre === NOMBRE_CATEGORIA_VENTAS) throw new Error('La categoría «Ventas» no se puede borrar: ahí entran las ventas de los pedidos');
+    if (await una('SELECT 1 FROM movimientos WHERE categoria = ? LIMIT 1', c.nombre)) throw new Error('Esa categoría tiene movimientos: no se puede borrar');
+  }
   await ejecutar('DELETE FROM categorias WHERE id = ?', id); // borra sus rubros en cascada
   if (c) await registrar(tipoDeSeccion(c.seccion), `eliminó la categoría «${c.nombre}» y sus rubros`);
 }
@@ -486,7 +503,15 @@ export async function crear(t: TablaSimple, body: Fila, conRegistro = true) {
     await registrar('lista', `agregó «${r.producto}»`, await nombreLista(Number(r.lista_id)));
   }
 }
+/** Las ventas del día las arma la app con los pagos de los pedidos: no se cambian a mano. */
+async function exigirNoVentasDia(id: number) {
+  if (await una('SELECT 1 FROM movimientos WHERE id = ? AND ventas_dia', id)) {
+    throw new Error('Este ingreso suma las ventas cobradas de ese día: se cambia desde los pedidos (deshaciendo un pago)');
+  }
+}
+
 export async function actualizar(t: TablaSimple, id: number, body: Fila) {
+  if (t === 'movimientos') await exigirNoVentasDia(id);
   const r = await limpiar(t, body);
   if (!Object.keys(r).length) throw new Error('Faltan datos');
   const soloEstado = t === 'items' && Object.keys(r).every(k => k === 'estado' || k === 'orden');
@@ -507,6 +532,7 @@ export async function actualizar(t: TablaSimple, id: number, body: Fila) {
   }
 }
 export async function borrar(t: TablaSimple, id: number) {
+  if (t === 'movimientos') await exigirNoVentasDia(id);
   const fila = await una<Fila>(`DELETE FROM ${t} WHERE id = ? RETURNING *`, id);
   if (!fila) return;
   if (t === 'movimientos') {
@@ -572,6 +598,26 @@ export async function agregarPeriodo(posicion: 'anterior' | 'siguiente' = 'sigui
 }
 
 /**
+ * Plan sin fecha de fin (config plan_indefinido = '1'): agrega al final los meses que falten hasta el próximo mes
+ * (el sueldo de fin de mes cubre el siguiente), igual que "agregar mes" (copia lo que se repite cada mes).
+ * Devuelve cuántos meses agregó.
+ */
+export async function extenderPlanIndefinido(hoy = mesActual()): Promise<number> {
+  const marca = await una<{ valor: string }>(`SELECT valor FROM config WHERE clave = 'plan_indefinido'`);
+  if (marca?.valor !== '1') return 0;
+  const hasta = mesSiguiente(hoy);
+  let agregados = 0;
+  // Tope de seguridad: a lo sumo dos años de meses de una vez
+  while (agregados < 24) {
+    const ultimo = await una<Periodo>('SELECT * FROM periodos ORDER BY orden DESC LIMIT 1');
+    if (!ultimo || ultimo.id >= hasta) break;
+    await agregarPeriodo('siguiente');
+    agregados++;
+  }
+  return agregados;
+}
+
+/**
  * Copia los valores de un mes a otro, solo para los rubros de las secciones indicadas.
  * Reemplaza lo que tenga el mes destino en esas secciones. No copia las celdas automáticas
  * (deuda en USD: duplicarían el pago) ni los ingresos o gastos de solo algunos meses (primas, bonos).
@@ -623,6 +669,7 @@ export async function borrarPeriodo(cual: 'primero' | 'ultimo' = 'ultimo') {
 
 /* ---------- Restablecer e importar ---------- */
 export async function restablecer(modo: ModoRestablecer, conservarMovimientos: boolean) {
+  soloHogar();
   await restablecerDb(modo, conservarMovimientos);
   const QUE: Record<ModoRestablecer, string> = { ceros: 'dejó todos los montos en $ 0', vacio: 'borró el presupuesto, las deudas, las metas y las listas', excel: 'cargó los datos del Excel de ejemplo' };
   await registrar('ajustes', QUE[modo], conservarMovimientos ? 'Conservó los movimientos' : 'Sin conservar los movimientos');
@@ -634,6 +681,7 @@ export async function restablecer(modo: ModoRestablecer, conservarMovimientos: b
  * y los íconos de lo que se llame igual. Los movimientos se conservan si se pide.
  */
 export async function aplicarPlantilla(p: DatosPlantilla, conservarMovimientos: boolean) {
+  soloHogar();
   const previo = await leerEstado();
   const clave = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const iconoCat = new Map(previo.categorias.map(c => [clave(c.nombre), c]));
@@ -717,6 +765,7 @@ export async function aplicarPlantilla(p: DatosPlantilla, conservarMovimientos: 
  * Los ids de la copia se cambian por ids nuevos (los ids son únicos en toda la base, entre cuadernos).
  */
 export async function importar(e: Estado & { mercado?: Omit<ItemLista, 'lista_id'>[] }) {
+  soloHogar();
   if (!e || !Array.isArray(e.periodos) || !Array.isArray(e.rubros) || !e.config) throw new Error('Archivo no válido');
   await transaccion(async () => {
     for (const t of ['items', 'listas', 'metas', 'movimientos', 'valores', 'rubros', 'categorias', 'periodos']) await ejecutar(`DELETE FROM ${t}`);

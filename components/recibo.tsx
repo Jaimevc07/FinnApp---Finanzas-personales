@@ -1,13 +1,16 @@
 'use client';
 // Recibo de un movimiento, como un tiquete impreso: al tocar un movimiento se ve esto primero,
 // y desde aquí se pasa a editarlo (la hoja de registrar de siempre).
-import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Landmark, Pencil, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ArrowDownLeft, ArrowUpRight, Banknote, ClipboardList, CreditCard, Landmark, Pencil, type LucideIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
 import { colorCategoria } from '@/lib/colores';
 import { conSigno, fechaLarga } from '@/lib/formato';
 import { iconoDe } from '@/lib/iconos';
 import { etiquetaMes } from '@/lib/meses';
 import { cuando, quienFue } from '@/lib/miembros';
+import { etiquetaMedio } from '@/lib/tipos';
+import { usePedidos } from './negocio/pedidos';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
 import { Hoja } from './ui/hoja';
@@ -16,7 +19,7 @@ import { Marca } from './ui/marca';
 const ICONO_MEDIO: Record<string, LucideIcon> = { 'Efectivo': Banknote, 'Tarjeta de crédito': CreditCard };
 
 /** Barras del código: anchos de 1 a 3 px sacados del número del movimiento (siempre las mismas para el mismo recibo). */
-function barras(id: number) {
+export function barras(id: number) {
   let x = (id * 2654435761) >>> 0;
   return Array.from({ length: 44 }, () => {
     x = (x * 1103515245 + 12345) >>> 0;
@@ -34,7 +37,7 @@ function Fila({ etiqueta, children }: { etiqueta: string; children: ReactNode })
 }
 
 /** Separador punteado con dos muescas a los lados, como el troquel de un tiquete. */
-function Troquel() {
+export function Troquel() {
   return (
     <div className="relative my-4" aria-hidden>
       <span className="absolute top-1/2 -left-7 size-6 -translate-y-1/2 rounded-full bg-surface-2" />
@@ -45,8 +48,30 @@ function Troquel() {
 }
 
 export function HojaRecibo() {
-  const { estado, recibo, cerrarRecibo, abrirRegistro, puedeEditar } = useFinanzas();
+  const { estado, recibo, cerrarRecibo, abrirRegistro, puedeEditar, esNegocio } = useFinanzas();
+  const { pedirDia } = usePedidos();
+  const router = useRouter();
   const m = estado?.movimientos.find(x => x.id === recibo.id);
+  // Negocio: el ingreso "Ventas del día" suma los pagos de ese día con ese medio. No se edita a mano.
+  const ventas = !!m?.ventas_dia;
+  const [pagos, setPagos] = useState<number | null>(null);
+  const fechaVentas = ventas && recibo.abierto ? m.fecha : null;
+  const medioVentas = ventas ? m.medio : null;
+  useEffect(() => {
+    setPagos(null);
+    if (!fechaVentas) return;
+    let vigente = true;
+    pedirDia(fechaVentas)
+      .then(r => { if (vigente) setPagos(r.pedidos.reduce((n, p) => n + p.pagos.filter(g => g.fecha === fechaVentas && g.medio === medioVentas).length, 0)); })
+      .catch(() => {});
+    return () => { vigente = false; };
+  }, [fechaVentas, medioVentas, pedirDia]);
+
+  const verPedidos = () => {
+    if (!m) return;
+    cerrarRecibo();
+    router.push(`/?dia=${m.fecha}`);
+  };
 
   const editar = () => {
     if (!m) return;
@@ -63,7 +88,13 @@ export function HojaRecibo() {
             className="foco inline-flex h-11 items-center rounded-full px-4 text-[14px] font-semibold text-muted transition hover:bg-surface-2 hover:text-ink">
             Cerrar
           </button>
-          {puedeEditar && (
+          {ventas && (
+            <button type="button" onClick={verPedidos}
+              className="foco inline-flex h-11 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[14px] font-semibold text-accent-strong transition hover:brightness-95 active:scale-[0.97]">
+              <ClipboardList className="size-4" /> Ver pedidos de ese día
+            </button>
+          )}
+          {puedeEditar && !ventas && (
             <button type="button" onClick={editar}
               className="foco inline-flex h-11 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[14px] font-semibold text-accent-strong transition hover:brightness-95 active:scale-[0.97]">
               <Pencil className="size-4" /> Editar
@@ -128,8 +159,9 @@ export function HojaRecibo() {
                   </Fila>
                   {rubro && <Fila etiqueta="Ítem">{rubro}</Fila>}
                   <Fila etiqueta="Medio de pago">
-                    <span className="inline-flex items-center gap-1.5"><IconoMedio className="size-3.5 shrink-0 text-muted" /> {tarjeta ?? m.medio}</span>
+                    <span className="inline-flex items-center gap-1.5"><IconoMedio className="size-3.5 shrink-0 text-muted" /> {tarjeta ?? (esNegocio ? etiquetaMedio(m.medio) : m.medio)}</span>
                   </Fila>
+                  {ventas && <Fila etiqueta="Suma">{pagos === null ? 'Los pagos de ese día' : `${pagos} ${pagos === 1 ? 'pago' : 'pagos'} de pedidos`}</Fila>}
                   {(quien || m.creado) && <Fila etiqueta="Registró">{[quien, cuando(m.creado)].filter(Boolean).join(' · ')}</Fila>}
                   {m.editado && <Fila etiqueta="Editado">{[editor, cuando(m.editado)].filter(Boolean).join(' · ')}</Fila>}
                 </dl>

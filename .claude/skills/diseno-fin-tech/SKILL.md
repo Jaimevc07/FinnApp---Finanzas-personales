@@ -167,6 +167,8 @@ código en [references/componentes.md](references/componentes.md).
 | `NavegacionInferior` | Barra flotante móvil: píldora oscura con 4 destinos (el activo en píldora blanca con texto negro, ícono y nombre) y, al lado, el botón circular en degradé del tono de la pestaña para registrar. Al cambiar de pestaña la píldora se encoge en la anterior y crece en la nueva (300 ms); se marca al tocar, sin esperar la ruta |
 | `FilaMeta` (`components/metas.tsx`) | Meta con su ícono, insignia del modo (y "Proyección" si la fecha cae después del plan), medidor y estado ("Se cumple" / "Faltan… sube $X/mes") |
 | `SelectorIcono` (`components/ui/selector-icono.tsx`) | En toda hoja que crea algo con identidad (meta, categoría, lista, deuda, evento): muestra el ícono actual y despliega el catálogo agrupado de `lib/iconos.ts`. Nulo = automático según el nombre |
+| `Interruptor` (`components/ui/interruptor.tsx`) | Sí / no con zona táctil de 44 px (producto disponible, carta publicada). Encendido va en `accent-fill`; siempre con su etiqueta al lado |
+| Cuaderno de negocio (`components/negocio/`) | Mismas piezas que el hogar: cabecera con `heroe.tsx` (el número es lo vendido hoy), listas con `Segmentado`, pedido como tiquete (`.ticket`, igual que el recibo) y toma de pedido a pantalla completa (`dialog.asistente`). Estado de un pedido: `InsigniaPedido` (ámbar "Por cobrar", verde "Pagado", gris "Cancelado", siempre con ícono y palabra). Vocabulario de local: "pedido", "por cobrar", "vendido hoy"; nada de "sueldo" ni "presupuesto" |
 | `SelectorMeses` (`components/ui/selector-meses.tsx`) | Elegir varios meses del plan (rubros de solo algunos meses), agrupados por año, en botones de 44 px |
 
 ## Colecciones que el usuario hace crecer

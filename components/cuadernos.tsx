@@ -1,7 +1,7 @@
 'use client';
 // Pre-vista: los cuadernos de la cuenta (cada uno con sus propios datos y su gente), las invitaciones
 // recibidas y crear un cuaderno nuevo. Al elegir uno se entra a la app con sus datos.
-import { ArrowRight, ArrowUpRight, BookOpen, CircleAlert, LogOut, Mail, Plus, Sparkles, SquareDashed } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, CircleAlert, LogOut, Mail, Plus, Store } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { cuadernoElegido, elegirCuaderno, olvidarCuaderno } from '@/lib/cuaderno-cliente';
@@ -11,15 +11,13 @@ import { supabaseNavegador } from '@/lib/supabase/cliente';
 import type { InvitacionRecibida, ResumenCuaderno } from '@/lib/tipos';
 import { Avatar, InsigniaPermiso, PERMISOS } from './cuenta';
 import { borrarCopiaLocal } from './proveedor';
-import { BotonAcento, BotonCircular, PastillaSuave, cx } from './ui/botones';
-import { Campo, Entrada } from './ui/campos';
+import { BotonCircular, PastillaSuave, cx } from './ui/botones';
 import { Esqueleto, Tarjeta } from './ui/estructura';
-import { Hoja } from './ui/hoja';
 import { Marca } from './ui/marca';
+import { AsistenteNuevoCuaderno } from './nuevo-cuaderno';
 import { Aurora } from './aurora';
 import { BotonTema } from './boton-tema';
 import { colorCategoria, type ColorCategoria } from '@/lib/colores';
-import { SelectorIcono } from './ui/selector-icono';
 
 type Datos = { yo: { id: string; nombre: string; correo: string }; cuadernos: ResumenCuaderno[]; invitaciones: InvitacionRecibida[] };
 
@@ -175,7 +173,7 @@ export function PreVistaCuadernos() {
         <p className="mt-6 text-center text-[13px] text-muted">Aún no tienes cuadernos. Crea el primero o pide que te inviten a uno.</p>
       )}
 
-      <HojaNuevoCuaderno abierta={creando} onCerrar={() => setCreando(false)} onCreado={entrar} />
+      <AsistenteNuevoCuaderno abierta={creando} onCerrar={() => setCreando(false)} onCreado={entrar} indice={datos?.cuadernos.length ?? 0} />
     </main>
   );
 }
@@ -185,8 +183,18 @@ type PropsBloque = {
 };
 
 /** Sin ícono elegido: libro (adivinar por el nombre confunde, p. ej. "María" → mar) */
-const iconoCuaderno = (c: ResumenCuaderno) => (c.icono ? resolverIcono(c.icono, c.nombre, 'book-open') : BookOpen);
+const iconoCuaderno = (c: ResumenCuaderno) => (c.icono ? resolverIcono(c.icono, c.nombre, 'book-open') : c.tipo === 'negocio' ? Store : BookOpen);
 const tipoCuaderno = (c: ResumenCuaderno) => (c.permiso === 'propietario' ? 'Tuyo' : `Compartido · ${PERMISOS[c.permiso].titulo}`);
+
+/** Pastilla "Negocio": distingue de un vistazo los cuadernos de negocio de los del hogar. */
+function EtiquetaNegocio({ grande }: { grande?: boolean }) {
+  return (
+    <span className={cx('inline-flex shrink-0 items-center gap-1 rounded-full bg-white/20 font-semibold ring-1 ring-white/25 backdrop-blur-sm',
+      grande ? 'h-[26px] px-2.5 text-[11px]' : 'h-6 px-2 text-[10.5px]')}>
+      <Store className={grande ? 'size-3.5' : 'size-3'} strokeWidth={2.2} aria-hidden /> Negocio
+    </span>
+  );
+}
 const cuandoCambio = (c: ResumenCuaderno, abriendo: boolean) =>
   abriendo ? 'Abriendo…' : c.ultimo_cambio ? `Cambió ${cuando(c.ultimo_cambio)}` : 'Sin cambios aún';
 
@@ -208,8 +216,11 @@ function BloqueDestacado({ c, color, abriendo, deshabilitado, onEntrar, elUltimo
       {/* Ícono gigante como marca de agua */}
       <Icono aria-hidden className="pointer-events-none absolute -right-8 -bottom-10 size-56 rotate-12 opacity-[0.13] transition duration-500 group-hover:scale-110 group-hover:rotate-6 lg:size-72" strokeWidth={1.4} />
       <span className="relative flex items-start justify-between gap-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
-          <span className="size-1.5 rounded-full bg-[var(--sec)]" /> {elUltimo ? 'El último que abriste' : 'Tu cuaderno'}
+        <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold backdrop-blur-sm">
+            <span className="size-1.5 rounded-full bg-[var(--sec)]" /> {elUltimo ? 'El último que abriste' : 'Tu cuaderno'}
+          </span>
+          {c.tipo === 'negocio' && <EtiquetaNegocio grande />}
         </span>
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/25"><Icono className="size-6" /></span>
       </span>
@@ -239,7 +250,10 @@ function BloqueCuaderno({ c, color, abriendo, deshabilitado, onEntrar }: PropsBl
       style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
       <Icono aria-hidden className="pointer-events-none absolute -right-6 -bottom-6 size-32 rotate-12 opacity-[0.12] transition duration-500 group-hover:scale-110 group-hover:rotate-6" strokeWidth={1.4} />
       <span className="relative flex items-start justify-between gap-2">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/20 ring-1 ring-white/25"><Icono className="size-5" /></span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/20 ring-1 ring-white/25"><Icono className="size-5" /></span>
+          {c.tipo === 'negocio' && <EtiquetaNegocio />}
+        </span>
         <ArrowUpRight className="size-5 shrink-0 opacity-0 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-90" aria-hidden />
       </span>
       <span className="relative mt-auto pt-4">
@@ -253,59 +267,3 @@ function BloqueCuaderno({ c, color, abriendo, deshabilitado, onEntrar }: PropsBl
     </button>
   );
 }
-
-function HojaNuevoCuaderno({ abierta, onCerrar, onCreado }: { abierta: boolean; onCerrar: () => void; onCreado: (id: number) => void }) {
-  const [nombre, setNombre] = useState('');
-  const [icono, setIcono] = useState<string | null>(null);
-  const [inicio, setInicio] = useState<'blanco' | 'ejemplo'>('blanco');
-  const [error, setError] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  useEffect(() => { if (abierta) { setNombre(''); setIcono(null); setInicio('blanco'); setError(''); } }, [abierta]);
-
-  async function crear(e: React.FormEvent) {
-    e.preventDefault();
-    if (!nombre.trim()) return setError('Escribe el nombre del cuaderno');
-    setEnviando(true);
-    setError('');
-    const r = await fetch('/api/cuadernos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: nombre.trim(), icono, inicio }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setError(d.error || 'No se pudo crear el cuaderno'); setEnviando(false); return; }
-    onCreado(d.id);
-  }
-
-  const OPCIONES = [
-    { valor: 'blanco' as const, titulo: 'En blanco', texto: 'Con las categorías y los meses del plan, todo en $ 0. Lo llenas a tu medida.', icono: SquareDashed },
-    { valor: 'ejemplo' as const, titulo: 'Con datos de ejemplo', texto: 'Con el presupuesto de ejemplo del Excel, para ver cómo funciona y ajustarlo.', icono: Sparkles },
-  ];
-
-  return (
-    <Hoja abierta={abierta} onCerrar={onCerrar} titulo="Nuevo cuaderno" subtitulo="Tendrá sus propios datos. Después podrás invitar a otras personas."
-      pie={<BotonAcento type="submit" form="form-cuaderno-nuevo" className="w-full" disabled={enviando}>{enviando ? 'Creando…' : 'Crear y entrar'}</BotonAcento>}>
-      <form id="form-cuaderno-nuevo" onSubmit={crear} className="flex flex-col gap-4">
-        <Campo etiqueta="Nombre" htmlFor="nc-nombre">
-          <Entrada id="nc-nombre" value={nombre} onChange={e => setNombre(e.target.value)} maxLength={60} autoFocus placeholder="Ej: Hogar, Viaje a Europa, Negocio" />
-        </Campo>
-        <SelectorIcono valor={icono} onCambio={setIcono} nombre={nombre} respaldo="book-open" />
-        <div role="radiogroup" aria-label="Cómo empieza" className="flex flex-col gap-2">
-          <p className="text-[12px] font-semibold text-muted">¿Cómo empieza?</p>
-          {OPCIONES.map(o => {
-            const on = inicio === o.valor;
-            return (
-              <button key={o.valor} type="button" role="radio" aria-checked={on} onClick={() => setInicio(o.valor)}
-                className={cx('foco flex w-full items-start gap-3 rounded-2xl p-3 text-left transition', on ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2 hover:bg-surface-3')}>
-                <span className={cx('grid size-9 shrink-0 place-items-center rounded-xl', on ? 'bg-surface text-accent-strong' : 'bg-surface text-ink-2')}><o.icono className="size-5" /></span>
-                <span>
-                  <span className="block text-[14px] font-semibold">{o.titulo}</span>
-                  <span className="block text-[12px] text-muted">{o.texto}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {error && <p role="alert" className="rounded-2xl bg-neg-soft p-3 text-[13px] font-semibold text-neg-text">{error}</p>}
-        <p className="flex items-center gap-1.5 text-[12px] text-muted"><BookOpen className="size-3.5" /> Serás {PERMISOS.propietario.titulo.toLowerCase()}: puedes invitar personas y darles permiso de editar o solo ver.</p>
-      </form>
-    </Hoja>
-  );
-}
-

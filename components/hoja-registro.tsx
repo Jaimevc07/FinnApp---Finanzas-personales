@@ -30,7 +30,7 @@ const ETIQUETA_MEDIO: Record<(typeof MEDIOS_PAGO)[number], string> = {
 };
 
 export function HojaRegistro() {
-  const { estado, registro, cerrarRegistro, guardarMovimiento, borrarMovimiento, avisar, periodoId, setPeriodoId } = useFinanzas();
+  const { estado, registro, cerrarRegistro, guardarMovimiento, borrarMovimiento, avisar, periodoId, setPeriodoId, esNegocio } = useFinanzas();
   const borrador = registro.movimiento;
   // Con id se edita un movimiento existente; sin id es un borrador precargado.
   const edicion = borrador?.id ? borrador : null;
@@ -230,7 +230,7 @@ export function HojaRegistro() {
       abierta={registro.abierto}
       onCerrar={cerrarRegistro}
       titulo={edicion ? 'Editar movimiento' : 'Registrar movimiento'}
-      subtitulo="Lo que realmente entró o salió. Se compara con el presupuesto del mes."
+      subtitulo={esNegocio ? 'Un gasto del negocio u otro ingreso. Las ventas entran solas al cobrar los pedidos.' : 'Lo que realmente entró o salió. Se compara con el presupuesto del mes.'}
       pie={
         <div className="flex gap-2 lg:justify-end">
           {edicion && (
@@ -270,7 +270,7 @@ export function HojaRegistro() {
           <div className="min-w-0 empty:hidden order-3 lg:order-none">
           <Campo etiqueta="Descripción" htmlFor="r-desc">
             <Entrada id="r-desc" value={descripcion} onChange={e => { setDescripcion(e.target.value); if (auto && !varios) setAuto(false); }}
-              readOnly={varios} placeholder={tipo === 'ingreso' ? 'Ej: sueldo María' : 'Ej: tanqueada'} maxLength={160} />
+              readOnly={varios} placeholder={esNegocio ? (tipo === 'ingreso' ? 'Ej: préstamo, aporte del dueño' : 'Ej: compra de pan, recibo de la luz') : tipo === 'ingreso' ? 'Ej: sueldo María' : 'Ej: tanqueada'} maxLength={160} />
             {varios && <p className="mt-1 text-[12px] text-muted">Cada ítem se guarda como un movimiento con su nombre.</p>}
           </Campo>
           </div>
@@ -336,7 +336,7 @@ export function HojaRegistro() {
                   })}
                 </div>
               </div>
-              {tarjeta && !cupo && (
+              {tarjeta && !cupo && !esNegocio && (
                 <p className="text-[12px] text-muted">Para ver cuánto cupo les queda, agréguenlo en Deudas y metas (⋯ en la deuda).</p>
               )}
               {cupo && (

@@ -3,6 +3,7 @@ import { CircleAlert, Download, Eraser, FileSpreadsheet, Layers, Monitor, Moon, 
 import { useEffect, useRef, useState } from 'react';
 import { TarjetaCuaderno, TarjetaCuenta, TarjetaInvitarApp, TarjetaPersonas } from '@/components/cuenta';
 import { EstadoConexion } from '@/components/navegacion';
+import { TarjetaCategoriasNegocio } from '@/components/negocio/categorias';
 import { useDatos } from '@/components/proveedor';
 import { ConDatos } from '@/components/shell';
 import { BotonPrimario, PastillaSuave, cx } from '@/components/ui/botones';
@@ -33,7 +34,7 @@ export default function Ajustes() {
 }
 
 function VistaAjustes() {
-  const { estado, puedeEditar, restablecer, importar, cargarPlantilla, avisar } = useDatos();
+  const { estado, puedeEditar, restablecer, importar, cargarPlantilla, avisar, esNegocio } = useDatos();
   const [tema, setTema] = useState<Tema>('sistema');
   const [instalar, setInstalar] = useState<EventoInstalar | null>(null);
   const [instalada, setInstalada] = useState(false);
@@ -111,6 +112,12 @@ function VistaAjustes() {
           </Tarjeta>
         </div>
 
+        {/* Negocio: sin restablecer, importar ni exportar (dejarían pedidos apuntando a datos borrados); sí sus categorías */}
+        {esNegocio ? (
+          <div className="flex flex-col gap-5">
+            <TarjetaCategoriasNegocio />
+          </div>
+        ) : (
         <div className="flex flex-col gap-5">
           <Tarjeta titulo="Copia de seguridad" subtitulo={puedeEditar ? 'Descarga los datos del cuaderno en un archivo o recupéralos desde uno' : 'Descarga los datos del cuaderno en un archivo'}>
             <div className="flex flex-wrap gap-2">
@@ -212,6 +219,7 @@ function VistaAjustes() {
             </PastillaSuave>
           </Tarjeta>}
         </div>
+        )}
       </div>
     </>
   );

@@ -2,10 +2,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { cookies, headers } from 'next/headers';
 import { supabaseServidor } from '../supabase/servidor';
-import type { Permiso } from '../tipos';
+import type { Permiso, TipoCuaderno } from '../tipos';
 import { una } from './db';
 
-export type CuadernoActual = { id: number; nombre: string; icono: string | null; permiso: Permiso };
+export type CuadernoActual = { id: number; nombre: string; icono: string | null; permiso: Permiso; tipo: TipoCuaderno };
 export type Quien = { id: string; nombre: string; correo: string; rol: 'admin' | 'miembro'; cuaderno?: CuadernoActual };
 
 /** Por qué no se puede: sin sesión, sin cuenta en la app, sin cuaderno elegido, sin acceso al cuaderno o sin permiso. */
@@ -73,7 +73,7 @@ export async function cuadernoActual(q: Quien): Promise<CuadernoActual> {
   const r = permisos.get(clave);
   let c = r && r.hasta > Date.now() ? r.c : undefined;
   if (c === undefined) {
-    c = (await una<CuadernoActual>(`SELECT c.id, c.nombre, c.icono, cm.permiso FROM cuaderno_miembros cm
+    c = (await una<CuadernoActual>(`SELECT c.id, c.nombre, c.icono, cm.permiso, c.tipo FROM cuaderno_miembros cm
       JOIN cuadernos c ON c.id = cm.cuaderno_id WHERE cm.cuaderno_id = ? AND cm.usuario_id = ? AND cm.activo`, id, q.id)) ?? null;
     permisos.set(clave, { c, hasta: Date.now() + 30_000 });
   }

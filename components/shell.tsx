@@ -1,13 +1,16 @@
 'use client';
 // Estructura de la app: barra lateral, contenido, barra inferior, hoja de registro y avisos.
 import { CloudOff, Eye } from 'lucide-react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import { Aurora } from './aurora';
 import { HojaRegistro } from './hoja-registro';
 import { HojaRecibo } from './recibo';
 import { TirarParaActualizar } from './tirar-para-actualizar';
-import { BarraLateral, NavegacionInferior } from './navegacion';
+import { BarraLateral, NavegacionInferior, SOLO_HOGAR, SOLO_NEGOCIO } from './navegacion';
+import { HojaCobro } from './negocio/hoja-cobro';
+import { HojaPedido } from './negocio/hoja-pedido';
+import { TomaPedido } from './negocio/toma-pedido';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
 import { Esqueleto } from './ui/estructura';
@@ -24,10 +27,14 @@ function AbrirDesdeAtajo() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { aviso, avisoAccion, conexion, estado, puedeEditar } = useFinanzas();
+  const { aviso, avisoAccion, conexion, estado, puedeEditar, esNegocio } = useFinanzas();
   // El color de la pestaña: toda la interfaz pasa suave de un tono al otro (@property en globals.css)
   const path = usePathname();
+  const router = useRouter();
   useEffect(() => { document.documentElement.dataset.tono = tonoDeRuta(path); }, [path]);
+  // Un negocio no tiene presupuesto, deudas ni listas; un hogar no tiene productos ni carta
+  const ajena = !!estado && (esNegocio ? SOLO_HOGAR : SOLO_NEGOCIO).some(p => path.startsWith(p));
+  useEffect(() => { if (ajena) router.replace('/'); }, [ajena, router]);
   return (
     <div className="min-h-dvh lg:flex">
       <Aurora />
@@ -45,12 +52,19 @@ export function Shell({ children }: { children: ReactNode }) {
             <Eye className="size-4 shrink-0" /> Solo lectura en «{estado.cuaderno?.nombre}»: puedes ver todo, pero no editar.
           </div>
         )}
-        <div className="mx-auto w-full max-w-[480px] px-4 md:max-w-[720px] lg:max-w-[1200px] lg:px-8">{children}</div>
+        <div className="mx-auto w-full max-w-[480px] px-4 md:max-w-[720px] lg:max-w-[1200px] lg:px-8">{ajena ? null : children}</div>
       </main>
       <NavegacionInferior />
       <TirarParaActualizar />
       <HojaRegistro />
       <HojaRecibo />
+      {esNegocio && (
+        <>
+          <TomaPedido />
+          <HojaPedido />
+          <HojaCobro />
+        </>
+      )}
       <Suspense>
         <AbrirDesdeAtajo />
       </Suspense>

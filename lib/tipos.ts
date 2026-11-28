@@ -17,6 +17,8 @@ export type Config = {
   operativo_2028: number;
   cuota_carro_2028: number;
   nota_2028: string;
+  /** '1' = plan sin fecha de fin: al abrir el cuaderno se agregan solos los meses hasta el próximo */
+  plan_indefinido?: string;
 };
 
 export const CONFIG_NUMERICA: (keyof Config)[] = [
@@ -133,6 +135,8 @@ export type Movimiento = {
   creado_por?: string | null;
   editado?: string | null;
   editado_por?: string | null;
+  /** Negocio: ingreso que resume las ventas cobradas de un día con un medio de pago. No se edita a mano. */
+  ventas_dia?: boolean;
 };
 
 /** Permiso en un cuaderno: propietario (todo y la gente), editor (ver y editar) o lector (solo ver). */
@@ -151,7 +155,10 @@ export type Miembro = {
 };
 
 /** Cuaderno en el que se trabaja: sus datos y su gente son independientes de los demás. */
-export type CuadernoActivo = { id: number; nombre: string; icono: string | null; permiso: Permiso };
+export type CuadernoActivo = { id: number; nombre: string; icono: string | null; permiso: Permiso; tipo?: TipoCuaderno };
+
+/** Hogar: presupuesto, deudas, metas y listas. Negocio: productos, pedidos con pago y carta por QR. */
+export type TipoCuaderno = 'hogar' | 'negocio';
 
 /** Invitación pendiente a un cuaderno (el enlace lleva el token). */
 export type Invitacion = {
@@ -170,6 +177,7 @@ export type ResumenCuaderno = {
   nombre: string;
   icono: string | null;
   permiso: Permiso;
+  tipo?: TipoCuaderno;
   personas: { nombre: string; usuario_id: string }[];
   ultimo_cambio: string | null;
 };
@@ -207,6 +215,8 @@ export type Estado = {
   listas: Lista[];
   items: ItemLista[];
   movimientos: Movimiento[];
+  /** Negocio: lo que vende el local (también los archivados, para poder restaurarlos) */
+  productos: Producto[];
   miembros: Miembro[];
   /** usuario_id de quien tiene la sesión abierta (lo agrega la API) */
   yo?: string;
@@ -255,3 +265,101 @@ export const CONTROLES = ['Fijo', 'Semi-fijo', 'Flexible'] as const;
 export const OTROS_INGRESOS = 'Otros ingresos';
 export const OTROS_GASTOS = 'Otros gastos';
 export const NOMBRE_CATEGORIA_AHORRO = 'Ahorro y metas';
+
+/* ---------- Negocio: productos, pedidos y carta ---------- */
+export const NOMBRE_CATEGORIA_VENTAS = 'Ventas';
+export const DESCRIPCION_VENTAS_DIA = 'Ventas del día';
+
+export type Producto = {
+  id: number;
+  nombre: string;
+  /** Pesos, entero */
+  precio: number;
+  /** "Bebidas", "Perros"; vacío = Otros */
+  grupo: string;
+  icono: string | null;
+  /** Disponible para vender hoy */
+  activo: boolean;
+  /** Ya no se usa (no se borra si tiene ventas) */
+  archivado: boolean;
+  orden: number;
+};
+
+export type PedidoItem = {
+  id: number;
+  /** Nulo: ítem de valor libre, o el producto se borró */
+  producto_id: number | null;
+  /** Nombre y precio copiados al momento de vender */
+  nombre: string;
+  precio: number;
+  cantidad: number;
+  nota: string;
+};
+
+export type PedidoPago = {
+  id: number;
+  valor: number;
+  medio: string;
+  /** Día en que entró la plata (AAAA-MM-DD, hora de Colombia) */
+  fecha: string;
+  creado: string;
+  creado_por: string | null;
+};
+
+export type Pedido = {
+  id: number;
+  /** Consecutivo del cuaderno, desde 1 */
+  numero: number;
+  /** Mesa o nombre del cliente */
+  etiqueta: string;
+  telefono: string;
+  nota: string;
+  descuento: number;
+  cancelado: boolean;
+  motivo_cancelacion: string;
+  creado: string;
+  /** Día en que se creó (AAAA-MM-DD, hora de Colombia) */
+  dia: string;
+  creado_por: string | null;
+  editado: string | null;
+  editado_por: string | null;
+  items: PedidoItem[];
+  pagos: PedidoPago[];
+};
+
+/** Lo que se envía para crear o editar un pedido. Un ítem con id ya existía; sin producto_id es de valor libre. */
+export type DatosPedido = {
+  etiqueta?: string;
+  telefono?: string;
+  nota?: string;
+  descuento?: number;
+  items: { id?: number; producto_id?: number | null; nombre?: string; precio?: number; cantidad: number; nota?: string }[];
+};
+
+/** Respuesta de GET /api/pedidos */
+export type RespuestaPedidos = {
+  pedidos: Pedido[];
+  /** Hoy en hora de Colombia */
+  hoy: string;
+  /** Día consultado (hoy, o el que se pidió con ?dia=) */
+  dia: string;
+  /** Total cobrado ese día, de cualquier pedido */
+  cobrado: number;
+};
+
+export type PaginaCarta = { id: number; url: string; ancho: number; alto: number; orden: number };
+export type QrCarta = { id: number; nombre: string; codigo: string; creado: string; hoy: number; total: number };
+/** Respuesta de GET /api/carta (gestión de la carta) */
+export type GestionCarta = {
+  carta: { slug: string; titulo: string; publicada: boolean; actualizado: string } | null;
+  paginas: PaginaCarta[];
+  qrs: QrCarta[];
+};
+
+/** Nombres cortos de los medios de pago en un negocio (se guardan con los nombres de MEDIOS_PAGO). */
+export const MEDIOS_NEGOCIO: { valor: (typeof MEDIOS_PAGO)[number]; etiqueta: string }[] = [
+  { valor: 'Efectivo', etiqueta: 'Efectivo' },
+  { valor: 'Débito / transferencia', etiqueta: 'Transferencia' },
+  { valor: 'Tarjeta de crédito', etiqueta: 'Tarjeta' },
+];
+export const etiquetaMedio = (medio: string) => MEDIOS_NEGOCIO.find(m => m.valor === medio)?.etiqueta ?? medio;

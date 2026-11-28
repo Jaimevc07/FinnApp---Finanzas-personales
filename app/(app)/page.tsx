@@ -2,6 +2,8 @@
 // Inicio: saludo, lo esencial del mes (cuánto queda, lo que entró y salió, por gastar y fuera del plan) y sus movimientos.
 import { Calculator, ChevronRight, History, Minus, Plus, Settings, Wallet } from 'lucide-react';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { PantallaPedidos } from '@/components/negocio/pantalla-pedidos';
 import { AvisoMesFuera } from '@/components/aviso-mes';
 import { MovimientosDelMes } from '@/components/resumen-inicio';
 import { diasRestantes, etiquetaMes, mesActual } from '@/lib/meses';
@@ -20,9 +22,15 @@ import { cop, copCorto, numero } from '@/lib/formato';
 export default function Inicio() {
   return (
     <ConDatos>
-      <Tablero />
+      <SegunCuaderno />
     </ConDatos>
   );
+}
+
+/** En un cuaderno de negocio el inicio son los pedidos; en uno de hogar, el tablero del mes. */
+function SegunCuaderno() {
+  const { esNegocio } = useDatos();
+  return esNegocio ? <Suspense><PantallaPedidos /></Suspense> : <Tablero />;
 }
 
 function Tablero() {
@@ -67,7 +75,7 @@ function Tablero() {
       />
 
       {!estado.periodos.some(p => p.id === hoy) && (
-        <div className="mt-4">
+        <div className="mt-4 empty:hidden">
           <AvisoMesFuera
             mesId={hoy}
             titulo={`Estamos en ${etiquetaMes(hoy)} y no está en el plan`}

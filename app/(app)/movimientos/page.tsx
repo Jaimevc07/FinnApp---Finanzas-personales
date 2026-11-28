@@ -16,7 +16,7 @@ import { etiquetaMes, mesesFueraDelPlan } from '@/lib/meses';
 import { cop, copCorto, delta, fechaLarga, numero } from '@/lib/formato';
 import { iconoDe } from '@/lib/iconos';
 import { colorCategoria } from '@/lib/colores';
-import type { Movimiento } from '@/lib/tipos';
+import { etiquetaMedio, type Movimiento } from '@/lib/tipos';
 import { quienFue } from '@/lib/miembros';
 
 type Filtro = 'todos' | 'ingreso' | 'egreso';
@@ -37,7 +37,7 @@ function FiltroTipo({ valor, onChange, className }: { valor: Filtro; onChange: (
 }
 
 function VistaMovimientos() {
-  const { estado, periodoId, fila, abrirRegistro, verRecibo } = useDatos();
+  const { estado, periodoId, fila, abrirRegistro, verRecibo, esNegocio, puedeEditar } = useDatos();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const r = planVsReal(estado, periodoId, fila);
   const lista = r.movs.filter(m => filtro === 'todos' || m.tipo === filtro);
@@ -52,12 +52,15 @@ function VistaMovimientos() {
 
   return (
     <>
-      <EncabezadoPantalla titulo="Movimientos" subtitulo={<>Lo que realmente entró y salió · <b className="font-semibold text-ink">frente al plan</b></>} />
+      <EncabezadoPantalla titulo="Movimientos" subtitulo={esNegocio
+        ? <>Lo que entró y salió del negocio · <b className="font-semibold text-ink">ventas y gastos</b></>
+        : <>Lo que realmente entró y salió · <b className="font-semibold text-ink">frente al plan</b></>} />
 
       {fuera.map(f => (
-        <div key={f.id} className="mt-4">
+        <div key={f.id} className="mt-4 empty:hidden">
           <AvisoMesFuera
             mesId={f.id}
+            tipo="movimientos"
             titulo={f.cantidad === 1
               ? `1 movimiento de ${etiquetaMes(f.id)} no se está contando`
               : `${f.cantidad} movimientos de ${etiquetaMes(f.id)} no se están contando`}
@@ -71,20 +74,32 @@ function VistaMovimientos() {
           <section className="flex relative flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
             <SelectorPeriodo />
             <div className="flex flex-col gap-3">
-              <EtiquetaHeroe icono={ArrowLeftRight}>Balance real de {fila?.periodo.etiqueta ?? etiquetaMes(periodoId)}</EtiquetaHeroe>
+              <EtiquetaHeroe icono={ArrowLeftRight}>{esNegocio ? 'Queda en' : 'Balance real de'} {fila?.periodo.etiqueta ?? etiquetaMes(periodoId)}</EtiquetaHeroe>
               <CifraHeroe valor={r.ingresos - r.egresos} de={`· ${r.movs.length} ${r.movs.length === 1 ? 'movimiento' : 'movimientos'}`} />
             </div>
             <FilaChips>
-              <ChipDato tono="pos" valor={`+${copCorto(r.ingresos)}`} de={fila ? `/${copCorto(fila.ingresos)}` : undefined} titulo="Ingresos reales frente al plan" />
-              <ChipDato tono="neg" valor={`−${copCorto(r.egresos)}`} de={fila ? `/${copCorto(fila.egresos)}` : undefined} titulo="Egresos reales frente al plan" />
+              {esNegocio ? (
+                <>
+                  <ChipDato tono="pos" valor={`+${copCorto(r.ingresos)}`} de=" entró" titulo="Ventas cobradas y otros ingresos del mes" />
+                  <ChipDato tono="neg" valor={`−${copCorto(r.egresos)}`} de=" salió" titulo="Gastos del mes" />
+                </>
+              ) : (
+                <>
+                  <ChipDato tono="pos" valor={`+${copCorto(r.ingresos)}`} de={fila ? `/${copCorto(fila.ingresos)}` : undefined} titulo="Ingresos reales frente al plan" />
+                  <ChipDato tono="neg" valor={`−${copCorto(r.egresos)}`} de={fila ? `/${copCorto(fila.egresos)}` : undefined} titulo="Egresos reales frente al plan" />
+                </>
+              )}
             </FilaChips>
-            <AccionesHeroe>
-              <BotonHeroe icono={Plus} onClick={() => abrirRegistro(null, 'ingreso')}>Ingreso</BotonHeroe>
-              <BotonHeroe variante="secundario" icono={Minus} onClick={() => abrirRegistro(null, 'egreso')}>Egreso</BotonHeroe>
-            </AccionesHeroe>
+            {(!esNegocio || puedeEditar) && (
+              <AccionesHeroe>
+                <BotonHeroe icono={esNegocio ? Minus : Plus} onClick={() => abrirRegistro(null, esNegocio ? 'egreso' : 'ingreso')}>{esNegocio ? 'Gasto' : 'Ingreso'}</BotonHeroe>
+                <BotonHeroe variante="secundario" icono={esNegocio ? Plus : Minus} onClick={() => abrirRegistro(null, esNegocio ? 'ingreso' : 'egreso')}>{esNegocio ? 'Otro ingreso' : 'Egreso'}</BotonHeroe>
+              </AccionesHeroe>
+            )}
+            {esNegocio && <p className="text-[12px] text-muted">Las ventas entran solas al cobrar los pedidos: un ingreso por día y por medio de pago.</p>}
           </section>
 
-          {fila && (
+          {fila && !esNegocio && (
             <div className="grid grid-cols-2 gap-3">
               <TarjetaDato
                 titulo="Al cierre del mes"
@@ -108,7 +123,7 @@ function VistaMovimientos() {
             </div>
           )}
 
-          {conTarjeta > 0 && (
+          {conTarjeta > 0 && !esNegocio && (
             <div className="flex items-start gap-3 rounded-3xl bg-neg-soft p-4">
               <CreditCard className="mt-0.5 size-5 shrink-0 text-neg-text" />
               <p className="text-[13px] text-ink-2">
@@ -118,7 +133,7 @@ function VistaMovimientos() {
             </div>
           )}
 
-          <ComoVaElMes r={r} mes={fila?.periodo.etiqueta ?? etiquetaMes(periodoId)} />
+          {!esNegocio && <ComoVaElMes r={r} mes={fila?.periodo.etiqueta ?? etiquetaMes(periodoId)} />}
         </div>
 
         <div className="min-w-0 lg:col-span-7">
@@ -137,8 +152,10 @@ function VistaMovimientos() {
                 <Vacio
                   icono={ReceiptText}
                   titulo="Aún no hay movimientos este mes"
-                  texto="Registren cada salida, domicilio o compra: así encuentran la fuga antes de que se coma el plan."
-                  accion={<BotonPrimario onClick={() => abrirRegistro()}><Plus /> Registrar el primero</BotonPrimario>}
+                  texto={esNegocio
+                    ? 'Aquí aparecen las ventas cobradas de los pedidos y los gastos que registres (arriendo, insumos, sueldos).'
+                    : 'Registren cada salida, domicilio o compra: así encuentran la fuga antes de que se coma el plan.'}
+                  accion={<BotonPrimario onClick={() => abrirRegistro()}><Plus /> {esNegocio ? 'Registrar un gasto' : 'Registrar el primero'}</BotonPrimario>}
                 />
               ) : (
                 [...porDia.entries()].map(([fecha, movs]) => {
@@ -153,7 +170,7 @@ function VistaMovimientos() {
                         <FilaMovimiento
                           key={m.id}
                           titulo={m.descripcion}
-                          subtitulo={[estado.rubros.find(r => r.id === m.rubro_id)?.nombre ?? m.categoria, estado.rubros.find(r => r.id === m.tarjeta_id)?.nombre ?? m.medio, quienFue(estado, m.creado_por)].filter(Boolean).join(' · ')}
+                          subtitulo={[estado.rubros.find(r => r.id === m.rubro_id)?.nombre ?? m.categoria, estado.rubros.find(r => r.id === m.tarjeta_id)?.nombre ?? (esNegocio ? etiquetaMedio(m.medio) : m.medio), quienFue(estado, m.creado_por)].filter(Boolean).join(' · ')}
                           valor={m.valor}
                           tipo={m.tipo}
                           icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
