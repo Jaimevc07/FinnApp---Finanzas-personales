@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Historial de movimientos · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --pos-soft: #e3f6ea; --neg: #dc2f34; --neg-text: #c4262b; --neg-soft: #fde8e8;
+    --accent: #2f7bff; --accent-strong: #1d5fd0; --accent-soft: #e8f1ff;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+    --c-violeta: #efebff; --t-violeta: #5534e6; --c-azul: #e6f0ff; --t-azul: #1d5fd0; --c-fucsia: #faeafd; --t-fucsia: #a21caf;
+    --c-ambar: #fff3d6; --t-ambar: #92400e; --c-turq: #dff6fa; --t-turq: #0e7490;
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --pos-soft: #0f2418; --neg: #ff5c61; --neg-text: #ff6b70; --neg-soft: #2a1011;
+    --accent: #5b9bff; --accent-strong: #84b5ff; --accent-soft: #0f1f38;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+    --c-violeta: #1e1838; --t-violeta: #b3a4ff; --c-azul: #0f1f38; --t-azul: #84b5ff; --c-fucsia: #2a1030; --t-fucsia: #eaa0f6;
+    --c-ambar: #2b220c; --t-ambar: #f5c04e; --c-turq: #0a2a31; --t-turq: #5dd6ec;
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 860px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .col { width: 390px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 18px 10px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); min-height: 820px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .card { background: var(--surface); border-radius: 24px; box-shadow: var(--sombra); padding: 16px 12px 12px; }
+  .tit { font-size: 17px; font-weight: 800; padding: 0 4px; }
+  .sub { font-size: 12px; color: var(--muted); padding: 0 4px; margin-top: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos-text); } .neg { color: var(--neg-text); } .mut { color: var(--muted); }
+  .seg { display: flex; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 4px; margin-top: 12px; }
+  .seg button { flex: 1; height: 38px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; background: transparent; color: var(--ink-2); cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--on-ink); }
+  .buscar { display: flex; align-items: center; gap: 8px; height: 44px; border-radius: 14px; background: var(--panel); box-shadow: var(--sombra); padding: 0 12px; margin-top: 12px; color: var(--muted); }
+  .buscar input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); outline: none; min-width: 0; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; margin: 10px -2px 0; padding: 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px; border: 0; font: inherit; font-size: 12px; font-weight: 700; background: var(--panel); color: var(--ink-2); box-shadow: var(--sombra); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .chip.on { background: var(--ink); color: var(--on-ink); }
+  .dia { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--muted); padding: 14px 6px 6px; }
+  .lista { background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); padding: 0 10px; }
+  .fila { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .fila:first-child { border-top: 0; }
+  .ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; font-size: 13px; position: relative; }
+  .ico svg { width: 19px; height: 19px; }
+  .quien { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-size: 8px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--panel); }
+  .txt { min-width: 0; flex: 1; }
+  .txt b { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txt small { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txt small svg { width: 12px; height: 12px; }
+  .monto { text-align: right; flex-shrink: 0; }
+  .monto b { display: block; font-size: 14px; font-weight: 800; }
+  .monto small { font-size: 11px; color: var(--muted); }
+  .tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--surface-2); color: var(--ink-2); }
+  .vacio { padding: 28px 10px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  /* P2 · gráfico por día */
+  .kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 12px; }
+  .kpis div { background: var(--panel); border-radius: 14px; padding: 8px 10px; box-shadow: var(--sombra); }
+  .kpis small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .kpis b { font-size: 14px; font-weight: 800; }
+  .graf { background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); padding: 12px 10px 8px; margin-top: 8px; }
+  .graf .barras { display: flex; align-items: flex-end; gap: 3px; height: 84px; border-bottom: 1px solid var(--line); }
+  .graf .barras button { flex: 1; border: 0; background: transparent; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; padding: 0; }
+  .graf .barras i { display: block; width: 100%; max-width: 10px; border-radius: 3px 3px 0 0; background: var(--surface-3); }
+  .graf .barras button.con i { background: var(--ink-2); }
+  .graf .barras button.sel i { background: var(--accent); }
+  .graf .ejes { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .graf .leyenda { font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; }
+  .tl { position: relative; padding-left: 16px; }
+  .tl::before { content: ""; position: absolute; left: 5px; top: 22px; bottom: 6px; width: 2px; background: var(--line); }
+  .tl .dia::before { content: ""; position: absolute; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 2px var(--surface-3); transform: translateY(2px); }
+  .tl .dia { position: relative; padding-left: 4px; }
+
+  /* P3 · por categoría */
+  .resumen-ia { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); color: var(--ink); border-radius: 16px; padding: 12px; margin-top: 12px; font-size: 13px; line-height: 1.45; }
+  .resumen-ia svg { color: var(--accent-strong); margin-top: 2px; }
+  .grupo { background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); margin-top: 8px; overflow: hidden; }
+  .grupo summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 10px; }
+  .grupo summary::-webkit-details-marker { display: none; }
+  .grupo summary .chev { color: var(--muted); transition: transform .2s; }
+  .grupo[open] summary .chev { transform: rotate(180deg); }
+  .grupo .barra-cat { height: 4px; border-radius: 4px; background: var(--surface-2); margin-top: 5px; overflow: hidden; }
+  .grupo .barra-cat i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
+  .grupo .dentro { padding: 0 10px 4px 60px; }
+  .grupo .dentro .fila { padding: 8px 0; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Historial de movimientos · 3 propuestas</h1>
+  <p class="intro">Las tres conservan lo que ya te gusta: agrupado por día con su total, filtros Todos / Ingresos / Egresos y montos con signo en verde o rojo. Agregan búsqueda, logos de comercios, quién registró y otras formas de leerlo. Datos de ejemplo de diciembre; los filtros y la búsqueda funcionan.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>1 · Pulido</h2><p>La de hoy, más útil: buscador, filtros rápidos (categoría, medio, persona), logo del comercio, la inicial de quien lo registró sobre el ícono, medio con ícono y la tarjeta usada. El total del día va con su signo.</p><div class="tel" id="P1"></div></div>
+    <div class="col"><h2>2 · Con gráfico del mes</h2><p>Arriba, Entró · Salió · Quedó y un gráfico de columnas con lo gastado cada día: toca un día para ver solo ese. La lista va en línea de tiempo por día.</p><div class="tel" id="P2"></div></div>
+    <div class="col"><h2>3 · Por categoría</h2><p>Cambia entre ver por día o por categoría. Por categoría, cada una plegable con su total, cuántos movimientos y su barra; arriba, un resumen en palabras de lo que más pesó.</p><div class="tel" id="P3"></div></div>
+  </div>
+</div>
+
+<script>
+const I = {
+  buscar: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  fiesta: '<path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/>',
+  comida: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  entra: '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+  carro: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H6.3a2 2 0 0 0-1.6.9L2 10.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  tarjeta: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  banco: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 8 5H4z"/>',
+  efectivo: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/>',
+  chispa: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  abajo: '<path d="m6 9 6 6 6-6"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const cop = v => '$ ' + Math.round(v).toLocaleString('es-CO');
+const corto = v => v >= 1e6 ? '$' + (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 2 }) + ' M' : '$' + Math.round(v / 1000) + ' mil';
+const signo = (v, t) => (t === 'ingreso' ? '+' : '−') + cop(v);
+
+// cat: [nombre, tono, icono]
+const CAT = {
+  ocio: ['Ocio y Salidas', 'fucsia', 'fiesta'], alim: ['Alimentación y Hogar', 'violeta', 'comida'], prima: ['Primas Semestrales', null, 'entra'],
+  transp: ['Transporte y Salud', 'ambar', 'carro'], susc: ['Suscripciones Digitales', 'azul', 'fiesta'], sueldo: ['Ingresos fijos', null, 'entra'],
+};
+// comercio: [sigla, fondo, tinta]
+const COM = { exito: ['É', '#FFE600', '#111'], rappi: ['R', '#FF441F', '#fff'], terpel: ['T', '#E31B23', '#FFD100'], spotify: ['♪', '#1ED760', '#fff'], ara: ['A', '#F7A21B', '#fff'] };
+const MEDIO = { deb: ['Débito', 'banco'], tc: ['Visa', 'tarjeta'], ef: ['Efectivo', 'efectivo'] };
+const movs = [
+  { d: 19, desc: 'Ocio en restaurante', cat: 'ocio', item: 'Salidas', medio: 'deb', v: 50000, t: 'egreso', q: 'J' },
+  { d: 19, desc: 'Compra en Ara', cat: 'alim', item: 'Mercado General', medio: 'tc', v: 54345, t: 'egreso', q: 'M', com: 'ara' },
+  { d: 18, desc: 'Almuerzos por fuera - María', cat: 'alim', item: 'Almuerzos María', medio: 'deb', v: 12000, t: 'egreso', q: 'M' },
+  { d: 18, desc: 'Primas Semestrales María', cat: 'prima', item: 'Prima María', medio: 'deb', v: 1887243, t: 'ingreso', q: 'M' },
+  { d: 17, desc: 'Pedido en Rappi', cat: 'ocio', item: 'Domicilios', medio: 'tc', v: 38900, t: 'egreso', q: 'J', com: 'rappi' },
+  { d: 16, desc: 'Tanqueo en Terpel', cat: 'transp', item: 'Combustible', medio: 'tc', v: 80000, t: 'egreso', q: 'J', com: 'terpel' },
+  { d: 15, desc: 'Suscripción Spotify', cat: 'susc', item: 'Spotify', medio: 'tc', v: 6000, t: 'egreso', q: 'J', com: 'spotify' },
+  { d: 15, desc: 'Sueldo Jaime', cat: 'sueldo', item: 'Sueldo Jaime', medio: 'deb', v: 2900000, t: 'ingreso', q: 'J' },
+  { d: 12, desc: 'Compra en Éxito', cat: 'alim', item: 'Mercado General', medio: 'tc', v: 186400, t: 'egreso', q: 'M', com: 'exito' },
+  { d: 10, desc: 'Empanadas', cat: 'alim', item: null, medio: 'ef', v: 12000, t: 'egreso', q: 'J' },
+  { d: 6, desc: 'Compra en Éxito', cat: 'alim', item: 'Mercado General', medio: 'tc', v: 142300, t: 'egreso', q: 'M', com: 'exito' },
+  { d: 3, desc: 'Tanqueo en Terpel', cat: 'transp', item: 'Combustible', medio: 'deb', v: 75000, t: 'egreso', q: 'J', com: 'terpel' },
+];
+const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const nombreDia = d => `${DIAS[new Date(2026, 11, d).getDay()]} ${d} dic`;
+const estado = { P1: { f: 'todos', q: '', chip: null }, P2: { f: 'todos', dia: null }, P3: { f: 'todos', modo: 'cat' } };
+
+function icono(m, quien = false) {
+  const badge = quien ? `<span class="quien">${m.q}</span>` : '';
+  if (m.com) { const [s, bg, t] = COM[m.com]; return `<span class="ico" style="background:${bg};color:${t}">${s}${badge}</span>`; }
+  const [, tono, i] = CAT[m.cat];
+  if (m.t === 'ingreso') return `<span class="ico" style="background:var(--pos-soft);color:var(--pos-text)">${ic(i)}${badge}</span>`;
+  return `<span class="ico" style="background:var(--c-${tono});color:var(--t-${tono})">${ic(i)}${badge}</span>`;
+}
+const filtrar = (lista, f) => lista.filter(m => f === 'todos' || m.t === (f === 'ingresos' ? 'ingreso' : 'egreso'));
+const segm = (id, f) => `<div class="seg">${['todos', 'ingresos', 'egresos'].map(x => `<button class="${f === x ? 'on' : ''}" onclick="estado.${id}.f='${x}';pintar()">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>`;
+const porDia = lista => { const g = new Map(); for (const m of lista) g.set(m.d, [...(g.get(m.d) ?? []), m]); return [...g.entries()].sort((a, b) => b[0] - a[0]); };
+const neto = ms => ms.reduce((s, m) => s + (m.t === 'ingreso' ? m.v : -m.v), 0);
+const netoTxt = n => `<span class="${n >= 0 ? 'pos' : 'neg'} num">${n >= 0 ? '+' : '−'}${cop(Math.abs(n))}</span>`;
+
+function P1() {
+  const e = estado.P1;
+  let lista = filtrar(movs, e.f);
+  if (e.q) lista = lista.filter(m => (m.desc + CAT[m.cat][0] + (m.item ?? '')).toLowerCase().includes(e.q.toLowerCase()));
+  if (e.chip === 'tc') lista = lista.filter(m => m.medio === 'tc');
+  if (e.chip === 'M' || e.chip === 'J') lista = lista.filter(m => m.q === e.chip);
+  if (e.chip === 'alim') lista = lista.filter(m => m.cat === 'alim');
+  const chips = [['tc', ic('tarjeta') + 'Con tarjeta'], ['alim', 'Alimentación'], ['M', 'María'], ['J', 'Jaime']];
+  return `<div class="card">
+    <p class="tit">Historial</p><p class="sub">${lista.length} movimientos · ${netoTxt(neto(lista))}</p>
+    ${segm('P1', e.f)}
+    <label class="buscar">${ic('buscar')}<input placeholder="Buscar: Éxito, mercado, Visa…" value="${e.q}" oninput="estado.P1.q=this.value;pintar(true)"></label>
+    <div class="chips">${chips.map(([k, t]) => `<button class="chip ${e.chip === k ? 'on' : ''}" onclick="estado.P1.chip=estado.P1.chip==='${k}'?null:'${k}';pintar()">${t}</button>`).join('')}</div>
+    ${porDia(lista).map(([d, ms]) => `<p class="dia"><span>${nombreDia(d)}</span>${netoTxt(neto(ms))}</p>
+      <div class="lista">${ms.map(m => `<div class="fila">${icono(m, true)}
+        <div class="txt"><b>${m.desc}</b><small>${ic(MEDIO[m.medio][1])}${MEDIO[m.medio][0]} · ${m.item ?? CAT[m.cat][0]}</small></div>
+        <div class="monto"><b class="num ${m.t === 'ingreso' ? 'pos' : 'neg'}">${signo(m.v, m.t)}</b>${m.medio === 'tc' ? '<small>se paga en ene</small>' : ''}</div></div>`).join('')}</div>`).join('') || '<p class="vacio">Nada con esa búsqueda</p>'}
+  </div>`;
+}
+
+function P2() {
+  const e = estado.P2;
+  const base = filtrar(movs, e.f);
+  const entro = movs.filter(m => m.t === 'ingreso').reduce((s, m) => s + m.v, 0);
+  const salio = movs.filter(m => m.t === 'egreso').reduce((s, m) => s + m.v, 0);
+  const gastoDia = d => movs.filter(m => m.d === d && m.t === 'egreso').reduce((s, m) => s + m.v, 0);
+  const max = Math.max(...Array.from({ length: 31 }, (_, i) => gastoDia(i + 1)));
+  const lista = e.dia ? base.filter(m => m.d === e.dia) : base;
+  return `<div class="card">
+    <p class="tit">Historial</p><p class="sub">Diciembre 2026 · ${movs.length} movimientos</p>
+    <div class="kpis"><div><small>Entró</small><b class="num pos">+${corto(entro)}</b></div><div><small>Salió</small><b class="num neg">−${corto(salio)}</b></div><div><small>Quedó</small><b class="num">${corto(entro - salio)}</b></div></div>
+    <div class="graf"><div class="barras">${Array.from({ length: 31 }, (_, i) => { const d = i + 1, g = gastoDia(d);
+      return `<button class="${g ? 'con' : ''} ${e.dia === d ? 'sel' : ''}" title="${d} dic: ${g ? '−' + cop(g) : 'sin gastos'}" onclick="estado.P2.dia=estado.P2.dia===${d}?null:${d};pintar()"><i style="height:${g ? Math.max(6, g / max * 100) : 3}%"></i></button>`; }).join('')}</div>
+      <div class="ejes"><span>1</span><span>8</span><span>15</span><span>22</span><span>31</span></div>
+      <p class="leyenda"><span class="mut">${e.dia ? `Día ${e.dia}: ` : 'Mayor gasto: '}<b style="color:var(--ink)">${e.dia ? '−' + cop(gastoDia(e.dia)) : '−' + cop(max) + ' el 12'}</b></span>${e.dia ? '<a href="#" onclick="estado.P2.dia=null;pintar();return false" style="color:var(--ink);font-weight:700">Ver todo</a>' : '<span class="mut">toca un día</span>'}</p></div>
+    ${segm('P2', e.f)}
+    <div class="tl">${porDia(lista).map(([d, ms]) => `<p class="dia"><span>${nombreDia(d)}</span>${netoTxt(neto(ms))}</p>
+      <div class="lista">${ms.map(m => `<div class="fila">${icono(m)}
+        <div class="txt"><b>${m.desc}</b><small>${m.item ?? CAT[m.cat][0]} · ${MEDIO[m.medio][0]}</small></div>
+        <div class="monto"><b class="num ${m.t === 'ingreso' ? 'pos' : 'neg'}">${signo(m.v, m.t)}</b></div></div>`).join('')}</div>`).join('') || '<p class="vacio">Sin movimientos ese día</p>'}</div>
+  </div>`;
+}
+
+function P3() {
+  const e = estado.P3;
+  const base = filtrar(movs, e.f);
+  const toggle = `<div class="seg" style="margin-top:12px">${[['dia', 'Por día'], ['cat', 'Por categoría']].map(([k, t]) => `<button class="${e.modo === k ? 'on' : ''}" onclick="estado.P3.modo='${k}';pintar()">${t}</button>`).join('')}</div>`;
+  const filtros = `<div class="chips">${['todos', 'ingresos', 'egresos'].map(x => `<button class="chip ${e.f === x ? 'on' : ''}" onclick="estado.P3.f='${x}';pintar()">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>`;
+  let cuerpo;
+  if (e.modo === 'dia') {
+    cuerpo = porDia(base).map(([d, ms]) => `<p class="dia"><span>${nombreDia(d)}</span>${netoTxt(neto(ms))}</p><div class="lista">${ms.map(m => `<div class="fila">${icono(m)}<div class="txt"><b>${m.desc}</b><small>${m.item ?? CAT[m.cat][0]}</small></div><div class="monto"><b class="num ${m.t === 'ingreso' ? 'pos' : 'neg'}">${signo(m.v, m.t)}</b></div></div>`).join('')}</div>`).join('');
+  } else {
+    const g = new Map(); for (const m of base) g.set(m.cat, [...(g.get(m.cat) ?? []), m]);
+    const grupos = [...g.entries()].map(([c, ms]) => ({ c, ms, total: ms.reduce((s, m) => s + m.v, 0) })).sort((a, b) => b.total - a.total);
+    const max = Math.max(...grupos.map(x => x.total));
+    cuerpo = grupos.map(({ c, ms, total }) => { const m0 = ms[0], ing = m0.t === 'ingreso';
+      return `<details class="grupo" ${c === grupos[0].c ? 'open' : ''}><summary>${icono({ ...m0, com: null })}
+        <div class="txt"><b>${CAT[c][0]}</b><small>${ms.length} ${ms.length === 1 ? 'movimiento' : 'movimientos'}</small><div class="barra-cat"><i style="width:${total / max * 100}%;${ing ? 'background:var(--pos)' : ''}"></i></div></div>
+        <div class="monto"><b class="num ${ing ? 'pos' : 'neg'}">${ing ? '+' : '−'}${corto(total)}</b></div><span class="chev">${ic('abajo')}</span></summary>
+        <div class="dentro">${ms.map(m => `<div class="fila"><div class="txt"><b style="font-weight:600">${m.desc}</b><small>${nombreDia(m.d)} · ${MEDIO[m.medio][0]}</small></div><div class="monto"><b class="num ${m.t === 'ingreso' ? 'pos' : 'neg'}" style="font-size:13px">${signo(m.v, m.t)}</b></div></div>`).join('')}</div></details>`; }).join('');
+  }
+  return `<div class="card">
+    <p class="tit">Historial</p><p class="sub">${base.length} movimientos · ${netoTxt(neto(base))}</p>
+    <div class="resumen-ia">${ic('chispa')}<span>Lo que más pesó fue <b>Alimentación y Hogar</b> (−$407 mil, 52 % de lo gastado), casi todo en el <b>Éxito y el Ara</b>. Gastaron <b>$118 mil menos</b> que en noviembre.</span></div>
+    ${toggle}${filtros}${cuerpo}
+  </div>`;
+}
+
+function pintar(mantenerFoco) {
+  const activo = document.activeElement, pos = activo?.selectionStart;
+  document.getElementById('P1').innerHTML = P1();
+  document.getElementById('P2').innerHTML = P2();
+  document.getElementById('P3').innerHTML = P3();
+  if (mantenerFoco) { const inp = document.querySelector('#P1 input'); inp.focus(); inp.setSelectionRange(pos, pos); }
+}
+pintar();
+document.getElementById('tema').onclick = ev => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  ev.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

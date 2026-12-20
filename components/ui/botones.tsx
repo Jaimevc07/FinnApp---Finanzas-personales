@@ -23,15 +23,16 @@ function Pulsable({ href, className, children, ...rest }: BaseProps) {
   );
 }
 
-/** Ícono circular de 44 px para el encabezado (atrás, historial, ajustes). */
-export function BotonCircular({ etiqueta, className, children, ...rest }: BaseProps & { etiqueta: string }) {
+/** Ícono circular de 44 px para el encabezado (atrás, historial, ajustes).
+ *  `fantasma`: solo el ícono, sin fondo ni borde (encabezado centrado de las pestañas). */
+export function BotonCircular({ etiqueta, className, children, fantasma, ...rest }: BaseProps & { etiqueta: string; fantasma?: boolean }) {
   return (
     <Pulsable
       aria-label={etiqueta}
       title={etiqueta}
       className={cx(
-        'foco grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink',
-        'transition hover:bg-surface-2 active:scale-[0.96] [&_svg]:size-[18px]',
+        'foco grid size-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-[0.96]',
+        fantasma ? 'hover:bg-surface [&_svg]:size-[22px] [&_svg]:stroke-[1.8]' : 'bg-surface hover:bg-surface-2 [&_svg]:size-[18px]',
         className,
       )}
       {...rest}
@@ -61,7 +62,7 @@ export function BotonPrimario({ className, ...rest }: BaseProps) {
   return <Pulsable className={cx(botonBase, 'bg-ink text-on-ink hover:opacity-90', className)} {...rest} />;
 }
 
-/** Confirmación en hojas y formularios: naranja profundo con texto blanco (oscuro: naranja claro con texto oscuro). */
+/** Confirmación en hojas y formularios: tono de la pestaña con texto que contrasta. */
 export function BotonAcento({ className, ...rest }: BaseProps) {
   return <Pulsable className={cx(botonBase, 'bg-accent-fill font-bold text-accent-ink hover:bg-accent-fill-hover', className)} {...rest} />;
 }

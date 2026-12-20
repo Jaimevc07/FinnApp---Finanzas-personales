@@ -10,7 +10,7 @@ import { cop, fechaCorta, numero } from '@/lib/formato';
 
 type Resultado = ReturnType<typeof planVsReal>;
 
-/** Barra apilada: gastado en el plan (negro) · falta por gastar (naranja) · fuera del plan (rojo, después del plan). */
+/** Barra apilada: gastado en el plan (negro) Â· falta por gastar (naranja) Â· fuera del plan (rojo, despuÃ©s del plan). */
 export function BarraMes({ enPlan, pendiente, fuera, escala, alto = 'h-2' }: { enPlan: number; pendiente: number; fuera: number; escala: number; alto?: string }) {
   const w = (v: number) => `${Math.max(0, (v / Math.max(1, escala)) * 100)}%`;
   return (
@@ -18,17 +18,6 @@ export function BarraMes({ enPlan, pendiente, fuera, escala, alto = 'h-2' }: { e
       {enPlan > 0 && <div className="h-full shrink-0 rounded-full bg-ink" style={{ width: w(enPlan) }} />}
       {pendiente > 0 && <div className="h-full shrink-0 rounded-full bg-accent" style={{ width: w(pendiente) }} />}
       {fuera > 0 && <div className="h-full shrink-0 rounded-full bg-neg" style={{ width: w(fuera) }} />}
-    </div>
-  );
-}
-
-export function Leyenda({ color, etiqueta, valor, tono }: { color: string; etiqueta: string; valor: string; tono?: 'neg' }) {
-  return (
-    <div className="min-w-0">
-      <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-        <span className={cx('size-2 shrink-0 rounded-full', color)} aria-hidden /> {etiqueta}
-      </p>
-      <p className={cx('mt-0.5 truncate text-[14px] font-bold tabular-nums', tono === 'neg' ? 'text-neg-text' : 'text-ink')}>{valor}</p>
     </div>
   );
 }

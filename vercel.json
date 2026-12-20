@@ -1,4 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["iad1"]
+  "regions": [
+    "iad1"
+  ],
+  "schedules": {
+    "avisos-manana": {
+      "schedule": "0 7 * * *",
+      "timezone": "America/Bogota",
+      "path": "/api/push/programado/manana",
+      "requestMethod": "GET"
+    },
+    "avisos-noche": {
+      "schedule": "0 20 * * *",
+      "timezone": "America/Bogota",
+      "path": "/api/push/programado/noche",
+      "requestMethod": "GET"
+    }
+  }
 }

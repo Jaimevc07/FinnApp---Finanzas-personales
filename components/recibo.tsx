@@ -7,6 +7,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { colorCategoria } from '@/lib/colores';
 import { conSigno, fechaLarga } from '@/lib/formato';
 import { iconoDe } from '@/lib/iconos';
+import { comercioDeMovimiento } from '@/lib/comercios';
+import { LogoComercio } from './ui/logo-comercio';
 import { etiquetaMes } from '@/lib/meses';
 import { cuando, quienFue } from '@/lib/miembros';
 import { etiquetaMedio } from '@/lib/tipos';
@@ -107,6 +109,7 @@ export function HojaRecibo() {
         const rubro = estado.rubros.find(r => r.id === m.rubro_id)?.nombre;
         const tarjeta = estado.rubros.find(r => r.id === m.tarjeta_id)?.nombre;
         const IconoCat = iconoDe(m.categoria, estado.categorias);
+        const comercio = comercioDeMovimiento(m);
         const IconoMedio = tarjeta ? CreditCard : ICONO_MEDIO[m.medio] ?? Landmark;
         const quien = quienFue(estado, m.creado_por);
         const editor = quienFue(estado, m.editado_por);
@@ -139,6 +142,7 @@ export function HojaRecibo() {
                     ingreso ? 'bg-pos-soft text-pos-text' : 'bg-neg-soft text-neg-text')}>
                     {ingreso ? <ArrowDownLeft className="size-3.5" /> : <ArrowUpRight className="size-3.5" />} {ingreso ? 'Ingreso' : 'Egreso'}
                   </span>
+                  {comercio && <LogoComercio comercio={comercio} tamano="lg" className="mx-auto mt-3" />}
                   <p className="mt-2 text-[15px] font-semibold text-ink-2">{m.descripcion || m.categoria}</p>
                   <p className={cx('mt-1 text-[36px] leading-none font-extrabold tracking-[-0.03em]', ingreso ? 'text-pos-text' : 'text-neg-text')}>
                     {conSigno(m.valor, m.tipo)}

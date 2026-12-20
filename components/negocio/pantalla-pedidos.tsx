@@ -85,7 +85,7 @@ export function PantallaPedidos() {
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
         {/* Lo vendido hoy */}
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
-          <section className="relative flex flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl"
+          <section className="relative flex flex-col gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card"
             aria-label={`Vendido hoy: ${numero(cobradoHoy)} pesos. ${activosHoy.length} pedidos hoy y ${numero(totalPorCobrar)} pesos por cobrar`}>
             <div className="flex flex-col gap-3">
               <EtiquetaHeroe icono={Store}>Vendido hoy</EtiquetaHeroe>

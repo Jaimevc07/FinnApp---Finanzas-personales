@@ -1,5 +1,5 @@
 'use client';
-import { ArrowDownLeft, ArrowRight, Calculator, CalendarClock, CalendarDays, CalendarMinus, CalendarPlus, ChevronDown, Circle, CircleCheck, Copy, CreditCard, Ellipsis, Eraser, FolderPlus, Plane, Plus, Repeat, Sparkles, Target, Trash2 } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, BellRing, Calculator, CalendarClock, CalendarDays, CalendarMinus, CalendarPlus, Check, ChevronDown, ChevronLeft, Equal, Circle, CircleCheck, Copy, CreditCard, Ellipsis, Eraser, FolderPlus, Plane, Plus, Repeat, Sparkles, Target, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { HojaDeuda, HojaEvento, type EventoSel } from '@/components/deudas';
@@ -16,13 +16,18 @@ import { Hoja } from '@/components/ui/hoja';
 import { Segmentado } from '@/components/ui/segmentado';
 import { SelectorIcono } from '@/components/ui/selector-icono';
 import { SelectorMeses } from '@/components/ui/selector-meses';
+import { Interruptor } from '@/components/ui/interruptor';
+import { TecladoMonto } from '@/components/ui/teclado';
+import { silenciados, silenciar } from '@/lib/pagos';
 import { calcularMetas, esFlexible, mesesConValor, movimientosDe, planDeudas, planVsReal, realPorCategoria, recibidoPorRubro, rubroVisible, valorCelda, type ItemPlanReal } from '@/lib/calculos';
 import { EstadoCategoria, EstadoPago, GastosExtra } from '@/components/plan-vs-real';
 import { conSigno, cop, copCorto, delta, fechaCorta, hoyISO, numero, pct } from '@/lib/formato';
-import { iconoCategoria } from '@/lib/iconos';
+import { iconoCategoria, iconoRubro } from '@/lib/iconos';
+import { detectarComercio } from '@/lib/comercios';
+import { LogoComercio } from '@/components/ui/logo-comercio';
 import { colorCategoria } from '@/lib/colores';
 import { diaSueldo, diasDeCobro, etiquetaMes, mesAnterior, mesSiguiente } from '@/lib/meses';
-import { claveCelda, CONTROLES, DIAS_COBRO, MEDIOS_PAGO, type Categoria, type ControlRubro, type DatosRubro, type DiasCobro, type Meta, type Periodo, type Rubro, type Seccion } from '@/lib/tipos';
+import { claveCelda, CONTROLES, DIAS_COBRO, MEDIOS_PAGO, type Categoria, type ControlRubro, type DatosRubro, type DiasCobro, type Estado, type Meta, type Periodo, type Rubro, type Seccion } from '@/lib/tipos';
 
 type Grupo = 'ingreso' | 'operativo' | 'compromisos' | 'ahorro';
 const GRUPOS: { valor: Grupo; etiqueta: string; titulo: string; secciones: Seccion[] }[] = [
@@ -56,6 +61,7 @@ function VistaPresupuesto() {
   return (
     <>
       <EncabezadoPantalla
+        centrado
         titulo="Presupuesto"
         subtitulo={<>Plan mes a mes · <b className="font-semibold text-ink">toca un valor para editarlo</b></>}
         derecha={
@@ -78,7 +84,7 @@ function VistaPresupuesto() {
 
 /* ---------------- Vista por mes ---------------- */
 function PorMes() {
-  const { estado, periodoId, fila } = useDatos();
+  const { estado, periodoId, fila, filas } = useDatos();
   const [grupo, setGrupo] = useState<Grupo>('operativo');
   const [editando, setEditando] = useState<Rubro | null>(null);
   const [nuevoEn, setNuevoEn] = useState<Categoria | null>(null);
@@ -100,13 +106,15 @@ function PorMes() {
   // Lo pagado de cada ítem y los gastos extra (sin ítem) del mes, por categoría
   const pvr = planVsReal(estado, periodoId, fila);
   const pagos = new Map(pvr.filas.flatMap(f => f.items).map(x => [x.rubro.id, x]));
+  // Mes anterior del plan, para comparar cada grupo
+  const anterior = filas[filas.findIndex(x => x.periodo.id === periodoId) - 1];
   const recibidos = recibidoPorRubro(estado, periodoId);
   const alternar = (id: number) => setAbiertas(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
     <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
       <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-span-4">
-        <section className="flex relative flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
+        <section className="flex relative flex-col gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
           <SelectorPeriodo />
           <div className="flex flex-col gap-3">
             <EtiquetaHeroe icono={Calculator}>{fila.flujo < 0 ? 'Falta en el mes' : 'Sobra en el mes'}</EtiquetaHeroe>
@@ -127,7 +135,7 @@ function PorMes() {
           )}
         </section>
 
-        {/* Una tarjeta por grupo: al tocarla se ven sus categorías abajo */}
+        {/* Una tarjeta por grupo: al tocarla se ven sus categorías abajo. Cada una se compara con el mes anterior del plan */}
         <div className="grid grid-cols-2 gap-3">
           {([
             ['ingreso', 'Ingresos', fila.ingresos, 'Lo que entra'],
@@ -137,8 +145,10 @@ function PorMes() {
           ] as const).map(([v, titulo, valor, sub]) => {
             const [num, unidad] = partirMonto(copCorto(valor));
             const color = ({ ingreso: undefined, operativo: 'ambar', compromisos: 'fucsia', ahorro: 'indigo' } as const)[v];
+            const antes = anterior ? ({ ingreso: anterior.ingresos, operativo: anterior.operativo, compromisos: anterior.deudas + anterior.eventos, ahorro: anterior.ahorro } as const)[v] : null;
             return (
               <TarjetaDato key={v} titulo={titulo} subtitulo={sub} valor={num} unidad={unidad}
+                nota={antes !== null && anterior ? <VsMesAnterior valor={valor} antes={antes} mes={anterior.periodo.etiqueta} subirEsBueno={v === 'ingreso' || v === 'ahorro'} /> : undefined}
                 tono={v === 'ingreso' && valor > 0 ? 'pos' : undefined}
                 activa={grupo === v} onClick={() => setGrupo(v)} color={color}
                 visual={<BarraDato valor={v === 'ingreso' ? (fila.ingresos > 0 ? 1 : 0) : fila.ingresos > 0 ? valor / fila.ingresos : 0} tono="pos" color={color} />}
@@ -178,6 +188,7 @@ function PorMes() {
           return (
             <Tarjeta
               key={cat.id}
+              ancha
               titulo={
                 <span className="flex items-center gap-2">
                   <span data-cat={colorCategoria(cat.nombre, estado.categorias)} className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink-2"><Icono className="size-4" /></span>
@@ -185,24 +196,13 @@ function PorMes() {
                   {cat.control && <Insignia tono={cat.control === 'Flexible' ? 'accent' : 'neutro'}>{cat.control}</Insignia>}
                 </span>
               }
-              subtitulo={f && f.real > 0 ? (
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <EstadoCategoria f={f} />
-                  {Math.round(f.pendiente) > 0 && f.plan > 0 && (f.items.length && f.items.every(x => esFlexible(estado, x.rubro))
-                    ? <span>Gastado {cop(f.enPlan)} · quedan <b className="font-semibold text-ink-2">{cop(f.pendiente)}</b></span>
-                    : <span>Pagado {cop(f.enPlan)} · faltan <b className="font-semibold text-ink-2">{cop(f.pendiente)}</b></span>)}
-                  {Math.round(f.pendiente) > 0 && f.fueraDelPlan > 0 && <span className="font-semibold text-neg-text">−{cop(f.fueraDelPlan)} de más</span>}
-                  {f.plan === 0 && <span className="font-semibold text-neg-text">Gastado {cop(f.real)} · sin presupuesto</span>}
-                </span>
-              ) : entro > 0 ? (
-                <span>
-                  Recibido en {fila.periodo.etiqueta}: <b className="font-semibold text-pos-text">{conSigno(entro, 'ingreso')}</b>
-                  {plan > 0 ? ` · ${pct(entro, plan)} de lo planeado` : ' · no estaba en el presupuesto'}
-                </span>
-              ) : undefined}
+              subtitulo={f && f.plan === 0 && f.real > 0
+                ? <span className="font-semibold text-neg-text">Gastado {cop(f.real)} · sin presupuesto</span>
+                : f && f.fueraDelPlan > 0 ? <span className="font-semibold text-neg-text">−{cop(f.fueraDelPlan)} de más este mes</span>
+                : undefined}
               accion={
                 <span className="flex items-center gap-1">
-                  <span className="text-[14px] font-bold whitespace-nowrap tabular-nums">{cop(fila.porCategoria[cat.id] ?? 0)}</span>
+                  {rubros.length === 0 && <span className="text-[14px] font-bold whitespace-nowrap tabular-nums">{cop(fila.porCategoria[cat.id] ?? 0)}</span>}
                   <button type="button" onClick={() => setCategoria({ abierta: true, cat })} aria-label={`Opciones de la categoría ${cat.nombre}`}
                     className="foco -mr-2 grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink">
                     <Ellipsis className="size-[18px]" />
@@ -211,14 +211,26 @@ function PorMes() {
               }
             >
               {rubros.length > 0 ? (
-                <ul className="flex flex-col divide-y divide-line">
-                  {rubros.map(r => (
-                    <FilaRubro key={r.id} rubro={r} periodoId={periodoId} onMas={() => setEditando(r)} pago={f ? pagos.get(r.id) : cat.seccion === 'ingreso' ? recibidos.get(r.id) : undefined}
-                      tipo={cat.seccion === 'ingreso' ? 'ingreso' : 'egreso'} categoria={cat.nombre}
-                      onCambio={() => !r.recurrente && setRetener(s => new Set(s).add(r.id))}
-                      detalle={!r.recurrente ? <MesesDelRubro rubro={r} /> : undefined} />
+                <>
+                  <ResumenAgenda plan={plan} hecho={f ? f.enPlan : entro} falta={f ? f.pendiente : Math.max(0, plan - entro)} ingreso={cat.seccion === 'ingreso'} />
+                  {agruparAgenda(estado, rubros, periodoId, cat.seccion === 'ingreso' ? 'ingreso' : 'egreso',
+                    r => (f ? pagos.get(r.id) : cat.seccion === 'ingreso' ? recibidos.get(r.id) : undefined)).map(g => (
+                    <section key={g.clave} className="mt-4" aria-label={g.titulo}>
+                      <h3 className="flex items-baseline justify-between gap-2 px-0.5 text-[11px] font-extrabold tracking-[0.08em] text-muted uppercase">
+                        {g.titulo}
+                        <span className="text-[12px] font-bold tracking-normal text-ink-2 normal-case tabular-nums">{copCorto(g.total)}</span>
+                      </h3>
+                      <ul className="mt-1.5 -mx-1.5 flex flex-col divide-y divide-line rounded-[18px] bg-panel px-2.5 shadow-card sm:mx-0 sm:px-3">
+                        {g.items.map(({ r, pago }) => (
+                          <FilaAgenda key={r.id} rubro={r} periodoId={periodoId} onMas={() => setEditando(r)} pago={pago}
+                            tipo={cat.seccion === 'ingreso' ? 'ingreso' : 'egreso'} categoria={cat.nombre}
+                            onCambio={() => !r.recurrente && setRetener(s => new Set(s).add(r.id))}
+                            detalle={!r.recurrente ? <MesesDelRubro rubro={r} /> : undefined} />
+                        ))}
+                      </ul>
+                    </section>
                   ))}
-                </ul>
+                </>
               ) : (
                 <p className="text-[13px] text-muted">{todos.length ? `Nada presupuestado para ${fila.periodo.etiqueta} en esta categoría.` : 'Sin rubros todavía.'}</p>
               )}
@@ -395,6 +407,91 @@ function HojaVaciarMes({ abierta, onCerrar }: { abierta: boolean; onCerrar: () =
   );
 }
 
+/** "↑ $420 mil vs Dic": verde si el cambio es bueno (más ingresos o ahorro, menos gastos), rojo si es malo. */
+function VsMesAnterior({ valor, antes, mes, subirEsBueno }: { valor: number; antes: number; mes: string; subirEsBueno: boolean }) {
+  const dif = Math.round(valor - antes);
+  const corto = mes.split(' ')[0];
+  if (!dif) return <span className="flex items-center gap-1 text-muted"><Equal className="size-3.5 shrink-0" /> Igual que {corto}</span>;
+  const sube = dif > 0;
+  const bueno = sube === subirEsBueno;
+  const pctCambio = antes > 0 ? Math.round((Math.abs(dif) / antes) * 100) : null;
+  const Flecha = sube ? TrendingUp : TrendingDown;
+  return (
+    <span className={cx('flex items-center gap-1', bueno ? 'text-pos-text' : 'text-neg-text')}
+      title={`${sube ? 'Sube' : 'Baja'} ${cop(Math.abs(dif))} frente a ${mes}${pctCambio !== null ? ` (${pctCambio} %)` : ''}`}>
+      <Flecha className="size-3.5 shrink-0" aria-hidden />
+      <span className="truncate">{sube ? '+' : '−'}{copCorto(Math.abs(dif))}{pctCambio !== null && pctCambio < 1000 ? ` · ${pctCambio} %` : ''} <span className="font-medium text-muted">vs {corto}</span></span>
+    </span>
+  );
+}
+
+/* ---------------- Agenda de la categoría ----------------
+   Los fijos se agrupan por su día de pago (vencidos, esta semana, más adelante), luego lo pagado y aparte los
+   flexibles (o los ingresos diarios), que se van gastando o recibiendo de a poco. */
+
+/** Presupuesto · Pagado · Falta de la categoría en el mes. */
+function ResumenAgenda({ plan, hecho, falta, ingreso }: { plan: number; hecho: number; falta: number; ingreso: boolean }) {
+  const caja = 'min-w-0 rounded-[14px] bg-panel px-2.5 py-2 shadow-card';
+  return (
+    <div className="-mx-1.5 grid grid-cols-3 gap-1.5 sm:mx-0">
+      <div className={caja}><p className="text-[11px] font-semibold text-muted">Presupuesto</p><p className="truncate text-[14px] font-extrabold tabular-nums">{copCorto(plan)}</p></div>
+      <div className={caja}><p className="text-[11px] font-semibold text-muted">{ingreso ? 'Recibido' : 'Pagado'}</p><p className={cx('truncate text-[14px] font-extrabold tabular-nums', hecho > 0 && 'text-pos-text')}>{copCorto(hecho)}</p></div>
+      <div className={caja}><p className="text-[11px] font-semibold text-muted">Falta</p><p className="truncate text-[14px] font-extrabold tabular-nums">{copCorto(falta)}</p></div>
+    </div>
+  );
+}
+
+const TONO_TILE = {
+  ok: 'bg-pos-soft text-pos-text', vencido: 'bg-neg-soft text-neg-text', hoy: 'bg-warn-soft text-warn-text',
+  normal: 'bg-surface text-ink', vacio: 'bg-surface text-muted',
+} as const;
+
+/** Recuadro de 44 px a la izquierda de cada rubro: el día de pago, ✓ si ya está, o el % gastado. */
+function TileAgenda({ tono, children, etiqueta }: { tono: keyof typeof TONO_TILE; children: React.ReactNode; etiqueta: string }) {
+  return (
+    <span className={cx('grid size-9 shrink-0 place-items-center rounded-xl text-[13px] font-extrabold tabular-nums', TONO_TILE[tono])} title={etiqueta} aria-label={etiqueta} role="img">
+      {children}
+    </span>
+  );
+}
+
+type GrupoAgenda = { clave: string; titulo: string; total: number; items: { r: Rubro; pago?: ItemPlanReal }[] };
+
+function agruparAgenda(e: Estado, rubros: Rubro[], periodoId: string, tipo: 'ingreso' | 'egreso', pagoDe: (r: Rubro) => ItemPlanReal | undefined): GrupoAgenda[] {
+  const ingreso = tipo === 'ingreso';
+  const hoy = hoyISO();
+  const actual = hoy.startsWith(periodoId);
+  const pasado = periodoId < hoy.slice(0, 7);
+  const [a, m] = periodoId.split('-').map(Number);
+  const ultimo = new Date(a, m, 0).getDate();
+  const hoyDia = Number(hoy.slice(8, 10));
+  const orden = ['vencidos', 'semana', 'adelante', 'porpagar', 'sinfecha', 'pagados', 'flexibles'] as const;
+  const titulos: Record<(typeof orden)[number], string> = {
+    vencidos: ingreso ? 'Atrasados' : 'Vencidos', semana: 'Esta semana', adelante: 'Más adelante',
+    porpagar: pasado ? (ingreso ? 'No llegaron' : 'Sin pagar') : ingreso ? 'Por recibir' : 'Por pagar',
+    sinfecha: 'Sin fecha', pagados: ingreso ? 'Recibidos' : 'Pagados', flexibles: ingreso ? 'Diarios · llegan de a poco' : 'Flexibles · se gastan de a poco',
+  };
+  const grupos = new Map<string, GrupoAgenda['items']>();
+  const dia = (r: Rubro) => (r.dia_pago ? Math.min(r.dia_pago, ultimo) : 99);
+  for (const r of [...rubros].sort((x, y) => dia(x) - dia(y))) {
+    const pago = pagoDe(r);
+    const flexible = ingreso ? (r.por_dia ?? 0) > 0 : !!pago && esFlexible(e, r);
+    const listo = !!pago && ((pago.plan > 0 && pago.pendiente === 0) || (pago.plan === 0 && pago.real > 0));
+    let clave: (typeof orden)[number];
+    if (flexible) clave = 'flexibles';
+    else if (listo) clave = 'pagados';
+    else if (r.dia_pago) {
+      const faltan = dia(r) - hoyDia;
+      clave = !actual ? 'porpagar' : faltan < 0 ? 'vencidos' : faltan <= 6 ? 'semana' : 'adelante';
+    } else clave = actual ? 'sinfecha' : 'porpagar';
+    grupos.set(clave, [...(grupos.get(clave) ?? []), { r, pago }]);
+  }
+  return orden.filter(k => grupos.has(k)).map(k => ({
+    clave: k, titulo: titulos[k], items: grupos.get(k)!,
+    total: grupos.get(k)!.reduce((s, x) => s + valorCelda(e, x.r, periodoId), 0),
+  }));
+}
+
 function Cifra({ etiqueta, valor, clase }: { etiqueta: string; valor: string; clase?: string }) {
   return (
     <div className="min-w-0">
@@ -412,12 +509,38 @@ function MiniCifra({ etiqueta, valor }: { etiqueta: string; valor: number }) {
   );
 }
 
-/** Valor del rubro en el mes: campo editable, o el valor calculado si la celda es automática. */
-function ValorMes({ rubro, periodoId, onCambio }: { rubro: Rubro; periodoId: string; onCambio?: () => void }) {
-  const { estado, setCelda } = useDatos();
+/** Valor del rubro en el mes: campo editable, o el valor calculado si la celda es automática.
+ *  `compacto` (agenda): se ve como monto y al tocarlo se vuelve campo; al salir, vuelve a monto. */
+function ValorMes({ rubro, periodoId, onCambio, compacto }: { rubro: Rubro; periodoId: string; onCambio?: () => void; compacto?: boolean }) {
+  const { estado, setCelda, puedeEditar } = useDatos();
+  const [editando, setEditando] = useState(false);
   const celda = estado.valores[claveCelda(rubro.id, periodoId)];
   if (celda?.auto) {
-    return <span className="w-[136px] shrink-0 text-right text-[15px] font-semibold tabular-nums sm:w-[160px]">{cop(valorCelda(estado, rubro, periodoId))}</span>;
+    return <span className={cx('shrink-0 text-right text-[15px] font-semibold tabular-nums', compacto ? 'px-1' : 'w-[136px] sm:w-[160px]')}>{cop(valorCelda(estado, rubro, periodoId))}</span>;
+  }
+  if (compacto && !editando) {
+    const v = celda?.valor ?? 0;
+    return (
+      <button type="button" onClick={() => puedeEditar && setEditando(true)} disabled={!puedeEditar}
+        aria-label={`${rubro.nombre}: ${cop(v)} en el mes. Tocar para cambiar`} title="Tocar para cambiar el valor del mes"
+        className="foco relative h-9 shrink-0 rounded-xl px-1.5 text-right text-[14px] font-extrabold whitespace-nowrap tabular-nums transition after:absolute after:-inset-y-1.5 after:inset-x-0 enabled:hover:bg-surface-2 disabled:cursor-default">
+        {v ? copCorto(v) : <span className="font-semibold text-muted">$0</span>}
+      </button>
+    );
+  }
+  if (compacto) {
+    return (
+      <EntradaDinero
+        aria-label={`${rubro.nombre}, valor del mes`}
+        className="w-[120px] shrink-0 [&_input]:h-10"
+        valor={celda?.valor ?? 0}
+        onValor={v => { onCambio?.(); setCelda(rubro.id, periodoId, v); }}
+        onBlur={() => setEditando(false)}
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+        autoFocus
+        placeholder="0"
+      />
+    );
   }
   return (
     <EntradaDinero
@@ -476,14 +599,94 @@ function BotonMas({ etiqueta, onClick }: { etiqueta: string; onClick: () => void
   );
 }
 
-function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, tipo = 'egreso', categoria }: {
-  rubro: Rubro; periodoId: string; onMas: () => void; detalle?: React.ReactNode; titulo?: string; onCambio?: () => void;
-  /** Lo pagado (o recibido, en ingresos) de este ítem en el mes, según Movimientos */
-  pago?: ItemPlanReal;
-  tipo?: 'egreso' | 'ingreso';
-  /** Categoría con que se registra el pago al marcarlo */
-  categoria?: string;
+/**
+ * Fila de la agenda (propuesta C2): a la izquierda el día de pago (rojo si venció, ámbar hoy), ✓ si ya está, el %
+ * gastado en los flexibles o, sin día, el logo del comercio; en el medio el nombre (tocarlo abre sus opciones) y su
+ * estado en palabras; a la derecha el monto corto (se toca para editar) y el botón Pagar / ✓ Pagado / +.
+ */
+function FilaAgenda({ rubro, periodoId, onMas, detalle, onCambio, pago, tipo, categoria }: {
+  rubro: Rubro; periodoId: string; onMas: () => void; detalle?: React.ReactNode; onCambio?: () => void;
+  pago?: ItemPlanReal; tipo: 'egreso' | 'ingreso'; categoria: string;
 }) {
+  const { estado, puedeEditar, abrirRegistro, auto, ingreso, flexible, diario, listo, marcando, marcar, agregar } =
+    useAccionesRubro(rubro, periodoId, pago, tipo, categoria);
+  const hoy = hoyISO();
+  const [a, m] = periodoId.split('-').map(Number);
+  const dia = rubro.dia_pago ? Math.min(rubro.dia_pago, new Date(a, m, 0).getDate()) : null;
+  const faltan = dia && hoy.startsWith(periodoId) ? dia - Number(hoy.slice(8, 10)) : null;
+  const comercio = detectarComercio(rubro.nombre);
+  const parcial = !!pago && pago.real > 0 && !listo;
+  const verbo = ingreso ? 'Llega' : 'Vence';
+
+  // Recuadro: ✓ si ya está; si no, el logo del comercio, el día de pago, el % (flexibles) o el ícono del rubro
+  const pct = pago && pago.plan > 0 ? Math.round((pago.real / pago.plan) * 100) : 0;
+  const Icono = iconoRubro(rubro, estado.categorias.find(c => c.id === rubro.categoria_id));
+  const recuadro = flexible || diario
+    ? <TileAgenda tono={pct > 100 ? 'vencido' : 'vacio'} etiqueta={`${pct} % ${ingreso ? 'recibido' : 'gastado'}`}><span className="text-[11px]">{pct}%</span></TileAgenda>
+    : listo ? <TileAgenda tono="ok" etiqueta={ingreso ? 'Recibido' : 'Pagado'}><Check className="size-[18px]" strokeWidth={3} /></TileAgenda>
+    : dia ? <TileAgenda tono={faltan !== null && faltan < 0 ? 'vencido' : faltan === 0 ? 'hoy' : 'normal'} etiqueta={`Día ${dia}`}>{dia}</TileAgenda>
+    : comercio ? <LogoComercio comercio={comercio} tamano="sm" className="size-9! rounded-xl!" />
+    : <TileAgenda tono="vacio" etiqueta={rubro.nombre}><Icono className="size-[17px]" /></TileAgenda>;
+
+  // Línea de estado, con palabras
+  let estadoTxt: React.ReactNode;
+  if (flexible || diario) {
+    estadoTxt = pago && pago.real > 0
+      ? <>{ingreso ? 'Llegó' : 'Gastado'} {copCorto(pago.real)}{pago.plan > pago.real ? <> · quedan <b className="font-semibold text-ink-2">{copCorto(pago.plan - pago.real)}</b></> : pago.real > pago.plan ? <span className="font-semibold text-neg-text"> · {copCorto(pago.real - pago.plan)} de más</span> : null}</>
+      : <span>{ingreso ? 'Aún no llega nada' : 'Sin gastos aún'}</span>;
+  } else if (listo) {
+    estadoTxt = <span className="font-semibold text-pos-text">{ingreso ? 'Recibido' : 'Pagado'} {pago ? copCorto(pago.real) : ''}</span>;
+  } else if (parcial) {
+    estadoTxt = <>{ingreso ? 'Llegó' : 'Pagado'} {copCorto(pago!.real)} · faltan <b className="font-semibold text-ink-2">{copCorto(pago!.pendiente)}</b></>;
+  } else if (dia) {
+    estadoTxt = faltan === null ? <>{verbo} el día {dia}</>
+      : faltan < 0 ? <span className="font-semibold text-neg-text">{ingreso ? 'No ha llegado' : 'Venció'} · era el día {dia}</span>
+      : faltan === 0 ? <span className="font-semibold text-warn-text">{verbo} hoy</span>
+      : <span className={faltan <= 5 ? 'font-semibold text-warn-text' : undefined}>{verbo} en {faltan} {faltan === 1 ? 'día' : 'días'} · día {dia}</span>;
+  } else {
+    estadoTxt = <>{flexible ? 'Flexible' : 'Fijo'} · sin día de pago</>;
+  }
+
+
+  const pastilla = 'foco relative inline-flex h-[30px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-extrabold whitespace-nowrap transition after:absolute after:-inset-1.5 active:scale-[0.96] disabled:opacity-50';
+  let accion: React.ReactNode = null;
+  if (puedeEditar && pago) {
+    if (flexible || diario) {
+      accion = <button type="button" onClick={agregar} className={cx(pastilla, 'w-[30px] justify-center bg-surface-2 px-0 text-ink hover:bg-surface-3')} aria-label={`Agregar ${ingreso ? 'ingreso' : 'gasto'} a ${rubro.nombre}`}><Plus className="size-4" strokeWidth={2.6} /></button>;
+    } else if (listo) {
+      accion = <button type="button" onClick={() => pago.movs.at(-1) && abrirRegistro(pago.movs.at(-1))} className={cx(pastilla, 'bg-pos-soft text-pos-text')} aria-label={`Ver ${ingreso ? 'lo recibido' : 'el pago'} de ${rubro.nombre}`}><Check className="size-3.5" strokeWidth={3} />{ingreso ? 'Recibido' : 'Pagado'}</button>;
+    } else if (pago.pendiente > 0) {
+      accion = <button type="button" onClick={marcar} disabled={marcando} className={cx(pastilla, 'bg-ink text-on-ink hover:opacity-90')}
+        aria-label={parcial ? `${ingreso ? 'Recibir' : 'Pagar'} lo que falta de ${rubro.nombre}: ${cop(pago.pendiente)}` : `Marcar ${rubro.nombre} como ${ingreso ? 'recibido' : 'pagado'}`}>
+        {marcando ? '…' : parcial ? 'Resto' : ingreso ? 'Recibir' : 'Pagar'}
+      </button>;
+    }
+  }
+
+  return (
+    <li className="flex items-center gap-2.5 py-2.5">
+      {recuadro}
+      {/* Tocar el nombre abre las opciones del rubro (día de pago, fijo o flexible, nombre, borrar) */}
+      <button type="button" onClick={onMas} aria-label={`Opciones de ${rubro.nombre}`}
+        className="foco -my-1 min-w-0 flex-1 rounded-xl py-1 text-left">
+        <span className="block truncate text-[14px] leading-snug font-bold">{rubro.nombre}</span>
+        <span className="mt-0.5 block truncate text-[12px] leading-snug text-muted">{estadoTxt}</span>
+        {(flexible || diario) && pago && pago.plan > 0 && (
+          <span className="mt-1.5 block h-[5px] overflow-hidden rounded-full bg-surface-2" aria-hidden>
+            <span className={cx('block h-full rounded-full', pct > 100 ? 'bg-neg' : 'bg-ink')} style={{ width: `${Math.min(100, pct)}%` }} />
+          </span>
+        )}
+        {auto && <span className="mt-0.5 flex items-center gap-1 text-[11px] text-accent-strong"><Sparkles className="size-3" /> USD × TRM</span>}
+        {detalle && <span className="mt-0.5 block truncate text-[11px] text-muted">{detalle}</span>}
+      </button>
+      <ValorMes rubro={rubro} periodoId={periodoId} onCambio={onCambio} compacto />
+      {accion}
+    </li>
+  );
+}
+
+/** Lo que se puede hacer con un rubro en el mes: pagarlo (o lo que falta), agregarle un gasto y cambiarlo de fijo a flexible. */
+function useAccionesRubro(rubro: Rubro, periodoId: string, pago: ItemPlanReal | undefined, tipo: 'egreso' | 'ingreso', categoria: string | undefined) {
   const { estado, puedeEditar, registrarMovimiento, borrarMovimiento, avisar, abrirRegistro, actualizarRubro } = useDatos();
   const [marcando, setMarcando] = useState(false);
   const auto = !!estado.valores[claveCelda(rubro.id, periodoId)]?.auto;
@@ -527,6 +730,19 @@ function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, t
       avisar(`${rubro.nombre} ahora es ${nuevo}`);
     } catch { /* aviso ya mostrado */ }
   }
+  return { estado, puedeEditar, abrirRegistro, auto, ingreso, conControl, flexible, diario, listo, marcando, marcar, agregar, cambiarControl };
+}
+
+function FilaRubro({ rubro, periodoId, onMas, detalle, titulo, onCambio, pago, tipo = 'egreso', categoria }: {
+  rubro: Rubro; periodoId: string; onMas: () => void; detalle?: React.ReactNode; titulo?: string; onCambio?: () => void;
+  /** Lo pagado (o recibido, en ingresos) de este ítem en el mes, según Movimientos */
+  pago?: ItemPlanReal;
+  tipo?: 'egreso' | 'ingreso';
+  /** Categoría con que se registra el pago al marcarlo */
+  categoria?: string;
+}) {
+  const { estado, puedeEditar, abrirRegistro, auto, ingreso, conControl, flexible, diario, listo, marcando, marcar, agregar, cambiarControl } =
+    useAccionesRubro(rubro, periodoId, pago, tipo, categoria);
 
   const boton = 'foco relative inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-line pr-3 pl-2 text-[12px] font-semibold text-ink-2 transition after:absolute after:-inset-1.5 hover:border-ink hover:text-ink active:scale-[0.97] disabled:opacity-50';
   const botonAgregar = puedeEditar && categoria && (
@@ -675,12 +891,26 @@ function CampoDiaPago({ id, valor, onValor, ingreso = false }: { id: string; val
     <Campo etiqueta={ingreso ? 'Día en que se recibe (opcional)' : 'Día de pago (opcional)'} htmlFor={id}
       ayuda={ingreso
         ? 'Día del mes en que llega la plata. Te avisamos cuando se acerque y si pasó sin marcarlo «Recibido».'
-        : 'Día del mes en que se paga. Te avisamos cuando se acerque y si se pasó sin marcarlo «Pagado».'}>
+        : 'Día del mes en que se paga. Lo ves en el calendario de pagos y te lo recordamos en Inicio 5 días antes (y si se pasó sin marcarlo «Pagado»).'}>
       <Selector id={id} value={valor} onChange={e => onValor(e.target.value)}>
         <option value="">Sin día</option>
         {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Día {i + 1}</option>)}
       </Selector>
     </Campo>
+  );
+}
+/** Recordar (o no) este pago en Inicio. Se guarda en este dispositivo: cada persona decide qué le recuerdan. */
+function RecordarPago({ rubroId }: { rubroId: number }) {
+  const [activo, setActivo] = useState(true);
+  useEffect(() => { setActivo(!silenciados().includes(rubroId)); }, [rubroId]);
+  return (
+    <div className="-mt-1 flex items-center justify-between gap-3 rounded-[18px] bg-surface-2 py-1 pr-1 pl-4">
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 text-[14px] font-semibold"><BellRing className="size-4 shrink-0" /> Recordármelo en Inicio</span>
+        <span className="block text-[12px] text-muted">Aviso desde 5 días antes, en este dispositivo</span>
+      </span>
+      <Interruptor activo={activo} etiqueta="Recordar este pago en Inicio" onCambio={v => { setActivo(v); silenciar(rubroId, !v); }} />
+    </div>
   );
 }
 const diaONulo = (v: string) => (v && Number(v) >= 1 ? Math.min(31, Number(v)) : null);
@@ -978,6 +1208,7 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
         {((seccion === 'operativo' && control === 'fijo') || (esIngreso && !diario)) && (
           <CampoDiaPago id="rb-dia" valor={diaTxt} onValor={setDiaTxt} ingreso={esIngreso} />
         )}
+        {seccion === 'operativo' && control === 'fijo' && diaTxt && <RecordarPago rubroId={rubro.id} />}
 
         {conFrecuencia && (
           <Campo etiqueta="¿Cada cuánto?" ayuda={frecuencia === 'todos'
@@ -1036,8 +1267,28 @@ function HojaRubro({ rubro, onCerrar }: { rubro: Rubro | null; onCerrar: () => v
   );
 }
 
+/** Nombres que se sugieren al agregar un rubro, según la categoría (con logo si es un comercio conocido). */
+function sugerenciasRubro(cat: Categoria, existentes: string[]): string[] {
+  const n = cat.nombre.toLowerCase();
+  const base = cat.seccion === 'ingreso' ? ['Sueldo', 'Prima', 'Bonificación', 'Honorarios', 'Arriendo que me pagan']
+    : /suscrip|digital|stream|entreten/.test(n) ? ['Netflix', 'Spotify', 'YouTube Premium', 'Disney+', 'iCloud', 'Prime Video', 'Max', 'Claude', 'ChatGPT']
+    : /servicio|obligaci|celular|internet/.test(n) ? ['Internet', 'Luz', 'Agua', 'Gas', 'Celular', 'Claro', 'Movistar', 'Tigo', 'Administración']
+    : /aliment|mercado|hogar|comida/.test(n) ? ['Mercado', 'Aseo', 'Almuerzos', 'Café', 'Frutas y verduras', 'Domicilios']
+    : /transporte|carro|movilidad|salud/.test(n) ? ['Combustible', 'Taxis', 'Parqueadero', 'SOAT', 'Droguería', 'Medicina prepagada']
+    : /vivienda|educaci|casa/.test(n) ? ['Arriendo', 'Administración', 'Colegio', 'Universidad', 'Curso de inglés']
+    : /ocio|salida|diversi/.test(n) ? ['Salidas', 'Cine', 'Domicilios', 'Viajes cortos', 'Gimnasio']
+    : /ropa|cuidado|personal/.test(n) ? ['Ropa', 'Peluquería', 'Cosméticos', 'Zapatos']
+    : ['Arriendo', 'Internet', 'Luz', 'Agua', 'Mercado', 'Celular'];
+  const ya = new Set(existentes.map(x => x.toLowerCase()));
+  return base.filter(x => !ya.has(x.toLowerCase())).slice(0, 8);
+}
+
+const PASOS_RUBRO = ['¿Qué es?', '¿Cuánto?', '¿Cuándo?', 'Revisa y listo'] as const;
+
+/** Agregar rubro paso a paso: qué es → cuánto → cuándo (frecuencia, fijo o flexible, día de pago) → revisar. */
 function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; onCerrar: () => void }) {
   const { estado, periodoId, crearRubro, avisar } = useDatos();
+  const [paso, setPaso] = useState(0);
   const [nombre, setNombre] = useState('');
   const [frecuencia, setFrecuencia] = useState<Frecuencia>('todos');
   const [valor, setValor] = useState(0);
@@ -1046,14 +1297,16 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
   // Fijo o flexible: por defecto, como la lista (Flexible → flexible; Fijo o Semi-fijo → fijo)
   const porDefecto: ControlRubro = categoria?.control === 'Flexible' ? 'flexible' : 'fijo';
   const [control, setControl] = useState<ControlRubro>('fijo');
-  const [diaTxt, setDiaTxt] = useState('');
+  const [dia, setDia] = useState<number | null>(null);
   const [llega, setLlega] = useState<'mes' | 'dia'>('mes');
   const [porDia, setPorDia] = useState(0);
   const [dias, setDias] = useState<DiasCobro>('todos');
+  const [guardando, setGuardando] = useState(false);
   useEffect(() => {
     if (!categoria) return;
+    setPaso(0);
     setNombre('');
-    setDiaTxt('');
+    setDia(null);
     setLlega('mes');
     setPorDia(0);
     setDias('todos');
@@ -1065,11 +1318,52 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
   }, [categoria, periodoId]);
 
   const esIngreso = categoria?.seccion === 'ingreso';
+  const operativo = categoria?.seccion === 'operativo';
   const diario = esIngreso && llega === 'dia';
+  const conDia = (operativo && control === 'fijo') || (esIngreso && !diario);
   const destino: Periodo[] = diario || frecuencia === 'todos' ? estado.periodos.filter(p => p.id >= desde) : estado.periodos.filter(p => meses.includes(p.id));
   /** Valor de cada mes: el mismo siempre, o (ingreso diario) lo del día × los días de cobro de ese mes. */
   const valorDe = (p: Periodo) => (diario ? Math.round(porDia * diasDeCobro(p.id, dias)) : valor);
   const totalDestino = destino.reduce((s, p) => s + valorDe(p), 0);
+  const sugerencias = categoria ? sugerenciasRubro(categoria, estado.rubros.filter(r => r.categoria_id === categoria.id).map(r => r.nombre)) : [];
+  const etiquetaDesde = estado.periodos.find(p => p.id === desde)?.etiqueta ?? '';
+
+  /** Qué falta para pasar al siguiente paso (o nada). */
+  const falta = paso === 0 ? (!nombre.trim() ? 'Escribe el nombre' : null)
+    : paso === 1 ? (diario && porDia <= 0 ? 'Escribe el valor por día' : null)
+    : paso === 2 ? (!diario && frecuencia === 'algunos' && !meses.length ? 'Elige al menos un mes' : null)
+    : null;
+
+  async function crear() {
+    if (!categoria) return;
+    setGuardando(true);
+    try {
+      await crearRubro({
+        categoria_id: categoria.id,
+        nombre: nombre.trim(),
+        recurrente: diario || frecuencia === 'todos',
+        valores: Object.fromEntries(destino.map(p => [p.id, valorDe(p)])),
+        ...(diario ? { por_dia: porDia, dias_cobro: dias } : {}),
+        // Solo se guarda si es distinto al de la lista: así sigue a la lista si esta cambia
+        ...(operativo && control !== porDefecto ? { control } : {}),
+        ...(conDia && dia ? { dia_pago: dia } : {}),
+      });
+      avisar(diario || frecuencia === 'todos' ? `${nombre.trim()} agregado` : `${nombre.trim()} agregado en ${destino.length} ${destino.length === 1 ? 'mes' : 'meses'}`);
+      onCerrar();
+    } catch { /* aviso ya mostrado */ } finally {
+      setGuardando(false);
+    }
+  }
+
+  const siguiente = () => {
+    if (falta) return avisar(falta);
+    if (paso < PASOS_RUBRO.length - 1) setPaso(paso + 1);
+    else crear();
+  };
+
+  // Tarjetas grandes de elección (fijo/flexible, cómo llega, cada cuánto)
+  const opcion = (activa: boolean) => cx('foco flex min-h-[64px] flex-col items-start justify-center rounded-2xl px-3.5 py-2.5 text-left transition active:scale-[0.98]',
+    activa ? 'bg-panel shadow-[inset_0_0_0_2px_var(--ink)]' : 'bg-surface hover:bg-surface-2');
 
   return (
     <Hoja
@@ -1078,90 +1372,165 @@ function HojaNuevoRubro({ categoria, onCerrar }: { categoria: Categoria | null; 
       titulo="Agregar rubro"
       subtitulo={categoria ? `En ${categoria.nombre}` : undefined}
       pie={
-        <BotonAcento className="w-full" type="submit" form="form-rubro">Agregar</BotonAcento>
+        <div className="flex gap-2">
+          {paso > 0 && <BotonSecundario onClick={() => setPaso(paso - 1)} aria-label="Paso anterior" className="px-4"><ChevronLeft /></BotonSecundario>}
+          <BotonAcento className="min-w-0 flex-1" onClick={siguiente} disabled={guardando}>
+            {paso < PASOS_RUBRO.length - 1 ? 'Siguiente' : guardando ? 'Agregando…' : 'Agregar rubro'}
+          </BotonAcento>
+        </div>
       }
     >
-      <form id="form-rubro" className="flex flex-col gap-4" onSubmit={async e => {
-        e.preventDefault();
-        if (!categoria) return;
-        if (!nombre.trim()) return avisar('Escribe el nombre');
-        if (!diario && frecuencia === 'algunos' && !meses.length) return avisar('Elige al menos un mes');
-        if (diario && porDia <= 0) return avisar('Escribe el valor por día');
-        try {
-          await crearRubro({
-            categoria_id: categoria.id,
-            nombre: nombre.trim(),
-            recurrente: diario || frecuencia === 'todos',
-            valores: Object.fromEntries(destino.map(p => [p.id, valorDe(p)])),
-            ...(diario ? { por_dia: porDia, dias_cobro: dias } : {}),
-            // Solo se guarda si es distinto al de la lista: así sigue a la lista si esta cambia
-            ...(categoria.seccion === 'operativo' && control !== porDefecto ? { control } : {}),
-            ...(((categoria.seccion === 'operativo' && control === 'fijo') || (esIngreso && !diario)) && diaONulo(diaTxt) ? { dia_pago: diaONulo(diaTxt) } : {}),
-          });
-          avisar(diario || frecuencia === 'todos' ? 'Rubro agregado' : `Rubro agregado en ${destino.length} ${destino.length === 1 ? 'mes' : 'meses'}`);
-          onCerrar();
-        } catch { /* aviso ya mostrado */ }
-      }}>
-        <Campo etiqueta="Nombre" htmlFor="nr-nombre">
-          <Entrada id="nr-nombre" autoFocus value={nombre} onChange={e => setNombre(e.target.value)}
-            placeholder={esIngreso ? 'Ej: Prima de junio' : 'Ej: Netflix'} maxLength={120} />
-        </Campo>
-        {categoria?.seccion === 'operativo' && (
-          <Campo etiqueta="¿Cómo se paga?" ayuda={control === 'fijo'
-            ? 'Fijo: se paga completo cada mes (arriendo, internet). Se marca con el botón «Pagado».'
-            : 'Flexible: se gasta de a poco y puede quedar por debajo o pasarse (mercado, salidas, clases que solo pagas si vas). Se van agregando los egresos.'}>
-            <Segmentado etiqueta="Fijo o flexible" valor={control} onChange={setControl} opciones={OPCIONES_CONTROL} />
+      {/* Progreso */}
+      <div className="mb-4 flex items-center gap-1.5" aria-label={`Paso ${paso + 1} de ${PASOS_RUBRO.length}: ${PASOS_RUBRO[paso]}`}>
+        {PASOS_RUBRO.map((p, i) => (
+          <span key={p} className={cx('h-1.5 flex-1 rounded-full transition-colors duration-300', i <= paso ? 'bg-ink' : 'bg-surface-2')} aria-hidden />
+        ))}
+      </div>
+      <p className="text-[22px] font-extrabold tracking-tight" aria-live="polite">{PASOS_RUBRO[paso]}</p>
+
+      {paso === 0 && (
+        <div key="p0" className="paso-entra-der mt-3 flex flex-col gap-4">
+          <Campo etiqueta="Nombre" htmlFor="nr-nombre">
+            <Entrada id="nr-nombre" autoFocus value={nombre} onChange={e => setNombre(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); siguiente(); } }}
+              placeholder={esIngreso ? 'Ej: Prima de junio' : 'Ej: Netflix'} maxLength={120} />
           </Campo>
-        )}
-        {esIngreso && (
-          <Campo etiqueta="¿Cómo llega?" ayuda={diario ? 'Para jornales, ventas o propinas: el valor del mes sale de lo que llega por día.' : 'Una suma en el mes (sueldo, arriendo que te pagan).'}>
-            <Segmentado etiqueta="Cómo llega" valor={llega} onChange={setLlega} opciones={OPCIONES_LLEGA} />
-          </Campo>
-        )}
-        {((categoria?.seccion === 'operativo' && control === 'fijo') || (esIngreso && !diario)) && (
-          <CampoDiaPago id="nr-dia" valor={diaTxt} onValor={setDiaTxt} ingreso={esIngreso} />
-        )}
-        {diario ? (
-          <>
-            <CamposDiario id="nr-por-dia" porDia={porDia} onPorDia={setPorDia} dias={dias} onDias={setDias} periodoId={desde || periodoId} />
-            <Campo etiqueta="Desde" htmlFor="nr-desde-dia">
-              <Selector id="nr-desde-dia" value={desde} onChange={e => setDesde(e.target.value)}>
-                {estado.periodos.map(p => <option key={p.id} value={p.id}>{p.etiqueta}</option>)}
-              </Selector>
-            </Campo>
-          </>
-        ) : (
-        <>
-        <Campo etiqueta="¿Cada cuánto?">
-          <Segmentado etiqueta="Frecuencia" valor={frecuencia} onChange={setFrecuencia} opciones={OPCIONES_FRECUENCIA} />
-        </Campo>
-        <div className="grid grid-cols-[1.5fr_1fr] gap-3">
-          <Campo etiqueta={frecuencia === 'todos' ? 'Valor mensual' : 'Valor en cada mes'} htmlFor="nr-valor">
-            <EntradaDinero id="nr-valor" valor={valor} onValor={setValor} />
-          </Campo>
-          {frecuencia === 'todos' && (
+          {sugerencias.length > 0 && (
+            <div>
+              <p className="mb-2 text-[12px] font-semibold text-muted">Ideas para {categoria?.nombre}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {sugerencias.map(s => {
+                  const c = detectarComercio(s);
+                  const on = nombre === s;
+                  return (
+                    <button key={s} type="button" onClick={() => setNombre(s)} aria-pressed={on}
+                      className={cx('foco inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition active:scale-[0.97]',
+                        on ? 'bg-ink text-on-ink' : 'bg-surface text-ink-2 hover:bg-surface-2')}>
+                      {c && <LogoComercio comercio={c} tamano="xs" />}{s}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {esIngreso && (
+            <div>
+              <p className="mb-2 text-[12px] font-semibold text-muted">¿Cómo llega?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setLlega('mes')} aria-pressed={llega === 'mes'} className={opcion(llega === 'mes')}>
+                  <span className="text-[14px] font-bold">Una suma al mes</span><span className="text-[12px] text-muted">Sueldo, arriendo que te pagan</span>
+                </button>
+                <button type="button" onClick={() => setLlega('dia')} aria-pressed={llega === 'dia'} className={opcion(llega === 'dia')}>
+                  <span className="text-[14px] font-bold">Por día</span><span className="text-[12px] text-muted">Jornales, ventas, propinas</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {paso === 1 && (
+        <div key="p1" className="paso-entra-der mt-1">
+          {diario ? (
+            <div className="mt-3 flex flex-col gap-4">
+              <CamposDiario id="nr-por-dia" porDia={porDia} onPorDia={setPorDia} dias={dias} onDias={setDias} periodoId={desde || periodoId} />
+            </div>
+          ) : (
+            <>
+              <p className="text-[13px] text-muted">{frecuencia === 'todos' ? 'Valor de cada mes' : 'Valor en cada mes elegido'} · puedes dejarlo en $ 0 y llenarlo después</p>
+              <TecladoMonto valor={valor} onValor={setValor} tono={esIngreso ? 'pos' : 'ink'} etiqueta={`Valor de ${nombre || 'el rubro'}`} />
+            </>
+          )}
+        </div>
+      )}
+
+      {paso === 2 && (
+        <div key="p2" className="paso-entra-der mt-3 flex flex-col gap-5">
+          {operativo && (
+            <div>
+              <p className="mb-2 text-[12px] font-semibold text-muted">¿Cómo se paga?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setControl('fijo')} aria-pressed={control === 'fijo'} className={opcion(control === 'fijo')}>
+                  <span className="text-[14px] font-bold">Fijo</span><span className="text-[12px] text-muted">Completo cada mes: arriendo, internet</span>
+                </button>
+                <button type="button" onClick={() => setControl('flexible')} aria-pressed={control === 'flexible'} className={opcion(control === 'flexible')}>
+                  <span className="text-[14px] font-bold">Flexible</span><span className="text-[12px] text-muted">De a poco: mercado, salidas</span>
+                </button>
+              </div>
+            </div>
+          )}
+          {!diario && (
+            <div>
+              <p className="mb-2 text-[12px] font-semibold text-muted">¿Cada cuánto?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setFrecuencia('todos')} aria-pressed={frecuencia === 'todos'} className={opcion(frecuencia === 'todos')}>
+                  <span className="text-[14px] font-bold">Todos los meses</span><span className="text-[12px] text-muted">Se copia a los meses nuevos</span>
+                </button>
+                <button type="button" onClick={() => setFrecuencia('algunos')} aria-pressed={frecuencia === 'algunos'} className={opcion(frecuencia === 'algunos')}>
+                  <span className="text-[14px] font-bold">Algunos meses</span><span className="text-[12px] text-muted">Primas, pagos anuales</span>
+                </button>
+              </div>
+            </div>
+          )}
+          {diario || frecuencia === 'todos' ? (
             <Campo etiqueta="Desde" htmlFor="nr-desde">
               <Selector id="nr-desde" value={desde} onChange={e => setDesde(e.target.value)}>
                 {estado.periodos.map(p => <option key={p.id} value={p.id}>{p.etiqueta}</option>)}
               </Selector>
             </Campo>
+          ) : (
+            <Campo etiqueta="¿En qué meses?" ayuda="En los demás meses no aparece en el presupuesto.">
+              <SelectorMeses etiqueta="Meses del rubro" periodos={estado.periodos} seleccion={meses} onCambio={setMeses} />
+            </Campo>
+          )}
+          {conDia && (
+            <div>
+              <p className="mb-1 text-[12px] font-semibold text-muted">{esIngreso ? 'Día en que llega (opcional)' : 'Día de pago (opcional)'}</p>
+              <p className="mb-2 text-[12px] text-muted">Lo ves en el calendario de pagos y te lo recordamos en Inicio.</p>
+              <div className="grid grid-cols-7 gap-1" role="radiogroup" aria-label={esIngreso ? 'Día en que llega' : 'Día de pago'}>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
+                  <button key={d} type="button" role="radio" aria-checked={dia === d} onClick={() => setDia(dia === d ? null : d)}
+                    className={cx('foco h-10 rounded-xl text-[14px] font-bold tabular-nums transition', dia === d ? 'bg-ink text-on-ink' : 'bg-surface hover:bg-surface-2')}>
+                    {d}
+                  </button>
+                ))}
+                <button type="button" role="radio" aria-checked={dia === null} onClick={() => setDia(null)}
+                  className={cx('foco col-span-4 h-10 rounded-xl text-[13px] font-bold transition', dia === null ? 'bg-ink text-on-ink' : 'bg-surface hover:bg-surface-2')}>
+                  Sin día
+                </button>
+              </div>
+            </div>
           )}
         </div>
-        {frecuencia === 'algunos' && (
-          <Campo etiqueta="¿En qué meses?" ayuda="En los demás meses no aparece en el presupuesto.">
-            <SelectorMeses etiqueta="Meses del rubro" periodos={estado.periodos} seleccion={meses} onCambio={setMeses} />
-          </Campo>
-        )}
-        </>
-        )}
-        <p className="rounded-2xl bg-surface-2 p-3 text-[12px] text-ink-2">
-          {totalDestino > 0
-            ? diario
-              ? <>Aproximado: <b className="font-semibold">{cop(totalDestino)}</b> en {destino.length} {destino.length === 1 ? 'mes' : 'meses'} · unos {cop(Math.round(totalDestino / Math.max(1, destino.length)))} por mes</>
-              : <>Suma <b className="font-semibold">{cop(valor)}</b> en {destino.length} {destino.length === 1 ? 'mes' : 'meses'} · total <b className="font-semibold">{cop(totalDestino)}</b></>
-            : 'Puedes dejarlo en $ 0 y llenar cada mes después.'}
-        </p>
-      </form>
+      )}
+
+      {paso === 3 && categoria && (
+        <div key="p3" className="paso-entra-der mt-3">
+          <div className="rounded-[20px] bg-surface p-4 text-center">
+            <p className="text-[12px] font-semibold text-muted">{esIngreso ? 'Ingreso' : 'Gasto'} en {categoria.nombre}</p>
+            <p className="mt-1 text-[18px] font-extrabold">{nombre.trim()}</p>
+            <p className={cx('mt-1 text-[32px] leading-tight font-semibold tracking-[-0.04em] tabular-nums', esIngreso ? 'text-pos-text' : 'text-ink')}>
+              {diario ? cop(porDia) : cop(valor)}<span className="text-[14px] font-semibold tracking-normal text-muted">{diario ? ' por día' : ' al mes'}</span>
+            </p>
+          </div>
+          <dl className="mt-3 rounded-[20px] bg-surface px-4">
+            {[
+              ['Cada cuánto', diario ? `Por día · ${DIAS_COBRO.find(d => d.valor === dias)?.corta ?? ''}` : frecuencia === 'todos' ? `Todos los meses desde ${etiquetaDesde}` : `${destino.length} ${destino.length === 1 ? 'mes' : 'meses'}: ${destino.slice(0, 3).map(p => p.etiqueta).join(', ')}${destino.length > 3 ? '…' : ''}`],
+              ...(operativo ? [['Cómo se paga', control === 'fijo' ? 'Fijo' : 'Flexible']] : []),
+              ...(conDia ? [[esIngreso ? 'Llega' : 'Se paga', dia ? `El día ${dia}` : 'Sin día']] : []),
+              ['En el plan', totalDestino > 0 ? `${cop(totalDestino)} en ${destino.length} ${destino.length === 1 ? 'mes' : 'meses'}` : 'En $ 0 por ahora'],
+            ].map(([t, v]) => (
+              <div key={t} className="flex items-baseline justify-between gap-3 border-t border-line py-3 first:border-t-0">
+                <dt className="text-[13px] text-muted">{t}</dt>
+                <dd className="text-right text-[14px] font-bold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" onClick={() => setPaso(0)} className="foco mt-2 inline-flex min-h-10 items-center rounded-full px-1 text-[13px] font-semibold text-ink-2 hover:text-ink">
+            Cambiar algo
+          </button>
+        </div>
+      )}
     </Hoja>
   );
 }

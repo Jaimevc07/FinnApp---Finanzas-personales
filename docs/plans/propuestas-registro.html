@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Registrar movimiento · 5 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --pos-soft: #e3f6ea; --neg: #dc2f34; --neg-text: #c4262b; --neg-soft: #fde8e8;
+    --warn: #e5a100; --warn-text: #8a5a00; --warn-soft: #fff4d6; --accent: #2f7bff; --accent-fill: #1f66e0; --accent-strong: #1d5fd0; --accent-soft: #e8f1ff;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --pos-soft: #0f2418; --neg: #ff5c61; --neg-text: #ff6b70; --neg-soft: #2a1011;
+    --warn: #f5b82e; --warn-text: #f5b82e; --warn-soft: #261e0a; --accent: #5b9bff; --accent-fill: #5b9bff; --accent-strong: #84b5ff; --accent-soft: #0f1f38;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1500px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 900px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 370px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  /* Teléfono con la hoja de registro abierta */
+  .tel { position: relative; height: 720px; border-radius: 40px; overflow: hidden; background: #8a8a90; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; top: 54px; background: var(--panel); color: var(--ink); border-radius: 28px 28px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+  .asa { width: 40px; height: 4px; border-radius: 4px; background: var(--surface-3); margin: 10px auto 0; }
+  .h-cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 6px; }
+  .h-cab b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .h-cuerpo { flex: 1; overflow-y: auto; padding: 4px 18px 16px; scrollbar-width: none; }
+  .h-cuerpo::-webkit-scrollbar { display: none; }
+  .h-pie { padding: 12px 18px 18px; border-top: 1px solid var(--line); }
+  .btn { width: 100%; height: 52px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; background: var(--ink); color: var(--on-ink); }
+  .btn.neg { background: var(--neg); color: #fff; } .btn.pos { background: var(--pos); color: #fff; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos-text); } .neg { color: var(--neg-text); } .mut { color: var(--muted); } .warn { color: var(--warn-text); }
+  .logo { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .chip { height: 34px; padding: 0 12px; border-radius: 999px; border: 0; font: inherit; font-size: 12px; font-weight: 700; background: var(--surface); color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .chip.on { background: var(--ink); color: var(--on-ink); }
+  .chip .mini { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
+  .fila-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rail { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; }
+  .rail::-webkit-scrollbar { display: none; }
+  .lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 8px; }
+  .seg { display: flex; gap: 4px; background: var(--surface); border-radius: 999px; padding: 4px; }
+  .seg button { flex: 1; height: 38px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 800; background: transparent; color: var(--ink-2); cursor: pointer; }
+  .seg button.on.neg { background: var(--neg-soft); color: var(--neg-text); } .seg button.on.pos { background: var(--pos-soft); color: var(--pos-text); }
+  .tiquete { background: var(--surface); border-radius: 20px; padding: 14px; }
+  .tq-top { display: flex; align-items: center; gap: 12px; }
+  .tq-top .t { flex: 1; min-width: 0; }
+  .tq-top .t b { display: block; font-size: 15px; font-weight: 800; }
+  .tq-top .t small { font-size: 12px; color: var(--muted); }
+  .tq-monto { font-size: 20px; font-weight: 800; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .pill { height: 30px; padding: 0 10px; border-radius: 999px; background: var(--panel); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); border: 0; font-family: inherit; cursor: pointer; }
+  .mic { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+
+  /* 1 · Chat */
+  .chat { display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 10px 12px; border-radius: 18px; font-size: 14px; line-height: 1.4; }
+  .msg.app { background: var(--surface); border-bottom-left-radius: 6px; align-self: flex-start; }
+  .msg.yo { background: var(--ink); color: var(--on-ink); border-bottom-right-radius: 6px; align-self: flex-end; }
+  .entrada { display: flex; gap: 8px; align-items: center; }
+  .entrada input { flex: 1; height: 48px; border-radius: 999px; border: 0; background: var(--surface); padding: 0 16px; font: inherit; font-size: 14px; color: var(--ink); outline: none; min-width: 0; }
+
+  /* 2 · Teclado */
+  .pantalla { text-align: center; padding: 8px 0 4px; }
+  .pantalla .m { font-size: 44px; font-weight: 600; letter-spacing: -.04em; }
+  .pantalla .m sup { font-size: .45em; vertical-align: top; position: relative; top: .35em; margin-right: 3px; }
+  .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .teclado button { height: 50px; border: 0; border-radius: 16px; background: var(--surface); font: inherit; font-size: 20px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .teclado button:active { background: var(--surface-2); }
+
+  /* 3 · Frase resaltada */
+  .frase { position: relative; background: var(--surface); border-radius: 20px; padding: 14px 60px 14px 14px; font-size: 17px; font-weight: 600; line-height: 1.6; min-height: 92px; }
+  .frase .mic { position: absolute; right: 10px; bottom: 10px; }
+  .marca { padding: 1px 6px; border-radius: 8px; font-weight: 800; }
+  .marca.monto { background: var(--neg-soft); color: var(--neg-text); }
+  .marca.com { background: #fde7c8; color: #92400e; } .oscuro .marca.com { background: #2b220c; color: #f5c04e; }
+  .marca.cat { background: var(--accent-soft); color: var(--accent-strong); }
+  .marca.medio { background: var(--surface-2); color: var(--ink); }
+
+  /* 4 · Frecuentes */
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .frec { border: 0; background: transparent; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 14px; }
+  .frec .logo { width: 52px; height: 52px; border-radius: 18px; font-size: 16px; box-shadow: var(--sombra); }
+  .frec small { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .pend { display: flex; align-items: center; gap: 10px; background: var(--warn-soft); border-radius: 16px; padding: 10px 12px; margin-top: 8px; }
+  .pend .t { flex: 1; font-size: 13px; }
+  .pend .t b { display: block; }
+  .pend button { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .buscador { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 999px; padding: 0 6px 0 14px; height: 52px; }
+  .buscador input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); outline: none; min-width: 0; }
+
+  /* 5 · Pasos */
+  .pasos { display: flex; gap: 6px; justify-content: center; margin: 2px 0 10px; }
+  .pasos i { width: 28px; height: 5px; border-radius: 5px; background: var(--surface-2); }
+  .pasos i.on { background: var(--ink); }
+  .paso-t { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .cats button { border: 0; background: var(--surface); border-radius: 18px; padding: 12px 6px; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .cats button.on { box-shadow: inset 0 0 0 2px var(--ink); background: var(--panel); }
+  .cats .e { font-size: 22px; }
+  .resumen5 { background: var(--surface); border-radius: 20px; padding: 6px 14px; margin-top: 12px; }
+  .resumen5 p { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .resumen5 p:first-child { border-top: 0; }
+  .resumen5 p span:first-child { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Registrar movimiento · 5 propuestas</h1>
+  <p class="intro">Todas siguen sin IA: el mismo intérprete de frases, los logos de comercios y lo que el cuaderno ya sabe (lo de la última vez, lo que vence hoy). Son maquetas con interacción básica: escribe, toca las teclas, los atajos o los pasos.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>1 · Conversación</h2><p>Como un chat: escribes o dictas, la app responde con el tiquete y te pregunta solo lo que no entendió con botones rápidos («¿Con tarjeta?» Sí / No). Muy natural; ocupa más alto.</p><div class="tel"><div class="hoja" id="P1"></div></div></div>
+    <div class="col"><h2>2 · Monto primero</h2><p>Un número grande y un teclado propio (sin abrir el del celular). Debajo, egreso o ingreso y los comercios que más usas con su logo. La frase queda como opción.</p><div class="tel"><div class="hoja" id="P2"></div></div></div>
+    <div class="col"><h2>3 · Frase que se colorea</h2><p>La de hoy, mejorada: mientras escribes, la frase resalta lo que entendió (monto, comercio, categoría, medio) en colores, el micrófono va dentro de la caja y el tiquete se arma debajo.</p><div class="tel"><div class="hoja" id="P3"></div></div></div>
+    <div class="col"><h2>4 · Atajos</h2><p>Arriba lo que toca hoy («Café vence hoy · Pagar») y una rejilla con lo que más registras (Éxito, Rappi, Terpel, Spotify…): un toque lo deja lleno con el valor de la última vez. Abajo, la frase.</p><div class="tel"><div class="hoja" id="P4"></div></div></div>
+    <div class="col"><h2>5 · Paso a paso</h2><p>Tres pasos de pantalla completa: ¿cuánto? (teclado), ¿en qué? (categorías grandes) y confirmar (fecha, medio, descripción). Para quien prefiere tocar en vez de escribir.</p><div class="tel"><div class="hoja" id="P5"></div></div></div>
+  </div>
+</div>
+
+<script>
+const I = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  enviar: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>', cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>',
+  borrar: '<path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/>', atras: '<path d="m15 18-6-6 6-6"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const cop = v => '$ ' + Math.round(v).toLocaleString('es-CO');
+const COM = { exito: ['Éxito', 'É', '#FFE600', '#111', 186400, 'Alimentación · Mercado'], ara: ['Ara', 'A', '#F7A21B', '#fff', 54345, 'Alimentación · Mercado'], rappi: ['Rappi', 'R', '#FF441F', '#fff', 38900, 'Ocio · Domicilios'], terpel: ['Terpel', 'T', '#E31B23', '#FFD100', 80000, 'Transporte · Combustible'], spotify: ['Spotify', '♪', '#1ED760', '#fff', 6000, 'Suscripciones · Spotify'], uber: ['Uber', 'U', '#000', '#fff', 18000, 'Transporte · Taxis'], d1: ['D1', 'D1', '#E30613', '#fff', 42000, 'Alimentación · Mercado'], claro: ['Claro', 'C', '#DA291C', '#fff', 65000, 'Servicios · Celular'] };
+const logo = (k, cls = 'logo') => { const [, s, bg, t] = COM[k]; return `<span class="${cls}" style="background:${bg};color:${t}">${s}</span>`; };
+const cab = t => `<div class="asa"></div><div class="h-cab"><b>${t}</b><button class="x">${ic('x')}</button></div>`;
+
+/* Intérprete de juguete para las maquetas */
+function entender(f) {
+  const t = f.toLowerCase();
+  const com = Object.keys(COM).find(k => t.includes(k === 'exito' ? 'xito' : k));
+  let v = 0; const m = t.match(/(\d+(?:[.,]\d+)?)\s*(mil|k)?/);
+  if (m) v = Number(m[1].replace(/[.,]/g, '')) * (m[2] ? 1000 : 1);
+  if (!v && com) v = COM[com][4];
+  const ing = /me pagaron|recib|sueldo|llegó/.test(t);
+  const tarjeta = /tarjeta|visa/.test(t);
+  return { com, v, ing, tarjeta, desc: com ? (COM[com][0] === 'Spotify' ? 'Suscripción Spotify' : (ing ? 'Ingreso de ' : 'Compra en ') + COM[com][0]) : ing ? 'Sueldo Jaime' : f ? f[0].toUpperCase() + f.slice(1) : '', cat: com ? COM[com][5] : ing ? 'Ingresos fijos · Sueldo Jaime' : 'Elige la categoría' };
+}
+function tiquete(r) {
+  const ico = r.com ? logo(r.com) : `<span class="logo" style="background:${r.ing ? 'var(--pos-soft)' : 'var(--surface-2)'};color:${r.ing ? 'var(--pos-text)' : 'var(--ink-2)'}">${r.ing ? '↙' : '•'}</span>`;
+  return `<div class="tiquete"><div class="tq-top">${ico}<div class="t"><b>${r.desc || 'Gasto'}</b><small>${r.cat}</small></div>
+    ${r.v ? `<span class="tq-monto num ${r.ing ? 'pos' : 'neg'}">${r.ing ? '+' : '−'}${cop(r.v)}</span>` : '<span class="pill" style="background:var(--warn-soft);color:var(--warn-text)">Falta el monto</span>'}</div>
+    <div class="pills"><button class="pill">${ic('cal')}Hoy</button><button class="pill">${ic('card')}${r.tarjeta ? 'Tarjeta Visa' : 'Débito'}</button><button class="pill">${ic('tag')}${r.cat.split(' · ')[1] ?? r.cat}</button></div></div>`;
+}
+
+/* 1 · Conversación */
+const s1 = { msgs: [{ app: true, t: '¡Hola! ¿Qué pasó? Escríbelo o dicta como lo dirías.' }], r: null, preg: null };
+function P1() {
+  return `${cab('Registrar')}<div class="h-cuerpo"><div class="chat">
+    ${s1.msgs.map(m => m.html ? m.html : `<div class="msg ${m.app ? 'app' : 'yo'}">${m.t}</div>`).join('')}
+    ${s1.preg ? `<div class="fila-chips" style="align-self:flex-start">${s1.preg.map(([t, a]) => `<button class="chip" onclick="${a}">${t}</button>`).join('')}</div>` : ''}
+    ${!s1.r ? `<div class="fila-chips">${['Compré 54 mil en el Ara', 'Pagué Spotify', 'Me pagaron el sueldo'].map(x => `<button class="chip" onclick="decir1('${x}')">${x}</button>`).join('')}</div>` : ''}
+  </div></div>
+  <div class="h-pie">${s1.r ? `<button class="btn ${s1.r.ing ? 'pos' : 'neg'}" style="margin-bottom:10px" onclick="s1.msgs.push({app:true,t:'✓ Listo, quedó registrado.'});s1.r=null;s1.preg=null;pintar()">Registrar ${s1.r.ing ? '+' : '−'}${cop(s1.r.v)}</button>` : ''}
+    <div class="entrada"><input id="in1" placeholder="Escribe o dicta…" onkeydown="if(event.key==='Enter')decir1(this.value)"><button class="mic">${ic('mic')}</button></div></div>`;
+}
+function decir1(t) {
+  if (!t.trim()) return;
+  const r = entender(t); s1.r = r;
+  s1.msgs.push({ t }, { app: true, t: r.v ? 'Así lo entendí:' : 'Entendí esto, pero ¿cuánto fue?' }, { html: tiquete(r) });
+  s1.preg = r.ing ? null : [['¿Con tarjeta? Sí', "s1.r.tarjeta=true;s1.msgs.push({app:true,t:'Anotado: con la Visa. Se paga en enero.'});s1.preg=null;pintar()"], ['No, débito', "s1.preg=null;pintar()"]];
+  pintar();
+}
+
+/* 2 · Monto primero */
+const s2 = { txt: '', tipo: 'egreso', com: null };
+function P2() {
+  const v = Number(s2.txt || 0);
+  return `${cab('Registrar')}<div class="h-cuerpo">
+    <div class="seg"><button class="${s2.tipo === 'egreso' ? 'on neg' : ''}" onclick="s2.tipo='egreso';pintar()">− Egreso</button><button class="${s2.tipo === 'ingreso' ? 'on pos' : ''}" onclick="s2.tipo='ingreso';pintar()">+ Ingreso</button></div>
+    <div class="pantalla"><p class="m num ${s2.tipo === 'egreso' ? 'neg' : 'pos'}"><sup>$</sup>${v.toLocaleString('es-CO')}</p><p class="mut" style="font-size:12px">${s2.com ? COM[s2.com][5] : 'Elige dónde fue o escribe una frase'}</p></div>
+    <p class="lbl" style="margin-top:6px">Lo que más usas</p>
+    <div class="rail">${Object.keys(COM).map(k => `<button class="chip ${s2.com === k ? 'on' : ''}" onclick="s2.com=s2.com==='${k}'?null:'${k}';pintar()">${logo(k, 'logo mini')}${COM[k][0]}</button>`).join('')}</div>
+    <div class="teclado">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '000', 0].map(n => `<button onclick="s2.txt=(s2.txt+'${n}').replace(/^0+/,'').slice(0,10);pintar()">${n}</button>`).join('')}<button onclick="s2.txt=s2.txt.slice(0,-1);pintar()" style="display:grid;place-items:center">${ic('borrar')}</button></div>
+    <button class="chip" style="margin-top:10px;width:100%;justify-content:center">${ic('mic')} Prefiero decirlo en una frase</button>
+  </div><div class="h-pie"><button class="btn ${s2.tipo === 'egreso' ? 'neg' : 'pos'}" ${v ? '' : 'disabled'}>Registrar ${s2.tipo}</button></div>`;
+}
+
+/* 3 · Frase que se colorea */
+const s3 = { f: 'Compré 54 mil en el Ara para el hogar con la tarjeta' };
+function resaltar(f) {
+  return f.replace(/(\d+(?:[.,]\d+)?\s*(?:mil|k)?)/i, '<span class="marca monto">$1</span>')
+    .replace(/\b(ara|éxito|exito|rappi|terpel|spotify|uber|d1|claro)\b/i, '<span class="marca com">$1</span>')
+    .replace(/\b(para el hogar|hogar|mercado)\b/i, '<span class="marca cat">$1</span>')
+    .replace(/\b(con la tarjeta|tarjeta|efectivo|nequi)\b/i, '<span class="marca medio">$1</span>');
+}
+function P3() {
+  const r = entender(s3.f);
+  return `${cab('Registrar movimiento')}<div class="h-cuerpo">
+    <p class="lbl" style="margin-top:4px">¿Qué pasó? Escríbelo como lo dirías</p>
+    <div class="frase" contenteditable="true" spellcheck="false" oninput="s3.f=this.innerText;clearTimeout(window.t3);window.t3=setTimeout(()=>{document.getElementById('P3').innerHTML=P3();const e=document.querySelector('#P3 .frase');e.focus();document.getSelection().selectAllChildren(e);document.getSelection().collapseToEnd()},700)">${resaltar(s3.f)}<button class="mic" contenteditable="false">${ic('mic')}</button></div>
+    <div class="fila-chips" style="margin-top:8px;font-size:11px"><span class="marca monto">monto</span><span class="marca com">comercio</span><span class="marca cat">categoría</span><span class="marca medio">medio</span></div>
+    <p class="lbl">Así queda</p>${tiquete(r)}
+    <p class="mut" style="font-size:12px;margin-top:10px">Con este gasto, en Alimentación llevan <b style="color:var(--ink)">$944 mil de $1,03 M</b> · quedan $86 mil</p>
+  </div><div class="h-pie"><button class="btn neg" ${r.v ? '' : 'disabled'}>Registrar egreso</button></div>`;
+}
+
+/* 4 · Atajos */
+const s4 = { sel: null, f: '' };
+function P4() {
+  const r = s4.sel ? { com: s4.sel, v: COM[s4.sel][4], ing: false, tarjeta: false, desc: (s4.sel === 'spotify' ? 'Suscripción ' : 'Compra en ') + COM[s4.sel][0], cat: COM[s4.sel][5] } : s4.f ? entender(s4.f) : null;
+  return `${cab('Registrar')}<div class="h-cuerpo">
+    <div class="buscador">${ic('mic')}<input placeholder="Escribe o dicta: «compré 20 mil en el D1»" value="${s4.f}" onchange="s4.f=this.value;s4.sel=null;pintar()"></div>
+    <p class="lbl">Para hoy</p>
+    <div class="pend"><span class="logo" style="background:var(--panel);width:36px;height:36px;font-size:13px">19</span><div class="t"><b>Café · vence hoy</b><span class="mut">$60.000 del presupuesto</span></div><button>Pagar</button></div>
+    <div class="pend" style="background:var(--surface)"><span class="logo" style="background:var(--pos-soft);color:var(--pos-text);width:36px;height:36px">↙</span><div class="t"><b>Sueldo Jaime · llega el 30</b><span class="mut">$5.800.000</span></div><button style="background:var(--surface-2);color:var(--ink)">Ya llegó</button></div>
+    <p class="lbl">Lo de siempre · un toque y queda lleno</p>
+    <div class="grid4">${Object.keys(COM).map(k => `<button class="frec" onclick="s4.sel=s4.sel==='${k}'?null:'${k}';s4.f='';pintar()" style="${s4.sel === k ? 'background:var(--surface)' : ''}">${logo(k)}${COM[k][0]}<small>${cop(COM[k][4]).replace('$ ', '$')}</small></button>`).join('')}</div>
+    ${r ? `<p class="lbl">Así queda</p>${tiquete(r)}` : ''}
+  </div><div class="h-pie"><button class="btn neg" ${r && r.v ? '' : 'disabled'}>Registrar egreso</button></div>`;
+}
+
+/* 5 · Paso a paso */
+const s5 = { paso: 0, txt: '54345', cat: 'Alimentación' };
+const CATS = [['🛒', 'Alimentación'], ['🏠', 'Vivienda'], ['🚗', 'Transporte'], ['🎉', 'Ocio'], ['📺', 'Suscripciones'], ['👕', 'Ropa'], ['💊', 'Salud'], ['💳', 'Deudas'], ['➕', 'Otra']];
+function P5() {
+  const v = Number(s5.txt || 0);
+  const pasos = `<div class="pasos">${[0, 1, 2].map(i => `<i class="${i <= s5.paso ? 'on' : ''}"></i>`).join('')}</div>`;
+  const atras = s5.paso ? `<button class="x" onclick="s5.paso--;pintar()">${ic('atras')}</button>` : '<span></span>';
+  let cuerpo, pie;
+  if (s5.paso === 0) {
+    cuerpo = `<p class="paso-t">¿Cuánto fue?</p><div class="pantalla"><p class="m num neg"><sup>$</sup>${v.toLocaleString('es-CO')}</p></div>
+      <div class="teclado">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '000', 0].map(n => `<button onclick="s5.txt=(s5.txt+'${n}').replace(/^0+/,'').slice(0,10);pintar()">${n}</button>`).join('')}<button onclick="s5.txt=s5.txt.slice(0,-1);pintar()" style="display:grid;place-items:center">${ic('borrar')}</button></div>`;
+    pie = `<button class="btn" ${v ? '' : 'disabled'} onclick="s5.paso=1;pintar()">Siguiente</button>`;
+  } else if (s5.paso === 1) {
+    cuerpo = `<p class="paso-t">¿En qué?</p><p class="mut" style="font-size:13px">${cop(v)} · elige la categoría</p>
+      <div class="cats">${CATS.map(([e, n]) => `<button class="${s5.cat === n ? 'on' : ''}" onclick="s5.cat='${n}';pintar()"><span class="e">${e}</span>${n}</button>`).join('')}</div>
+      <p class="lbl">¿Dónde?</p><div class="rail">${['ara', 'exito', 'd1', 'rappi'].map(k => `<button class="chip">${logo(k, 'logo mini')}${COM[k][0]}</button>`).join('')}</div>`;
+    pie = `<button class="btn" onclick="s5.paso=2;pintar()">Siguiente</button>`;
+  } else {
+    cuerpo = `<p class="paso-t">Revisa y listo</p>
+      <div class="tiquete" style="margin-top:12px;text-align:center"><p class="mut" style="font-size:12px">Egreso</p><p class="num neg" style="font-size:34px;font-weight:700;letter-spacing:-.03em">−${cop(v)}</p><p style="font-weight:800;margin-top:2px">Compra en Ara</p></div>
+      <div class="resumen5"><p><span>Categoría</span><b>${s5.cat} · Mercado</b></p><p><span>Fecha</span><b>Hoy, sáb 19 dic</b></p><p><span>Medio</span><b>Débito</b></p><p><span>Cuenta en</span><b>Presupuesto de Dic</b></p></div>`;
+    pie = `<button class="btn neg" onclick="s5.paso=0;pintar()">Registrar egreso</button>`;
+  }
+  return `<div class="asa"></div><div class="h-cab">${atras}<span></span><button class="x">${ic('x')}</button></div><div class="h-cuerpo">${pasos}${cuerpo}</div><div class="h-pie">${pie}</div>`;
+}
+
+function pintar() {
+  const f = document.activeElement?.id;
+  document.getElementById('P1').innerHTML = P1();
+  document.getElementById('P2').innerHTML = P2();
+  if (!document.activeElement?.classList?.contains('frase')) document.getElementById('P3').innerHTML = P3();
+  document.getElementById('P4').innerHTML = P4();
+  document.getElementById('P5').innerHTML = P5();
+  if (f === 'in1') document.getElementById('in1').focus();
+}
+document.getElementById('P3').innerHTML = P3();
+pintar();
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

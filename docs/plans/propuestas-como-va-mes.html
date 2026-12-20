@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cómo va el mes · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --pos-soft: #e3f6ea; --neg: #dc2f34; --neg-text: #c4262b; --neg-soft: #fde8e8;
+    --warn: #e5a100; --warn-text: #8a5a00; --warn-soft: #fff4d6; --accent: #2f7bff; --accent-strong: #1d5fd0; --accent-soft: #e8f1ff;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --pos-soft: #0f2418; --neg: #ff5c61; --neg-text: #ff6b70; --neg-soft: #2a1011;
+    --warn: #f5b82e; --warn-text: #f5b82e; --warn-soft: #261e0a; --accent: #5b9bff; --accent-strong: #84b5ff; --accent-soft: #0f1f38;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 860px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 390px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 18px 10px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .card { background: var(--surface); border-radius: 24px; box-shadow: var(--sombra); padding: 14px 12px 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos-text); } .neg { color: var(--neg-text); } .warn { color: var(--warn-text); } .mut { color: var(--muted); }
+
+  /* Cabecera plegable (común) */
+  .cab { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 2px 4px; border-radius: 14px; }
+  .cab .t { flex: 1; min-width: 0; }
+  .cab .t b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  .cab .t small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cab .chev { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); box-shadow: var(--sombra); transition: transform .25s; }
+  .plegada .cab .chev { transform: rotate(-90deg); }
+  .cuerpo { overflow: hidden; transition: grid-template-rows .3s ease; display: grid; grid-template-rows: 1fr; }
+  .cuerpo > div { min-height: 0; }
+  .plegada .cuerpo { grid-template-rows: 0fr; }
+  .estado { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .estado.ok { background: var(--pos-soft); color: var(--pos-text); } .estado.ojo { background: var(--warn-soft); color: var(--warn-text); } .estado.mal { background: var(--neg-soft); color: var(--neg-text); }
+  .panel { background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); }
+
+  /* Fila de categoría (común) */
+  .cat { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+  .cat:first-child { border-top: 0; }
+  .cat .ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--surface); flex-shrink: 0; font-size: 15px; }
+  .cat .x { min-width: 0; flex: 1; }
+  .cat .x .l { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .cat .x .l b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat .x .l span { flex-shrink: 0; font-size: 12px; }
+  .bar { position: relative; height: 6px; border-radius: 6px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
+  .bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 6px; }
+  .detalle { background: var(--surface); border-radius: 14px; margin: 0 0 10px 44px; padding: 8px 10px; font-size: 12px; }
+  .detalle p { display: flex; justify-content: space-between; padding: 3px 0; }
+
+  /* A · Medidor */
+  .gauge { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 12px; }
+  .gauge svg.g { width: 96px; height: 96px; transform: rotate(-90deg); flex-shrink: 0; }
+  .gauge .g circle { stroke-width: 10; fill: none; }
+  .gauge .info b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+  .gauge .info small { display: block; font-size: 12px; color: var(--muted); }
+  .gauge .centro { position: relative; }
+  .gauge .centro span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; }
+  .datos3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .datos3 div { padding: 8px 10px; }
+  .datos3 small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .datos3 b { font-size: 14px; font-weight: 800; }
+
+  /* B · Ritmo */
+  .ritmo { padding: 14px; margin-top: 12px; }
+  .ritmo .frase { font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .ritmo .pista { position: relative; height: 14px; border-radius: 99px; background: var(--surface-2); margin-top: 14px; }
+  .ritmo .pista i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; background: var(--ink); }
+  .ritmo .hoy { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--accent); }
+  .ritmo .hoy::after { content: 'Hoy'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: var(--accent-strong); }
+  .ritmo .ejes { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tesela { padding: 12px; cursor: pointer; border: 0; font: inherit; color: inherit; text-align: left; }
+  .tesela .n { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+  .tesela .n span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tesela .p { font-size: 22px; font-weight: 600; letter-spacing: -.03em; margin-top: 10px; }
+  .tesela .p small { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+  .tesela .q { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* C · Por estado */
+  .contadores { display: flex; gap: 6px; margin-top: 12px; }
+  .contadores button { flex: 1; border: 0; font: inherit; cursor: pointer; padding: 10px; border-radius: 16px; text-align: left; box-shadow: var(--sombra); background: var(--panel); color: var(--ink); }
+  .contadores b { display: block; font-size: 22px; font-weight: 800; }
+  .contadores small { font-size: 11px; font-weight: 700; }
+  .contadores button.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .grupo-t { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 4px 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .grupo-t b { letter-spacing: 0; text-transform: none; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Cómo va el mes · 3 propuestas</h1>
+  <p class="intro">Toca el título o la flecha para <b>ocultar</b>: queda una línea de resumen (y la app lo recuerda). Toca una categoría para ver su detalle justo debajo. Números de ejemplo a mitad de mes (día 19 de 31) para que se vean los estados; con tus datos reales casi todo estaría en $0.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>A · Medidor</h2><p>Un anillo grande con el % del presupuesto gastado, lo que queda y cuánto pueden gastar por día. Debajo, las categorías con su barra, de la que más pesa a la que menos.</p><div class="tel" id="A"></div></div>
+    <div class="col"><h2>B · Ritmo del mes</h2><p>Compara lo gastado con los días que van: una barra con la marca de «Hoy» dice en una frase si van bien o apurados. Las categorías en mosaico con su % y un estado (Bien, Ojo, Se pasó).</p><div class="tel" id="B"></div></div>
+    <div class="col"><h2>C · Por estado</h2><p>Arriba, tres contadores: cuántas categorías se pasaron, cuántas están cerca del tope y cuántas van bien (tócalos para filtrar). La lista agrupada por estado, lo urgente primero.</p><div class="tel" id="C"></div></div>
+  </div>
+</div>
+
+<script>
+const I = { abajo: '<path d="m6 9 6 6 6-6"/>' };
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const cop = v => '$ ' + Math.round(v).toLocaleString('es-CO');
+const corto = v => Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 2 }) + ' M' : '$' + Math.round(v / 1000) + ' mil';
+const DIA = 19, DIAS = 31;
+const cats = [
+  { n: 'Pago Deudas Tarjetas', e: '💳', plan: 3750000, real: 3750000, items: [['TC Bancolombia', 2500000, 2500000], ['TC Nu', 1250000, 1250000]] },
+  { n: 'Vivienda y Educación', e: '🏠', plan: 3410000, real: 2900000, items: [['Arriendo', 1500000, 1500000], ['Colegio', 1400000, 1400000], ['Curso inglés', 510000, 0]] },
+  { n: 'Alimentación y Hogar', e: '🍴', plan: 1030000, real: 890000, items: [['Mercado General', 750000, 700000], ['Almuerzos María', 112000, 112000], ['Café', 60000, 50000], ['Tortas', 28000, 28000]] },
+  { n: 'Ocio y Salidas', e: '🎉', plan: 322000, real: 410000, items: [['Salidas', 200000, 260000], ['Domicilios', 122000, 150000]] },
+  { n: 'Obligaciones Fijas', e: '🏛️', plan: 260000, real: 0, items: [['Cuota crédito libre inversión', 260000, 0]] },
+  { n: 'Transporte y Salud', e: '🚗', plan: 220000, real: 120000, items: [['Combustible', 160000, 80000], ['Droguería', 60000, 40000]] },
+  { n: 'Cuidado Personal y Ropa', e: '👕', plan: 190000, real: 175000, items: [['Ropa', 120000, 120000], ['Peluquería', 70000, 55000]] },
+  { n: 'Suscripciones Digitales', e: '📺', plan: 40000, real: 40000, items: [['YouTube', 17000, 17000], ['iCloud', 17000, 17000], ['Spotify', 6000, 6000]] },
+];
+const plan = cats.reduce((s, c) => s + c.plan, 0);
+const real = cats.reduce((s, c) => s + Math.min(c.real, c.plan), 0);
+const demas = cats.reduce((s, c) => s + Math.max(0, c.real - c.plan), 0);
+const gastado = real + demas;
+const queda = plan - real;
+const est = c => c.real > c.plan ? 'mal' : c.plan && c.real / c.plan >= .85 && c.real < c.plan ? 'ojo' : 'ok';
+const EST_TXT = { ok: 'Va bien', ojo: 'Cerca del tope', mal: 'Se pasó' };
+const pliegues = { A: false, B: false, C: false };
+const abierta = { A: 'Ocio y Salidas', B: null, C: null };
+let filtroC = null;
+
+function cabecera(id, titulo, resumen) {
+  return `<button class="cab" onclick="pliegues.${id}=!pliegues.${id};pintar()" aria-expanded="${!pliegues[id]}">
+    <span class="t"><b>${titulo}</b><small>${resumen}</small></span><span class="chev">${ic('abajo')}</span></button>`;
+}
+function filaCat(id, c) {
+  const pr = c.plan ? Math.min(1, c.real / c.plan) : 0, s = est(c);
+  const color = s === 'mal' ? 'var(--neg)' : s === 'ojo' ? 'var(--warn)' : 'var(--ink)';
+  const open = abierta[id] === c.n;
+  return `<div class="cat" onclick="abierta.${id}=abierta.${id}==='${c.n}'?null:'${c.n}';pintar()">
+    <span class="ico">${c.e}</span>
+    <div class="x"><div class="l"><b>${c.n}</b><span class="num ${s === 'mal' ? 'neg' : 'mut'}">${corto(c.real)} / ${corto(c.plan)}</span></div>
+      <div class="bar"><i style="width:${pr * 100}%;background:${color}"></i></div></div></div>
+    ${open ? `<div class="detalle">${c.items.map(([n, p, r]) => `<p><span>${n}</span><span class="num ${r > p ? 'neg' : ''}">${corto(r)} <span class="mut">de ${corto(p)}</span></span></p>`).join('')}
+      ${c.real > c.plan ? `<p class="neg" style="font-weight:700"><span>Se pasaron</span><span>−${cop(c.real - c.plan)}</span></p>` : `<p class="mut"><span>Quedan</span><span class="num">${cop(c.plan - c.real)}</span></p>`}</div>` : ''}`;
+}
+
+function A() {
+  const pct = gastado / plan, C = 2 * Math.PI * 40;
+  const resumen = `${Math.round(pct * 100)} % gastado · quedan ${corto(queda)}${demas ? ` · −${corto(demas)} de más` : ''}`;
+  return `<div class="card ${pliegues.A ? 'plegada' : ''}">${cabecera('A', 'Cómo va enero', resumen)}
+    <div class="cuerpo"><div>
+      <div class="panel gauge">
+        <div class="centro"><svg class="g" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="var(--surface-2)"/><circle cx="50" cy="50" r="40" stroke="var(--ink)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, pct))}" stroke-linecap="round"/></svg><span>${Math.round(pct * 100)}%</span></div>
+        <div class="info"><small>Les quedan</small><b class="num">${cop(queda)}</b><small>para ${DIAS - DIA + 1} días · <b style="display:inline;font-size:12px;color:var(--ink);letter-spacing:0">${corto(queda / (DIAS - DIA + 1))}/día</b></small></div>
+      </div>
+      <div class="datos3"><div class="panel"><small>Gastado</small><b class="num">${corto(gastado)}</b></div><div class="panel"><small>Presupuesto</small><b class="num">${corto(plan)}</b></div><div class="panel"><small>De más</small><b class="num ${demas ? 'neg' : ''}">${demas ? '−' + corto(demas) : '$0'}</b></div></div>
+      <div class="panel" style="padding:2px 10px;margin-top:8px">${[...cats].sort((a, b) => b.plan - a.plan).map(c => filaCat('A', c)).join('')}</div>
+    </div></div></div>`;
+}
+
+function B() {
+  const pctGasto = real / plan, pctTiempo = DIA / DIAS;
+  const dif = pctGasto - pctTiempo;
+  const frase = dif > .08 ? `Van <span class="neg">más rápido</span> que el mes: llevan el ${Math.round(pctGasto * 100)} % del plan y van en el día ${DIA}.`
+    : dif < -.08 ? `Van <span class="pos">con calma</span>: llevan el ${Math.round(pctGasto * 100)} % del plan y ya pasó el ${Math.round(pctTiempo * 100)} % del mes.`
+    : `Van <b>al ritmo</b> del mes: ${Math.round(pctGasto * 100)} % gastado en el ${Math.round(pctTiempo * 100)} % del tiempo.`;
+  const chip = dif > .08 ? '<span class="estado mal">Apurados</span>' : dif < -.08 ? '<span class="estado ok">Van bien</span>' : '<span class="estado ojo">Al límite</span>';
+  const sel = cats.find(c => c.n === abierta.B);
+  return `<div class="card ${pliegues.B ? 'plegada' : ''}">${cabecera('B', 'Cómo va enero', `${Math.round(pctGasto * 100)} % gastado en el día ${DIA} de ${DIAS} · ${cats.filter(c => est(c) === 'mal').length} se pasó`)}
+    <div class="cuerpo"><div>
+      <div class="panel ritmo">${chip}<p class="frase" style="margin-top:8px">${frase}</p>
+        <div class="pista"><i style="width:${pctGasto * 100}%"></i><span class="hoy" style="left:${pctTiempo * 100}%"></span></div>
+        <div class="ejes"><span>1 ene</span><span class="num">${corto(real)} de ${corto(plan)}</span><span>31 ene</span></div></div>
+      <div class="mosaico">${cats.map(c => { const s = est(c), p = c.plan ? Math.round(c.real / c.plan * 100) : 0;
+        return `<button class="panel tesela" style="${abierta.B === c.n ? 'box-shadow:inset 0 0 0 2px var(--ink)' : ''}" onclick="abierta.B=abierta.B==='${c.n}'?null:'${c.n}';pintar()">
+          <span class="n">${c.e}<span>${c.n}</span></span><p class="p num ${s === 'mal' ? 'neg' : ''}">${p}<small>%</small></p>
+          <div class="bar" style="margin-top:4px"><i style="width:${Math.min(100, p)}%;background:${s === 'mal' ? 'var(--neg)' : s === 'ojo' ? 'var(--warn)' : 'var(--ink)'}"></i></div>
+          <p class="q">${corto(c.real)} de ${corto(c.plan)} · <span class="${s === 'mal' ? 'neg' : s === 'ojo' ? 'warn' : ''}" style="font-weight:700">${EST_TXT[s]}</span></p></button>`; }).join('')}</div>
+      ${sel ? `<div class="panel" style="margin-top:8px;padding:10px 12px"><p style="font-weight:800;font-size:14px">${sel.e} ${sel.n}</p><div class="detalle" style="margin:8px 0 0">${sel.items.map(([n, p, r]) => `<p><span>${n}</span><span class="num ${r > p ? 'neg' : ''}">${corto(r)} <span class="mut">de ${corto(p)}</span></span></p>`).join('')}</div></div>` : ''}
+    </div></div></div>`;
+}
+
+function C() {
+  const g = { mal: cats.filter(c => est(c) === 'mal'), ojo: cats.filter(c => est(c) === 'ojo'), ok: cats.filter(c => est(c) === 'ok') };
+  const resumen = `${g.mal.length} se pasó · ${g.ojo.length} cerca del tope · ${g.ok.length} bien`;
+  const bloques = [['mal', 'Se pasaron'], ['ojo', 'Cerca del tope'], ['ok', 'Van bien']].filter(([k]) => g[k].length && (!filtroC || filtroC === k));
+  return `<div class="card ${pliegues.C ? 'plegada' : ''}">${cabecera('C', 'Cómo va enero', resumen)}
+    <div class="cuerpo"><div>
+      <div class="contadores">
+        <button class="${filtroC === 'mal' ? 'on' : ''}" onclick="filtroC=filtroC==='mal'?null:'mal';pintar()"><b class="neg">${g.mal.length}</b><small class="neg">Se pasaron</small></button>
+        <button class="${filtroC === 'ojo' ? 'on' : ''}" onclick="filtroC=filtroC==='ojo'?null:'ojo';pintar()"><b class="warn">${g.ojo.length}</b><small class="warn">Cerca del tope</small></button>
+        <button class="${filtroC === 'ok' ? 'on' : ''}" onclick="filtroC=filtroC==='ok'?null:'ok';pintar()"><b>${g.ok.length}</b><small class="mut">Van bien</small></button>
+      </div>
+      <p style="font-size:12px;margin:10px 4px 0" class="mut">Gastado <b class="num" style="color:var(--ink)">${cop(gastado)}</b> de ${cop(plan)} · quedan <b class="num" style="color:var(--ink)">${cop(queda)}</b>${demas ? ` · <b class="neg">−${cop(demas)} de más</b>` : ''}</p>
+      ${bloques.map(([k, t]) => `<p class="grupo-t"><span class="${k === 'mal' ? 'neg' : k === 'ojo' ? 'warn' : ''}">${t}</span><b class="num">${corto(g[k].reduce((s, c) => s + c.real, 0))}</b></p>
+        <div class="panel" style="padding:2px 10px">${g[k].map(c => filaCat('C', c)).join('')}</div>`).join('')}
+    </div></div></div>`;
+}
+
+function pintar() { for (const [id, f] of [['A', A], ['B', B], ['C', C]]) document.getElementById(id).innerHTML = f(); }
+pintar();
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

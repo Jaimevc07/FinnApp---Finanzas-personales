@@ -91,7 +91,7 @@ export async function leerEstado(): Promise<Estado> {
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
       SELECT id, lista_id, categoria, producto, cantidad, precio, estado, orden, creado_por, editado_por FROM items) t) AS items,
     (SELECT COALESCE(json_agg(t ORDER BY t.fecha DESC, t.id DESC), '[]') FROM (
-      SELECT id, fecha, mes, tipo, descripcion, categoria, medio, valor, tarjeta_id, rubro_id, creado, creado_por, editado_por, editado, ventas_dia FROM movimientos) t) AS movimientos,
+      SELECT id, fecha, mes, tipo, descripcion, categoria, medio, valor, tarjeta_id, rubro_id, comercio, creado, creado_por, editado_por, editado, ventas_dia FROM movimientos) t) AS movimientos,
     (SELECT COALESCE(json_agg(t ORDER BY t.orden, t.id), '[]') FROM (
       SELECT id, nombre, precio, grupo, icono, activo, archivado, orden FROM productos) t) AS productos`))!;
 
@@ -445,7 +445,7 @@ export async function borrarGrupo(listaId: number, nombre: unknown) {
 /* ---------- Tablas simples: movimientos e ítems de listas ---------- */
 const TABLAS = {
   movimientos: {
-    cols: ['fecha', 'mes', 'tipo', 'descripcion', 'categoria', 'medio', 'valor', 'tarjeta_id', 'rubro_id'],
+    cols: ['fecha', 'mes', 'tipo', 'descripcion', 'categoria', 'medio', 'valor', 'tarjeta_id', 'rubro_id', 'comercio'],
     async validar(r: Fila) {
       if ('tipo' in r && r.tipo !== 'ingreso' && r.tipo !== 'egreso') throw new Error('Tipo no válido');
       if ('fecha' in r && !/^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha))) throw new Error('Fecha no válida');
@@ -475,6 +475,8 @@ async function limpiar(t: TablaSimple, body: Fila) {
   // Sin tarjeta (o medio distinto de tarjeta de crédito) = nulo
   if ('tarjeta_id' in r) r.tarjeta_id = Number(r.tarjeta_id) > 0 ? Number(r.tarjeta_id) : null;
   if ('rubro_id' in r) r.rubro_id = Number(r.rubro_id) > 0 ? Number(r.rubro_id) : null;
+  // Comercio del catálogo: una clave corta ("ara", "spotify"); cualquier otra cosa se guarda como nulo
+  if ('comercio' in r) r.comercio = typeof r.comercio === 'string' && /^[a-z0-9-]{1,40}$/.test(r.comercio) ? r.comercio : null;
   for (const k of ['descripcion', 'categoria', 'producto', 'medio', 'fecha', 'mes', 'tipo', 'estado']) if (k in r) r[k] = texto(r[k]);
   await def.validar(r);
   return r;

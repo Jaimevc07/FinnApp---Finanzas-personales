@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Presupuesto · 3 variantes de la agenda de pagos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #ffffff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --pos-soft: #e3f6ea; --neg: #dc2f34; --neg-text: #c4262b; --neg-soft: #fde8e8;
+    --warn: #e5a100; --warn-text: #8a5a00; --warn-soft: #fff4d6; --accent: #06b6d4; --accent-strong: #0e7490; --accent-soft: #e0f7fb;
+    --cat: #a21caf; --cat-soft: #faeafd;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --pos-soft: #0f2418; --neg: #ff5c61; --neg-text: #ff6b70; --neg-soft: #2a1011;
+    --warn: #f5b82e; --warn-text: #f5b82e; --warn-soft: #261e0a; --accent: #22c3e0; --accent-strong: #5dd6ec; --accent-soft: #0a2a31;
+    --cat: #eaa0f6; --cat-soft: #2a1030;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 840px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .col { width: 390px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 18px 14px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); min-height: 760px; }
+
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .card { background: var(--surface); border-radius: 24px; box-shadow: var(--sombra); padding: 16px; }
+  .tile { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--cat-soft); color: var(--cat); flex-shrink: 0; }
+  .tile svg { width: 20px; height: 20px; }
+  .nom { font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  .mut { color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--ink-2); }
+  .menu { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); border: 0; background: transparent; cursor: pointer; flex-shrink: 0; }
+  .menu:hover { background: var(--surface-2); }
+  .num { font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos-text); } .neg { color: var(--neg-text); } .warn { color: var(--warn-text); }
+  .agregar { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; border-radius: 16px; border: 2px dashed var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 12px; }
+  .monto-btn { font: inherit; border: 0; background: transparent; cursor: pointer; padding: 2px 6px; border-radius: 10px; color: var(--ink); }
+  .monto-btn:hover { background: var(--surface-2); }
+  .monto-btn b { font-size: 14px; font-weight: 800; }
+  input.monto { font: inherit; font-weight: 700; color: var(--ink); background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; height: 36px; width: 110px; text-align: right; padding: 0 10px; outline: none; }
+  .pill { height: 32px; padding: 0 11px; border-radius: 999px; border: 0; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; background: var(--ink); color: var(--on-ink); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .pill.ok { background: var(--pos-soft); color: var(--pos-text); }
+  .pill.suave { background: var(--surface-2); color: var(--ink); }
+  .pill svg { width: 13px; height: 13px; stroke-width: 3; }
+  .sec { margin-top: 18px; display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sec b { letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--ink-2); }
+  .mini { height: 5px; background: var(--surface-2); border-radius: 5px; margin-top: 6px; overflow: hidden; }
+  .mini i { display: block; height: 100%; background: var(--ink); border-radius: 5px; }
+  .res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+  .res div { background: var(--panel); border-radius: 14px; padding: 8px 10px; box-shadow: var(--sombra); }
+  .res small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .res b { font-size: 14px; font-weight: 800; }
+
+  /* ---------- C1 · Línea de tiempo ---------- */
+  .tl { position: relative; margin-top: 8px; padding-left: 54px; }
+  .tl::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 2px; background: var(--line); border-radius: 2px; }
+  .tl-it { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .tl-fecha { position: absolute; left: -54px; width: 44px; text-align: center; }
+  .tl-fecha small { display: block; font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .tl-fecha b { display: grid; place-items: center; margin: 2px auto 0; width: 32px; height: 32px; border-radius: 50%; font-size: 14px; font-weight: 800; background: var(--panel); box-shadow: 0 0 0 2px var(--line); position: relative; z-index: 1; }
+  .tl-fecha b.vencido { background: var(--neg-soft); color: var(--neg-text); box-shadow: 0 0 0 2px var(--neg); }
+  .tl-fecha b.hoy { background: var(--warn-soft); color: var(--warn-text); box-shadow: 0 0 0 2px var(--warn); }
+  .tl-fecha b.ok { background: var(--pos); color: #fff; box-shadow: 0 0 0 2px var(--pos); }
+  .tl-txt { min-width: 0; flex: 1; }
+  .tl-txt b { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-txt small { font-size: 12px; }
+  .tl-der { text-align: right; }
+  .tl-hoy { position: relative; display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 11px; font-weight: 800; color: var(--accent-strong); }
+  .tl-hoy::before { content: ""; position: absolute; left: -38px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .tl-hoy i { flex: 1; height: 2px; background: var(--accent); opacity: .5; border-radius: 2px; }
+  .flex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .flex-c { background: var(--panel); border-radius: 18px; padding: 12px; box-shadow: var(--sombra); }
+  .flex-c b { display: block; font-size: 13px; font-weight: 700; line-height: 1.25; min-height: 33px; }
+  .flex-c .v { font-size: 12px; margin-top: 6px; }
+
+  /* ---------- C2 · Tira de días ---------- */
+  .tira { display: flex; gap: 6px; overflow-x: auto; margin: 14px -4px 0; padding: 4px; scrollbar-width: none; }
+  .tira::-webkit-scrollbar { display: none; }
+  .td { flex: 0 0 auto; width: 46px; height: 62px; border-radius: 16px; background: var(--panel); box-shadow: var(--sombra); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; font: inherit; color: var(--ink); cursor: pointer; }
+  .td small { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .td b { font-size: 16px; font-weight: 800; }
+  .td i { width: 6px; height: 6px; border-radius: 50%; }
+  .td.sel { background: var(--ink); color: var(--on-ink); }
+  .td.sel small { color: var(--on-ink); opacity: .7; }
+  .td.hoy:not(.sel) { box-shadow: 0 0 0 2px var(--accent); }
+  .grupo { margin-top: 8px; background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); overflow: hidden; }
+  .g-fila { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-top: 1px solid var(--line); }
+  .g-fila:first-child { border-top: 0; }
+  .g-ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); flex-shrink: 0; font-size: 13px; font-weight: 800; }
+  .g-ico.vencido { background: var(--neg-soft); color: var(--neg-text); }
+  .g-ico.hoy { background: var(--warn-soft); color: var(--warn-text); }
+  .g-ico.ok { background: var(--pos-soft); color: var(--pos-text); }
+  .g-txt { min-width: 0; flex: 1; }
+  .g-txt b { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-txt small { font-size: 12px; }
+
+  /* ---------- C3 · Por pagar / pagados ---------- */
+  .heroe { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 14px; }
+  .heroe small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .heroe b { font-size: 30px; font-weight: 600; letter-spacing: -.04em; }
+  .heroe b sup { font-size: .45em; vertical-align: top; position: relative; top: .3em; margin-right: 2px; }
+  .seg { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface-2); margin-top: 10px; gap: 2px; }
+  .seg i { display: block; height: 100%; }
+  .pp { margin-top: 8px; background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .pp.vencido { box-shadow: inset 3px 0 0 var(--neg), var(--sombra); }
+  .pp.hoy { box-shadow: inset 3px 0 0 var(--warn), var(--sombra); }
+  .pp-txt { min-width: 0; flex: 1; }
+  .pp-txt b { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp-txt small { font-size: 12px; }
+  .pp-der { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .plegable { margin-top: 8px; background: var(--panel); border-radius: 18px; box-shadow: var(--sombra); }
+  .plegable summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px; font-size: 14px; font-weight: 700; }
+  .plegable summary::-webkit-details-marker { display: none; }
+  .plegable .ok-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--pos-soft); color: var(--pos-text); display: grid; place-items: center; }
+  .plegable .ok-dot svg { width: 14px; height: 14px; stroke-width: 3; }
+  .plegable[open] .chev { transform: rotate(180deg); }
+  .plegable .it { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 8px 50px; font-size: 13px; border-top: 1px solid var(--line); }
+  .flex-row { display: flex; gap: 8px; overflow-x: auto; margin: 8px -4px 0; padding: 4px; scrollbar-width: none; }
+  .flex-row::-webkit-scrollbar { display: none; }
+  .flex-row .flex-c { flex: 0 0 150px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Presupuesto · 3 variantes de la agenda de pagos</h1>
+  <p class="intro">Todas siguen la idea de la propuesta C: los fijos ordenados por su día de pago y los flexibles aparte. Hoy es 19 de enero; con los datos de tu captura hay uno vencido (día 5), uno para hoy (día 19) y uno por venir (día 25). Toca «Pagar» o un monto para probar.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>C1 · Línea de tiempo</h2><p>Los pagos cuelgan de una línea vertical con su día en un círculo (rojo si venció, ámbar hoy, verde pagado). Una marca «Hoy» divide lo que pasó de lo que viene. Los flexibles, en baldosas abajo.</p><div class="tel" id="C1"></div></div>
+    <div class="col"><h2>C2 · Tira de días</h2><p>Arriba, una tira de días del mes con un punto en los que hay pago; tocar uno filtra. Debajo, grupos claros: <b>Vencidos</b>, <b>Esta semana</b>, <b>Más adelante</b> y <b>Pagados</b>. Los flexibles al final.</p><div class="tel" id="C2"></div></div>
+    <div class="col"><h2>C3 · Por pagar primero</h2><p>Un número grande con lo que falta por pagar y una barra por partes. Primero solo lo pendiente (con un borde rojo o ámbar si urge); lo pagado se pliega en una línea. Los flexibles se deslizan de lado.</p><div class="tel" id="C3"></div></div>
+  </div>
+</div>
+
+<script>
+const I = {
+  comida: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  menu: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', mas: '<path d="M5 12h14"/><path d="M12 5v14"/>', abajo: '<path d="m6 9 6 6 6-6"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const cop = v => '$ ' + Math.round(v).toLocaleString('es-CO');
+const corto = v => v >= 1e6 ? '$' + (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 2 }) + ' M' : '$' + Math.round(v / 1000) + ' mil';
+const sup = v => `<sup>$</sup>${Math.round(v).toLocaleString('es-CO')}`;
+const HOY = 19;
+const SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const dow = d => SEMANA[new Date(2027, 0, d).getDay()];
+
+const datos = [
+  { id: 1, nombre: 'Mercado General del Mes', plan: 750000, pagado: 0, dia: null },
+  { id: 2, nombre: 'Almuerzos por fuera - María', plan: 112000, pagado: 12000, dia: null },
+  { id: 3, nombre: 'Almuerzos por fuera - Jaime', plan: 80000, pagado: 0, dia: 5 },
+  { id: 4, nombre: 'Café', plan: 60000, pagado: 0, dia: 19 },
+  { id: 5, nombre: 'Tortas (2 und aprox.)', plan: 28000, pagado: 0, dia: 25 },
+];
+let diaSel = null;
+const listo = x => x.pagado >= x.plan;
+const total = () => datos.reduce((s, x) => s + x.plan, 0);
+const pagadoT = () => datos.reduce((s, x) => s + Math.min(x.pagado, x.plan), 0);
+const fijos = () => datos.filter(x => x.dia).sort((a, b) => a.dia - b.dia);
+const flexibles = () => datos.filter(x => !x.dia);
+const tono = x => listo(x) ? 'ok' : x.dia < HOY ? 'vencido' : x.dia === HOY ? 'hoy' : '';
+const estado = x => listo(x) ? '<span class="pos">✓ Pagado</span>'
+  : x.dia < HOY ? `<span class="neg">Venció hace ${HOY - x.dia} días</span>`
+  : x.dia === HOY ? '<span class="warn">Vence hoy</span>'
+  : `<span class="mut">En ${x.dia - HOY} días · ${dow(x.dia)} ${x.dia}</span>`;
+const estadoFlex = x => x.pagado > 0 ? `<span class="mut">Gastado ${corto(x.pagado)} · quedan <b style="color:var(--ink)">${corto(x.plan - x.pagado)}</b></span>` : '<span class="mut">Sin gastos aún</span>';
+
+function toggle(id) { const x = datos.find(d => d.id === id); x.pagado = listo(x) ? 0 : x.plan; pintar(); }
+function gasto(id) { const x = datos.find(d => d.id === id); x.pagado = Math.min(x.plan, x.pagado + Math.round(x.plan * 0.15)); pintar(); }
+function editar(id, el) {
+  const x = datos.find(d => d.id === id);
+  const inp = document.createElement('input'); inp.className = 'monto'; inp.inputMode = 'numeric'; inp.value = x.plan.toLocaleString('es-CO');
+  el.replaceWith(inp); inp.focus(); inp.select();
+  const fin = () => { const v = Number(inp.value.replace(/\D/g, '')); if (v > 0) x.plan = v; pintar(); };
+  inp.addEventListener('blur', fin); inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+}
+const monto = x => `<button class="monto-btn" onclick="editar(${x.id}, this)" title="Editar el valor del mes"><b class="num">${corto(x.plan)}</b></button>`;
+const boton = x => `<button class="pill ${listo(x) ? 'ok' : ''}" onclick="toggle(${x.id})">${listo(x) ? ic('check') + 'Pagado' : x.pagado > 0 ? 'Pagar resto' : 'Pagar'}</button>`;
+const cab = (sub = '') => `
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="tile">${ic('comida')}</span>
+    <div style="min-width:0;flex:1"><p class="nom">Alimentación y Hogar</p>${sub || '<span class="chip">Semi-fijo</span>'}</div>
+    <button class="menu">${ic('menu')}</button>
+  </div>`;
+const resumen = () => { const t = total(), p = pagadoT(); return `<div class="res"><div><small>Presupuesto</small><b class="num">${corto(t)}</b></div><div><small>Pagado</small><b class="num pos">${corto(p)}</b></div><div><small>Falta</small><b class="num">${corto(t - p)}</b></div></div>`; };
+const flexCard = x => `<div class="flex-c"><b>${x.nombre}</b><div class="mini"><i style="width:${Math.min(1, x.pagado / x.plan) * 100}%"></i></div>
+  <p class="v num">${corto(x.pagado)} <span class="mut">de</span> ${monto(x).replace('monto-btn"', 'monto-btn" style="padding:0 2px"')}</p>
+  <button class="pill suave" style="margin-top:8px" onclick="gasto(${x.id})">${ic('mas')}Gasto</button></div>`;
+
+function C1() {
+  const fs = fijos();
+  let hoyPuesto = false, filas = '';
+  for (const x of fs) {
+    if (!hoyPuesto && x.dia > HOY) { filas += `<div class="tl-hoy">Hoy · ${dow(HOY)} ${HOY} ene <i></i></div>`; hoyPuesto = true; }
+    filas += `<div class="tl-it">
+      <div class="tl-fecha"><small>${dow(x.dia)}</small><b class="${tono(x)}">${listo(x) ? ic('check') : x.dia}</b></div>
+      <div class="tl-txt"><b>${x.nombre}</b><small>${estado(x)}</small></div>
+      <div class="tl-der">${monto(x)}<div style="margin-top:4px">${boton(x)}</div></div></div>`;
+    if (!hoyPuesto && x.dia === HOY) { filas += `<div class="tl-hoy">Hoy · ${dow(HOY)} ${HOY} ene <i></i></div>`; hoyPuesto = true; }
+  }
+  if (!hoyPuesto) filas += `<div class="tl-hoy">Hoy · ${dow(HOY)} ${HOY} ene <i></i></div>`;
+  return `<div class="card">${cab()}${resumen()}
+    <p class="sec">Fijos · por fecha de pago <b>${fs.filter(listo).length} de ${fs.length}</b></p>
+    <div class="tl">${filas}</div>
+    <p class="sec">Flexibles · se gastan de a poco</p>
+    <div class="flex-grid">${flexibles().map(flexCard).join('')}</div>
+    <button class="agregar">${ic('mas')} Agregar rubro</button></div>`;
+}
+
+function C2() {
+  const fs = fijos();
+  const conPago = new Set(fs.map(x => x.dia));
+  const tira = Array.from({ length: 31 }, (_, i) => i + 1).map(d => {
+    const ps = fs.filter(x => x.dia === d);
+    const color = !ps.length ? 'transparent' : ps.every(listo) ? 'var(--pos)' : d < HOY ? 'var(--neg)' : d === HOY ? 'var(--warn)' : 'var(--ink-2)';
+    return `<button class="td ${diaSel === d ? 'sel' : ''} ${d === HOY ? 'hoy' : ''}" onclick="diaSel = diaSel === ${d} ? null : ${d}; pintar()" ${conPago.has(d) ? '' : 'style="opacity:.55"'}>
+      <small>${dow(d)}</small><b>${d}</b><i style="background:${color}"></i></button>`;
+  }).join('');
+  const visibles = diaSel ? fs.filter(x => x.dia === diaSel) : fs;
+  const grupos = [
+    ['Vencidos', visibles.filter(x => !listo(x) && x.dia < HOY)],
+    ['Esta semana', visibles.filter(x => !listo(x) && x.dia >= HOY && x.dia < HOY + 7)],
+    ['Más adelante', visibles.filter(x => !listo(x) && x.dia >= HOY + 7)],
+    ['Pagados', visibles.filter(listo)],
+  ].filter(g => g[1].length);
+  const fila = x => `<div class="g-fila"><span class="g-ico ${tono(x)}">${listo(x) ? ic('check') : x.dia}</span>
+    <div class="g-txt"><b>${x.nombre}</b><small>${estado(x)}</small></div>${monto(x)}${boton(x)}</div>`;
+  return `<div class="card">${cab()}${resumen()}
+    <div class="tira" id="tira">${tira}</div>
+    ${diaSel ? `<p class="mut" style="font-size:12px;margin-top:8px">Día ${diaSel} · <a href="#" onclick="diaSel=null;pintar();return false" style="color:var(--ink);font-weight:700">ver todo el mes</a></p>` : ''}
+    ${grupos.map(([t, xs]) => `<p class="sec">${t} <b>${corto(xs.reduce((s, x) => s + x.plan, 0))}</b></p><div class="grupo">${xs.map(fila).join('')}</div>`).join('')}
+    ${!diaSel ? `<p class="sec">Flexibles</p><div class="grupo">${flexibles().map(x => `<div class="g-fila"><span class="g-ico">${Math.round(x.pagado / x.plan * 100)}%</span>
+      <div class="g-txt"><b>${x.nombre}</b><small>${estadoFlex(x)}</small><div class="mini"><i style="width:${Math.min(1, x.pagado / x.plan) * 100}%"></i></div></div>${monto(x)}
+      <button class="pill suave" onclick="gasto(${x.id})">${ic('mas')}</button></div>`).join('')}</div>` : ''}
+    <button class="agregar">${ic('mas')} Agregar rubro</button></div>`;
+}
+
+function C3() {
+  const t = total(), p = pagadoT(), fs = fijos();
+  const pend = fs.filter(x => !listo(x)), pag = fs.filter(listo);
+  const vencido = pend.filter(x => x.dia < HOY).reduce((s, x) => s + x.plan, 0);
+  const pagadoFijo = pag.reduce((s, x) => s + x.plan, 0);
+  const resto = Math.max(0, t - p - vencido);
+  return `<div class="card">${cab(`<span class="mut" style="font-size:12px">${pend.length} por pagar · ${pag.length} pagados</span>`)}
+    <div class="heroe"><div><small>Falta por pagar en enero</small><b class="num">${sup(t - p)}</b></div><span class="mut" style="font-size:12px">de ${corto(t)}</span></div>
+    <div class="seg"><i style="width:${p / t * 100}%;background:var(--pos)"></i><i style="width:${vencido / t * 100}%;background:var(--neg)"></i><i style="width:${resto / t * 100}%;background:var(--surface-3)"></i></div>
+    <div style="display:flex;gap:12px;margin-top:8px;font-size:11px;font-weight:600" class="mut"><span>● <span class="pos">Pagado</span></span><span>● <span class="neg">Vencido</span></span><span>● Por pagar</span></div>
+    <p class="sec">Por pagar</p>
+    ${pend.map(x => `<div class="pp ${tono(x)}"><span class="g-ico ${tono(x)}">${x.dia}</span>
+      <div class="pp-txt"><b>${x.nombre}</b><small>${estado(x)}</small></div>
+      <div class="pp-der">${monto(x)}${boton(x)}</div></div>`).join('') || '<p class="mut" style="font-size:13px;margin-top:8px">Todo lo fijo está pagado ✓</p>'}
+    ${pag.length ? `<details class="plegable"><summary><span class="ok-dot">${ic('check')}</span><span style="flex:1">${pag.length} pagados · ${corto(pagadoFijo)}</span><span class="chev">${ic('abajo')}</span></summary>
+      ${pag.map(x => `<div class="it"><span>${x.nombre}</span><button class="monto-btn mut" onclick="toggle(${x.id})" style="font-size:12px">Deshacer</button></div>`).join('')}</details>` : ''}
+    <p class="sec">Flexibles · desliza</p>
+    <div class="flex-row">${flexibles().map(flexCard).join('')}</div>
+    <button class="agregar">${ic('mas')} Agregar rubro</button></div>`;
+}
+
+function pintar() {
+  const scroll = document.getElementById('tira')?.scrollLeft;
+  document.getElementById('C1').innerHTML = C1();
+  document.getElementById('C2').innerHTML = C2();
+  document.getElementById('C3').innerHTML = C3();
+  const tira = document.getElementById('tira');
+  if (tira) tira.scrollLeft = scroll ?? (HOY - 3) * 52;
+}
+pintar();
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

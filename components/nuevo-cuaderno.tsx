@@ -9,7 +9,6 @@ import { claveIcono, GRUPOS_ICONOS, opcionIcono } from '@/lib/iconos';
 import { etiquetaMes, mesActual, mesAnterior, mesSiguiente } from '@/lib/meses';
 import semilla from '@/lib/semilla.json';
 import type { TipoCuaderno } from '@/lib/tipos';
-import { Aurora } from './aurora';
 import { PERMISOS } from './cuenta';
 import { cx } from './ui/botones';
 
@@ -98,7 +97,6 @@ export function AsistenteNuevoCuaderno({ abierta, onCerrar, onCreado, indice }: 
       onCancel={e => { e.preventDefault(); if (!enviando) atras(); }} onClose={() => { if (abierta) onCerrar(); }}>
       {abierta && (
         <div className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5 pt-[max(env(safe-area-inset-top),16px)]">
-          <Aurora />
           {/* Arriba: atrás (o cerrar en el primer paso) y el progreso */}
           <header className="flex items-center gap-3 py-2">
             <button type="button" onClick={atras} disabled={enviando} aria-label={paso === 0 ? 'Cerrar' : 'Paso anterior'}
@@ -169,7 +167,7 @@ export function AsistenteNuevoCuaderno({ abierta, onCerrar, onCreado, indice }: 
                 <>
                   <Titulo titulo="Elige un ícono" texto="Así lo reconoces de un vistazo entre tus cuadernos." />
                   <div className="mt-6 flex items-center gap-4">
-                    <span className="tapa-color grano relative grid size-20 shrink-0 place-items-center rounded-3xl shadow-card"
+                    <span className="tapa-color relative grid size-20 shrink-0 place-items-center rounded-3xl shadow-card"
                       style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
                       <Icono key={opcion?.clave} className="size-9 animate-[girar-tema_320ms_ease-out]" />
                     </span>
@@ -285,7 +283,7 @@ export function AsistenteNuevoCuaderno({ abierta, onCerrar, onCreado, indice }: 
                 <>
                   <Titulo titulo="Todo listo" texto="Revisa cómo queda y créalo." />
                   {/* Así se verá en Tus cuadernos */}
-                  <div className="tapa-color grano relative mt-6 flex h-44 flex-col overflow-hidden rounded-3xl p-5 shadow-card"
+                  <div className="tapa-color relative mt-6 flex h-44 flex-col overflow-hidden rounded-3xl p-5 shadow-card"
                     style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
                     <Icono aria-hidden className="pointer-events-none absolute -right-6 -bottom-8 size-44 rotate-12 opacity-[0.13]" strokeWidth={1.4} />
                     <span className="relative grid size-12 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/25"><Icono className="size-6" /></span>

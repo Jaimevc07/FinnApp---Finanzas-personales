@@ -34,10 +34,10 @@ function VistaListas() {
 
   return (
     <>
-      <EncabezadoPantalla titulo="Listas de compras" subtitulo={<>Una lista por cada compra · <b className="font-semibold text-ink">con su propio tope</b></>} />
+      <EncabezadoPantalla centrado titulo="Listas de compras" subtitulo={<>Una lista por cada compra · <b className="font-semibold text-ink">con su propio tope</b></>} />
 
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <section className="relative flex min-w-0 flex-col gap-5 lg:col-span-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
+        <section className="relative flex min-w-0 flex-col gap-5 lg:col-span-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
           <SelectorPeriodo />
           <div className="flex flex-col gap-3">
             <EtiquetaHeroe icono={ShoppingBasket}>Por comprar en todas las listas</EtiquetaHeroe>

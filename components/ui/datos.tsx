@@ -2,6 +2,8 @@
 import { ArrowDownLeft, ArrowUpRight, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { conSigno, cop, numero } from '@/lib/formato';
+import type { Comercio } from '@/lib/comercios';
+import { LogoComercio } from './logo-comercio';
 import { cx } from './botones';
 
 /** El número protagonista de la pantalla. El "$" va más pequeño y arriba. */
@@ -140,10 +142,12 @@ export function Insignia({ children, tono = 'neutro', className }: { children: R
 
 /** Ítem de lista de movimientos: tile con ícono, textos y monto con signo. */
 export function FilaMovimiento({
-  titulo, subtitulo, valor, tipo, icono: Icono, color, onClick,
+  titulo, subtitulo, valor, tipo, icono: Icono, color, onClick, comercio,
 }: { titulo: string; subtitulo?: string; valor: number; tipo: 'ingreso' | 'egreso'; icono?: LucideIcon;
   /** Tono de la categoría (lib/colores.ts) para el tile del ícono de un egreso */
-  color?: string; onClick?: () => void }) {
+  color?: string; onClick?: () => void;
+  /** Comercio reconocido: su logo reemplaza el ícono de la categoría */
+  comercio?: Comercio | null }) {
   const IconoFinal = Icono ?? (tipo === 'ingreso' ? ArrowDownLeft : ArrowUpRight);
   return (
     <button
@@ -151,9 +155,11 @@ export function FilaMovimiento({
       onClick={onClick}
       className="foco flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left transition hover:bg-surface-2"
     >
-      <span data-cat={tipo === 'egreso' ? color : undefined} className={cx('grid size-11 shrink-0 place-items-center rounded-2xl', tipo === 'ingreso' ? 'bg-pos-soft text-pos-text' : 'bg-surface-2 text-ink-2')}>
-        <IconoFinal className="size-5" strokeWidth={1.9} />
-      </span>
+      {comercio ? <LogoComercio comercio={comercio} /> : (
+        <span data-cat={tipo === 'egreso' ? color : undefined} className={cx('grid size-11 shrink-0 place-items-center rounded-2xl', tipo === 'ingreso' ? 'bg-pos-soft text-pos-text' : 'bg-surface-2 text-ink-2')}>
+          <IconoFinal className="size-5" strokeWidth={1.9} />
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold">{titulo}</span>
         {subtitulo && <span className="block truncate text-[12px] text-muted">{subtitulo}</span>}

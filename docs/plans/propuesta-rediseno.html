@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Propuesta · Rediseño Finanzas Hogar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+
+  /* ---------- Tokens ---------- */
+  .claro {
+    --bg: #ffffff; --surface: #f4f4f5; --surface-2: #e9e9ec; --panel: #ffffff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6e6e75; --on-ink: #ffffff;
+    --pos: #16a34a; --pos-text: #15803d; --neg: #dc2f34; --neg-text: #c4262b; --warn: #e5a100;
+    --accent: #7357ff;
+    --shadow-panel: 0 -1px 0 var(--line), 0 -24px 40px -28px rgb(0 0 0 / .22);
+    --card-borde: none;
+  }
+  .oscuro {
+    --bg: #000000; --surface: #141416; --surface-2: #1f1f22; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9ba2; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --neg: #ff5c61; --neg-text: #ff6b70; --warn: #f5b82e;
+    --accent: #9b87ff;
+    --shadow-panel: 0 -1px 0 rgb(255 255 255 / .09);
+    --card-borde: inset 0 0 0 1px rgb(255 255 255 / .05);
+  }
+
+  /* ---------- Página ---------- */
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 40px 24px 80px; }
+  .intro h1 { font-size: 28px; letter-spacing: -.02em; }
+  .intro p { color: #4a4a50; margin-top: 6px; max-width: 760px; line-height: 1.5; font-size: 15px; }
+  .tabs { display: inline-flex; gap: 4px; background: #c9c9cd; padding: 4px; border-radius: 999px; margin: 24px 0 28px; }
+  .tabs button { font: inherit; font-weight: 700; font-size: 14px; border: 0; background: transparent; padding: 10px 18px; border-radius: 999px; cursor: pointer; color: #333; }
+  .tabs button.on { background: #0a0a0b; color: #fff; }
+  .telefonos { display: flex; gap: 40px; flex-wrap: wrap; justify-content: center; }
+  .rotulo { text-align: center; font-weight: 700; font-size: 13px; color: #4a4a50; margin-bottom: 12px; letter-spacing: .02em; }
+
+  /* ---------- Teléfono ---------- */
+  .tel { width: 390px; height: 844px; border-radius: 54px; padding: 10px; background: #111; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .5), inset 0 0 0 2px #2a2a2e; }
+  .pantalla { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--bg); color: var(--ink); }
+  .scroll { height: 100%; overflow-y: auto; scrollbar-width: none; padding-bottom: 120px; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .estado { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; font-weight: 700; font-size: 15px; }
+  .estado .isla { width: 120px; height: 34px; border-radius: 20px; background: #000; }
+  .estado .bat { display: flex; gap: 5px; align-items: center; }
+  .estado .bat i { display: block; width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; position: relative; }
+  .estado .bat i::after { content: ""; position: absolute; inset: 1.5px; right: 5px; background: currentColor; border-radius: 1px; }
+
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 16px 0; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+  .cabecera h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .iconos { justify-self: end; display: flex; }
+  .fantasma { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
+  .fantasma svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+  .cuerpo { padding: 0 16px; }
+  .periodo { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .periodo svg { width: 14px; height: 14px; }
+  .periodo .punto { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .heroe { margin-top: 18px; }
+  .heroe .etq { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .heroe .monto { font-size: 58px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; margin-top: 4px; white-space: nowrap; }
+  .heroe .monto sup { font-size: .42em; font-weight: 600; vertical-align: top; position: relative; top: .35em; margin-right: 3px; letter-spacing: 0; }
+  .heroe .nota { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+  .heroe .nota svg { width: 14px; height: 14px; }
+
+  .acciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px; }
+  .baldosa { height: 76px; border-radius: 20px; background: var(--surface); box-shadow: var(--card-borde); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .15s ease-out, background .15s; }
+  .baldosa:active { transform: scale(.96); }
+  .baldosa:hover { background: var(--surface-2); }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .mini { border-radius: 20px; background: var(--surface); box-shadow: var(--card-borde); padding: 14px; min-height: 112px; }
+  .mini h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 0; }
+  .fila .e { color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .fila .v { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pos { color: var(--pos-text); } .neg { color: var(--neg-text); }
+  .tile { width: 18px; height: 18px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; color: #fff; }
+  .tile svg { width: 11px; height: 11px; stroke-width: 2.4; }
+
+  /* Tarjeta negra asomada */
+  .metal { position: relative; margin: 18px 6px 0; height: 128px; border-radius: 20px; padding: 16px 18px; color: #f5f5f4;
+    background: linear-gradient(160deg, #3a3a3f 0%, #1a1a1d 40%, #0c0c0e 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 20px 40px -20px rgb(0 0 0 / .6); overflow: hidden; }
+  .metal::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, rgb(255 255 255 / .025) 0 2px, transparent 2px 5px); }
+  .metal .arriba { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .metal .mes { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #a1a1a8; font-weight: 700; }
+  .metal .pill { font-size: 12px; font-weight: 700; background: rgb(255 255 255 / .92); color: #0a0a0b; padding: 6px 12px; border-radius: 999px; }
+  .metal .sobra { position: relative; margin-top: 10px; font-size: 13px; color: #c9c9cf; }
+  .metal .sobra b { color: #34d27a; font-weight: 700; }
+  .metal::after { content: ""; position: absolute; left: -10%; top: -40%; width: 60%; height: 180%; transform: rotate(18deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .06), transparent); }
+
+  /* Panel inferior */
+  .panel { position: relative; margin-top: -52px; background: var(--panel); border-radius: 32px 32px 0 0; box-shadow: var(--shadow-panel); padding: 20px 16px 24px; min-height: 420px; }
+  .panel .tit { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; padding: 0 2px; }
+  .panel .tit h3 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .panel .tit a { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bolsillo { border-radius: 20px; background: var(--surface); box-shadow: var(--card-borde); padding: 14px; min-height: 124px; display: flex; flex-direction: column; }
+  .bolsillo .nom { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  .bolsillo .nom span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); flex-shrink: 0; }
+  .ico svg { width: 15px; height: 15px; }
+  .bolsillo .det { margin-top: auto; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; padding-top: 14px; }
+  .bolsillo .det svg { width: 13px; height: 13px; stroke-width: 2.4; }
+  .bolsillo .val { font-size: 22px; font-weight: 600; letter-spacing: -.03em; margin-top: 2px; white-space: nowrap; }
+  .bolsillo .val sup { font-size: .55em; vertical-align: top; position: relative; top: .25em; margin-right: 2px; }
+  .barra { height: 4px; border-radius: 4px; background: var(--surface-2); margin-top: 10px; overflow: hidden; }
+  .barra i { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
+  .barra i.alto { background: var(--warn); }
+  .nuevo { border: 2px dashed var(--line); background: transparent; box-shadow: none; align-items: center; justify-content: center; color: var(--muted); font-weight: 700; font-size: 13px; gap: 6px; }
+  .nuevo svg { width: 22px; height: 22px; }
+
+  .aviso { display: flex; align-items: center; gap: 12px; margin-top: 8px; border-radius: 20px; padding: 14px; background: var(--surface); box-shadow: var(--card-borde); font-size: 13px; }
+  .aviso .ico { background: var(--bg); color: var(--neg-text); }
+  .aviso b { display: block; font-size: 14px; }
+  .aviso span { color: var(--muted); }
+
+  /* Navegación inferior */
+  .nav { position: absolute; left: 16px; right: 16px; bottom: 22px; display: flex; gap: 10px; align-items: center; }
+  .nav .pill { flex: 1; height: 60px; border-radius: 999px; background: #0a0a0b; display: flex; align-items: center; justify-content: space-around; padding: 0 6px; box-shadow: 0 12px 30px -10px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(255 255 255 / .08); }
+  .nav .it { height: 46px; min-width: 46px; border-radius: 999px; display: grid; place-items: center; color: #a1a1a8; }
+  .nav .it.on { background: #fff; color: #0a0a0b; display: flex; gap: 6px; padding: 0 14px; font-size: 13px; font-weight: 700; }
+  .nav .fab { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); box-shadow: 0 12px 30px -10px rgb(0 0 0 / .45); }
+  .oscuro .nav .pill { background: #1c1c1f; }
+  .nav .fab svg { width: 24px; height: 24px; stroke-width: 2.4; }
+
+  /* Paleta */
+  .paleta { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .paleta > div { border-radius: 24px; padding: 20px; }
+  .paleta h4 { font-size: 14px; margin-bottom: 12px; }
+  .muestras { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  .m { font-size: 11px; font-weight: 600; }
+  .m i { display: block; height: 44px; border-radius: 12px; margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgb(127 127 127 / .25); }
+  .m small { display: block; opacity: .65; font-weight: 500; }
+  @media (max-width: 860px) { .paleta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="intro">
+    <h1>Propuesta de rediseño · Finanzas Hogar</h1>
+    <p>Fondo blanco (negro en oscuro), tarjetas grises planas, el número principal en peso medio, 4 botones en baldosa, resumen y actividad lado a lado, la tarjeta del mes asomando y los bolsillos en un panel inferior. El verde y el rojo solo para dinero que entra o sale, siempre con signo. Los datos son de ejemplo.</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="on" data-v="inicio">Inicio</button>
+    <button data-v="presupuesto">Presupuesto</button>
+  </div>
+  <div class="telefonos">
+    <div><p class="rotulo">CLARO</p><div class="tel claro"><div class="pantalla" data-p></div></div></div>
+    <div><p class="rotulo">OSCURO</p><div class="tel oscuro"><div class="pantalla" data-p></div></div></div>
+  </div>
+
+  <div class="paleta">
+    <div class="claro" style="background:var(--bg);color:var(--ink)"><h4>Tokens · claro</h4><div class="muestras" data-tokens></div></div>
+    <div class="oscuro" style="background:var(--bg);color:var(--ink)"><h4>Tokens · oscuro</h4><div class="muestras" data-tokens></div></div>
+  </div>
+</div>
+
+<script>
+const I = {
+  ayuda: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  ajustes: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  mas: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  menos: '<path d="M5 12h14"/>',
+  pagar: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+  carrito: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  sube: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  abajo: '<path d="m6 9 6 6 6-6"/>',
+  casa: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  lista: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+  torta: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  escudo: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  avion: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  carro: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H6.3a2 2 0 0 0-1.6.9L2 10.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+  mercado: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  sueldo: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/>',
+  tv: '<rect width="20" height="15" x="2" y="7" rx="2"/><path d="m17 2-5 5-5-5"/>',
+  copiar: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  carpeta: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  calendario: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  rayo: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  bus: '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+const estado = `<div class="estado"><span>9:41</span><span class="isla"></span><span class="bat">5G<i></i></span></div>`;
+const cabecera = t => `<div class="cabecera"><div class="avatar" title="Cambiar de cuaderno">J&amp;M</div><h2>${t}</h2><div class="iconos"><span class="fantasma" title="Ayuda">${ic('ayuda')}</span><span class="fantasma" title="Ajustes">${ic('ajustes')}</span></div></div>`;
+const nav = activo => {
+  const items = [['inicio', 'casa', 'Inicio'], ['mov', 'lista', 'Movimientos'], ['presupuesto', 'torta', 'Presupuesto'], ['listas', 'carrito', 'Listas']];
+  return `<nav class="nav"><div class="pill">${items.map(([k, i, t]) => k === activo ? `<span class="it on">${ic(i)}${t}</span>` : `<span class="it" title="${t}">${ic(i)}</span>`).join('')}</div><span class="fab" title="Registrar">${ic('mas')}</span></nav>`;
+};
+const baldosa = (i, t) => `<div class="baldosa">${ic(i)}<span>${t}</span></div>`;
+const monto = (num, sup = '$') => `<sup>${sup}</sup>${num}`;
+
+const pantallas = {
+  inicio: () => `<div class="scroll">${estado}${cabecera('Hogar Vélez')}
+    <div class="cuerpo">
+      <span class="periodo"><span class="punto"></span>Diciembre 2026 ${ic('abajo')}</span>
+      <div class="heroe">
+        <p class="etq">Les queda en diciembre</p>
+        <p class="monto">${monto('1.284.300')}</p>
+        <p class="nota">Gastaron el 74 % de lo que entró ${ic('info')}</p>
+      </div>
+      <div class="acciones">${baldosa('mas', 'Ingreso')}${baldosa('menos', 'Gasto')}${baldosa('pagar', 'Pagar')}${baldosa('carrito', 'Lista')}</div>
+      <div class="duo">
+        <div class="mini"><h3>Este mes</h3>
+          <div class="fila"><span class="e">Entró</span><span class="v pos">+$4,9 M</span></div>
+          <div class="fila"><span class="e">Salió</span><span class="v neg">−$3,6 M</span></div>
+          <div class="fila"><span class="e">Por gastar</span><span class="v">$820 mil</span></div>
+        </div>
+        <div class="mini"><h3>Actividad</h3>
+          <div class="fila"><span class="e"><span class="tile" style="background:#0e7c86">${ic('mercado')}</span>Éxito</span><span class="v">−$185 mil</span></div>
+          <div class="fila"><span class="e"><span class="tile" style="background:#6d4aff">${ic('sueldo')}</span>Sueldo</span><span class="v pos">+$2,4 M</span></div>
+          <div class="fila"><span class="e"><span class="tile" style="background:#c0267a">${ic('tv')}</span>Netflix</span><span class="v">−$44 mil</span></div>
+        </div>
+      </div>
+      <div class="metal"><div class="arriba"><span class="mes">Diciembre 2026</span><span class="pill">Ver el mes</span></div><p class="sobra">Sobran <b>+$1,28 M</b> · se cubre con el sueldo del 30 Nov</p></div>
+    </div>
+    <section class="panel">
+      <div class="tit"><h3>Bolsillos</h3><a href="#">Ver todo</a></div>
+      <div class="rejilla">
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('escudo')}</span><span>Emergencias</span></div><p class="det pos">${ic('sube')}80 % de la meta</p><p class="val">${monto('4.000.000')}</p></div>
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('avion')}</span><span>Cartagena</span></div><p class="det pos">${ic('sube')}45 % de la meta</p><p class="val">${monto('2.250.000')}</p></div>
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('carro')}</span><span>Carro</span></div><p class="det pos">${ic('sube')}12 % de la meta</p><p class="val">${monto('3.600.000')}</p></div>
+        <div class="bolsillo nuevo">${ic('mas')}Nueva meta</div>
+      </div>
+      <div class="aviso"><span class="ico">${ic('alerta')}</span><div><b>−$120 mil fuera del plan</b><span>2 gastos sin rubro este mes</span></div></div>
+    </section>
+  </div>${nav('inicio')}`,
+
+  presupuesto: () => `<div class="scroll">${estado}${cabecera('Presupuesto')}
+    <div class="cuerpo">
+      <span class="periodo"><span class="punto"></span>Diciembre 2026 ${ic('abajo')}</span>
+      <div class="heroe">
+        <p class="etq">Por gastar en diciembre</p>
+        <p class="monto">${monto('820.000')}</p>
+        <p class="nota">De $ 4.420.000 presupuestados ${ic('info')}</p>
+      </div>
+      <div class="acciones">${baldosa('mas', 'Rubro')}${baldosa('carpeta', 'Categoría')}${baldosa('copiar', 'Copiar mes')}${baldosa('calendario', 'Plan')}</div>
+      <div class="duo">
+        <div class="mini"><h3>Plan vs. real</h3>
+          <div class="fila"><span class="e">Plan</span><span class="v">$4,42 M</span></div>
+          <div class="fila"><span class="e">Gastado</span><span class="v neg">−$3,6 M</span></div>
+          <div class="fila"><span class="e">Por día</span><span class="v">$63 mil</span></div>
+        </div>
+        <div class="mini"><h3>Cerca del tope</h3>
+          <div class="fila"><span class="e"><span class="tile" style="background:#0e7c86">${ic('mercado')}</span>Mercado</span><span class="v">92 %</span></div>
+          <div class="fila"><span class="e"><span class="tile" style="background:#b7791f">${ic('rayo')}</span>Servicios</span><span class="v">88 %</span></div>
+          <div class="fila"><span class="e"><span class="tile" style="background:#2563eb">${ic('bus')}</span>Transporte</span><span class="v">71 %</span></div>
+        </div>
+      </div>
+      <div class="metal"><div class="arriba"><span class="mes">Plan 2026</span><span class="pill">Ver el año</span></div><p class="sobra">Si se cumple el plan, sobran <b>+$9,75 M</b> al cierre</p></div>
+    </div>
+    <section class="panel">
+      <div class="tit"><h3>Categorías</h3><a href="#">Ordenar</a></div>
+      <div class="rejilla">
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('mercado')}</span><span>Mercado</span></div><p class="det" style="color:var(--muted)">de $1,4 M</p><p class="val">${monto('1.288.000')}</p><div class="barra"><i class="alto" style="width:92%"></i></div></div>
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('rayo')}</span><span>Servicios</span></div><p class="det" style="color:var(--muted)">de $620 mil</p><p class="val">${monto('545.600')}</p><div class="barra"><i class="alto" style="width:88%"></i></div></div>
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('bus')}</span><span>Transporte</span></div><p class="det" style="color:var(--muted)">de $400 mil</p><p class="val">${monto('284.000')}</p><div class="barra"><i style="width:71%"></i></div></div>
+        <div class="bolsillo"><div class="nom"><span class="ico">${ic('casa')}</span><span>Arriendo</span></div><p class="det" style="color:var(--muted)">de $1,5 M</p><p class="val">${monto('1.500.000')}</p><div class="barra"><i style="width:100%"></i></div></div>
+        <div class="bolsillo nuevo">${ic('mas')}Nueva categoría</div>
+      </div>
+    </section>
+  </div>${nav('presupuesto')}`,
+};
+
+function mostrar(v) {
+  document.querySelectorAll('[data-p]').forEach(p => p.innerHTML = pantallas[v]());
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => mostrar(b.dataset.v));
+mostrar('inicio');
+
+const tokens = ['bg', 'surface', 'surface-2', 'panel', 'line', 'ink', 'muted', 'pos-text', 'neg-text', 'warn', 'accent'];
+document.querySelectorAll('[data-tokens]').forEach(box => {
+  const cs = getComputedStyle(box);
+  box.innerHTML = tokens.map(t => `<div class="m"><i style="background:var(--${t})"></i>${t}<small>${cs.getPropertyValue('--' + t).trim()}</small></div>`).join('');
+});
+</script>
+</body>
+</html>

@@ -54,7 +54,7 @@ export function BarraLateral() {
   const { abrirToma } = usePedidos();
   const CuadernoIcono = esNegocio ? Store : BookOpen;
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-bg px-4 py-6 lg:flex">
       <Link href="/" className="foco flex items-center gap-2.5 rounded-2xl px-2">
         <span className="grid size-10 place-items-center rounded-2xl bg-ink">
           <Marca className="size-6" claro />
@@ -65,9 +65,9 @@ export function BarraLateral() {
       </Link>
 
       {/* Cuaderno actual: lleva a la pre-vista para cambiar de cuaderno */}
-      <Link href="/cuadernos" className="foco mt-5 flex items-center gap-2.5 rounded-2xl bg-surface-2 px-3 py-2.5 transition hover:bg-surface-3"
+      <Link href="/cuadernos" className="foco mt-5 flex items-center gap-2.5 rounded-2xl bg-surface px-3 py-2.5 transition hover:bg-surface-2"
         aria-label={`Cuaderno: ${estado?.cuaderno?.nombre ?? '…'}. Cambiar de cuaderno`}>
-        <CuadernoIcono className="size-[18px] shrink-0 text-accent-strong" />
+        <CuadernoIcono className="size-[18px] shrink-0 text-ink" />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] text-muted">{esNegocio ? 'Negocio' : 'Cuaderno'}</span>
           <span className="block truncate text-[13px] font-semibold">{estado?.cuaderno?.nombre ?? estado?.config.hogar ?? '…'}</span>
@@ -79,7 +79,7 @@ export function BarraLateral() {
         <button
           type="button"
           onClick={() => (esNegocio ? abrirToma() : abrirRegistro())}
-          className="foco mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent-fill text-[14px] font-bold text-accent-ink transition hover:bg-accent-fill-hover active:scale-[0.98]"
+          className="foco mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[14px] font-bold text-on-ink transition hover:opacity-90 active:scale-[0.98]"
         >
           <Plus className="size-[18px]" strokeWidth={2.4} /> {esNegocio ? 'Nuevo pedido' : 'Registrar movimiento'}
         </button>
@@ -100,7 +100,7 @@ export function BarraLateral() {
               className={cx(
                 'foco flex h-11 items-center gap-3 rounded-full px-4 text-[14px] font-semibold transition',
                 // Seleccionado: píldora neutra (negra en claro, blanca en oscuro), como en la barra flotante del celular
-                on ? 'bg-ink text-on-ink' : 'text-ink-2 hover:bg-surface-2',
+                on ? 'bg-ink text-on-ink' : 'text-ink-2 hover:bg-surface',
               )}
             >
               <d.icono className="size-[19px]" strokeWidth={on ? 2.2 : 1.8} />
@@ -113,7 +113,7 @@ export function BarraLateral() {
       <div className="mt-auto flex items-center justify-between gap-2 px-2">
         <EstadoConexion />
         <button type="button" onClick={() => refrescar()} disabled={refrescando} title="Traer los cambios de las demás personas"
-          className="foco inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:opacity-60">
+          className="foco inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-ink-2 transition hover:bg-surface hover:text-ink disabled:opacity-60">
           <RefreshCw className={cx('size-3.5', refrescando && 'animate-spin text-accent-strong')} /> {refrescando ? 'Actualizando…' : 'Actualizar'}
         </button>
       </div>
@@ -126,7 +126,8 @@ const MOVIL = [DESTINOS[0], DESTINOS[2], DESTINOS[1], DESTINOS[3]];
 // En un negocio: Pedidos, Productos, Movimientos y Carta; el botón + toma un pedido
 const MOVIL_NEGOCIO = DESTINOS_NEGOCIO.slice(0, 4);
 
-/** Barra flotante: píldora oscura con el destino activo en una píldora clara (ícono + nombre) y el botón + aparte.
+/** Barra flotante: píldora negra con el destino activo en una píldora blanca (ícono + nombre) y el botón + aparte
+ *  (negro en claro, blanco en oscuro).
  *  Al cambiar de pestaña la píldora clara se encoge en la anterior y crece en la nueva (ancho y nombre con fundido),
  *  y se marca al tocar, sin esperar a que cargue la ruta. */
 export function NavegacionInferior() {
@@ -145,12 +146,12 @@ export function NavegacionInferior() {
       aria-label="Principal"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-[420px] items-center gap-2">
-        <ul className="grano relative flex h-[60px] min-w-0 flex-1 items-center gap-1 rounded-full bg-[var(--fin-from)]/90 p-1.5 shadow-fin backdrop-blur-xl">
+      <div className="pointer-events-auto mx-auto flex max-w-[360px] items-center gap-2">
+        <ul className="relative flex h-[52px] min-w-0 flex-1 items-center gap-0.5 rounded-full bg-[var(--fin-from)] p-1 shadow-fin">
           {destinos.map(d => {
             const on = d.href === actual;
             return (
-              <li key={d.href} className={cx('flex min-w-12 basis-12 transition-[flex-grow] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none', on ? 'grow' : 'grow-0')}>
+              <li key={d.href} className={cx('flex min-w-11 basis-11 transition-[flex-grow] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none', on ? 'grow' : 'grow-0')}>
                 <Link
                   href={d.href}
                   onClick={() => { if (!activo(path, d.href)) { setTocado(d.href); document.documentElement.dataset.tono = tonoDeRuta(d.href); } }}
@@ -158,16 +159,16 @@ export function NavegacionInferior() {
                   aria-label={d.etiqueta}
                   title={d.etiqueta}
                   className={cx(
-                    'foco flex h-12 w-full min-w-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-bold transition-[background-color,color,padding,transform] duration-300 ease-out active:scale-[0.95]',
-                    on ? 'bg-fin-ink px-3.5 text-[var(--fin-from)]' : 'text-fin-muted hover:text-fin-ink',
+                    'foco flex h-11 w-full min-w-0 items-center justify-center overflow-hidden rounded-full text-[12px] font-bold transition-[background-color,color,padding,transform] duration-300 ease-out active:scale-[0.95]',
+                    on ? 'bg-white px-3 text-[#0a0a0b]' : 'text-fin-muted hover:text-fin-ink',
                   )}
                 >
-                  <d.icono className="size-[21px] shrink-0 transition-transform duration-300" strokeWidth={on ? 2.2 : 1.8} />
+                  <d.icono className="size-[19px] shrink-0 transition-transform duration-300" strokeWidth={on ? 2.2 : 1.8} />
                   <span
                     aria-hidden={!on}
                     className={cx(
                       'truncate whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
-                      on ? 'ml-2 max-w-[120px] opacity-100 delay-75' : 'ml-0 max-w-0 opacity-0',
+                      on ? 'ml-1.5 max-w-[110px] opacity-100 delay-75' : 'ml-0 max-w-0 opacity-0',
                     )}
                   >
                     {d.corta}
@@ -178,8 +179,8 @@ export function NavegacionInferior() {
           })}
         </ul>
         {!puedeEditar && estado ? (
-          <span className="grid size-[60px] shrink-0 place-items-center rounded-full border border-line bg-surface text-muted shadow-card" title="Este cuaderno es de solo lectura para ti" role="img" aria-label="Solo lectura">
-            <Eye className="size-[22px]" strokeWidth={1.8} />
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-full border border-line bg-surface text-muted shadow-card" title="Este cuaderno es de solo lectura para ti" role="img" aria-label="Solo lectura">
+            <Eye className="size-5" strokeWidth={1.8} />
           </span>
         ) : (
           <button
@@ -187,11 +188,11 @@ export function NavegacionInferior() {
             onClick={() => (esNegocio ? abrirToma() : abrirRegistro())}
             aria-label={esNegocio ? 'Nuevo pedido' : 'Registrar movimiento'}
             aria-expanded={abierto}
-            className={cx('fab-gradiente foco grid size-[60px] shrink-0 place-items-center rounded-full transition duration-300 active:scale-95',
+            className={cx('foco grid size-[52px] shrink-0 place-items-center rounded-full bg-ink text-on-ink shadow-fin transition duration-300 active:scale-95',
               abierto && 'scale-90')}
           >
             {/* Con la hoja abierta el + gira y queda como × */}
-            <Plus className={cx('size-7 transition-transform duration-500 ease-[cubic-bezier(0.2,0.9,0.25,1.4)] motion-reduce:transition-none', abierto && 'rotate-[135deg]')} strokeWidth={2.4} />
+            <Plus className={cx('size-6 transition-transform duration-500 ease-[cubic-bezier(0.2,0.9,0.25,1.4)] motion-reduce:transition-none', abierto && 'rotate-[135deg]')} strokeWidth={2.4} />
           </button>
         )}
       </div>

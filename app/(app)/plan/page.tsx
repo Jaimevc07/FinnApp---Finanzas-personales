@@ -59,11 +59,11 @@ function VistaPlan() {
 
   return (
     <>
-      <EncabezadoPantalla titulo="Deudas y metas" subtitulo={<>Plan de pagos · <b className="font-semibold text-ink">metas de ahorro</b></>} />
+      <EncabezadoPantalla centrado titulo="Deudas y metas" subtitulo={<>Plan de pagos · <b className="font-semibold text-ink">metas de ahorro</b></>} />
 
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5 lg:col-span-7">
-          <section className="flex relative flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
+          <section className="flex relative flex-col gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
             <SelectorPeriodo />
             <div className="flex flex-col gap-3">
               <EtiquetaHeroe icono={CreditCard}>Deuda pendiente al cierre de {periodo?.etiqueta ?? ''}</EtiquetaHeroe>

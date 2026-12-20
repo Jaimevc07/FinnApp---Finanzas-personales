@@ -1,35 +1,49 @@
 /*
-  Tokens del sistema diseno-fin-tech (Tailwind v4).
-  Copia exacta de lo que vive en app/globals.css. Si cambias un valor aquí,
-  cámbialo también allá (o al revés).
+  Tokens del sistema diseno-fin-tech (Tailwind v4): base neutra y temas claro/oscuro.
+  Copia de la primera parte de app/globals.css (los tonos por pestaña y la paleta de categorías
+  siguen allá). Si cambias un valor aquí, cámbialo también allá (o al revés).
+
+  Estilo billetera (assets/referencia-billetera.png): fondo blanco (negro en oscuro), tarjetas en
+  gris plano `surface` sin sombra, panel inferior y hojas en `panel`.
 
   Uso en componentes: clases de Tailwind generadas desde @theme, por ejemplo
-  bg-bg, bg-surface, bg-surface-2, text-ink, text-muted, border-line,
+  bg-bg, bg-surface, bg-surface-2, bg-panel, text-ink, text-muted, border-line,
   bg-accent, text-accent-strong, bg-accent-soft, bg-accent-fill, text-accent-ink,
-  text-pos-text, bg-pos-soft, text-neg-text, bg-neg-soft, shadow-card, shadow-fin.
+  text-pos-text, bg-pos-soft, text-neg-text, bg-neg-soft, shadow-card, shadow-fin, shadow-panel.
   Nunca escribas un color hexadecimal dentro de un componente.
 */
 
 :root {
   color-scheme: light;
-  --bg: #f4f3f0;
-  --surface: #ffffff;
-  --surface-2: #eeede9;
-  --surface-3: #e4e3df;
-  --line: #e6e5e1;
-  --ink: #111113;
-  --ink-2: #3b3b40;
-  --muted: #6b6a71;
+  /* Fondo blanco, tarjetas en gris plano sin sombra; el panel inferior y las hojas van en blanco */
+  --bg: #ffffff;
+  --surface: #f4f4f5;
+  --surface-2: #e9e9ec;
+  --surface-3: #dcdce0;
+  --panel: #ffffff;
+  --line: #e7e7ea;
+  --ink: #0a0a0b;
+  --ink-2: #3a3a3f;
+  --muted: #6b6b72;
   --on-ink: #ffffff;
 
-  --accent: #f26411;
-  --accent-strong: #c2410c;
-  --accent-soft: #fff1e8;
-  /* Relleno de botones y FAB: naranja profundo con texto blanco (4,5:1) */
-  --accent-fill: #cf4a0a;
-  --accent-fill-hover: #b8410a;
+  /* Color de acción y selección: cambia según la pestaña (data-tono en <html>, ver más abajo). Violeta por defecto.
+     Los rellenos (accent-fill) llevan texto accent-ink con contraste ≥ 4,5:1. */
+  --accent: #7357ff;
+  --accent-strong: #5534e6;
+  --accent-soft: #f0edff;
+  --accent-fill: #5b3be8;
+  --accent-fill-hover: #4a2cd6;
   --accent-ink: #ffffff;
 
+  /* Naranja de marca como color secundario (fijo en todas las pestañas): degradados, halos, logo, FAB */
+  --sec: #f26411;
+  --sec-strong: #c2410c;
+  --sec-soft: #fff1e8;
+  --sec-fill: #cf4a0a;
+  --sec-ink: #ffffff;
+  /* Tapas de libros y carpetas (Tus cuadernos): el color del cuaderno tal cual; en oscuro, más profundo */
+  --tapa-pct: 100%;
   --pos: #0e9f4e;
   --pos-text: #0b7a3b;
   --pos-soft: #e3f6ea;
@@ -43,119 +57,106 @@
   /* Tarjeta oscura tipo crédito: igual en claro y oscuro */
   --fin-from: #1b1b1e;
   --fin-to: #2f2f34;
-  --fin-glow: rgb(242 100 17 / 0.38);
+  --fin-glow: color-mix(in srgb, var(--accent) 40%, transparent);
   --fin-ink: #f5f5f4;
   --fin-muted: #a1a1a8;
   /* Montos sobre la tarjeta oscura (≥ 4,8:1 en ambos temas) */
   --fin-pos: #34d27a;
   --fin-neg: #ff6b70;
   --fin-track: rgb(255 255 255 / 0.14);
+  /* La tarjeta de atrás (tarjetas apiladas) */
+  --fin-atras: #4a4a50;
 
-  --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 12px 32px -18px rgb(17 17 19 / 0.18);
+  /* Sombra mínima: un hilo casi invisible y un difuso corto para que las tarjetas grises no se pierdan en el blanco */
+  --shadow-card: 0 0 0 1px rgb(10 10 11 / 0.04), 0 1px 2px rgb(10 10 11 / 0.06), 0 6px 16px -8px rgb(10 10 11 / 0.12);
   --shadow-fin: 0 24px 48px -24px rgb(17 17 19 / 0.55);
+  --shadow-panel: 0 -1px 0 var(--line), 0 -24px 40px -28px rgb(0 0 0 / 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    /* Negro puro como la referencia: en OLED ahorra batería y las tarjetas flotan con un hilo claro */
     --bg: #000000;
-    --surface: #111113;
-    --surface-2: #1b1b1e;
-    --surface-3: #29292d;
-    --line: #232327;
-    --ink: #f5f5f4;
+    --surface: #141416;
+    --surface-2: #1f1f22;
+    --surface-3: #2a2a2e;
+    --panel: #0b0b0c;
+    --line: #26262a;
+    --ink: #f5f5f5;
     --ink-2: #d4d4d6;
     --muted: #9b9aa1;
     --on-ink: #111113;
-    --accent: #ff7a2e;
-    --accent-strong: #ff8f4d;
-    --accent-soft: #2a1a10;
-    --accent-fill: #ff7a2e;
-    --accent-fill-hover: #ff8f4d;
-    --accent-ink: #111113;
+    --accent: #9b87ff;
+    --accent-strong: #b3a4ff;
+    --accent-soft: #1e1838;
+    --accent-fill: #9b87ff;
+    --accent-fill-hover: #b3a4ff;
+    --accent-ink: #0e0b1f;
+    --sec: #ff7a2e;
+    --sec-strong: #ff8f4d;
+    --sec-soft: #2a1a10;
+    --sec-fill: #ff7a2e;
+    --sec-ink: #111113;
+    --tapa-pct: 62%;
     --pos: #2bc46b;
     --pos-text: #34d27a;
-    --pos-soft: #0f2a1a;
+    --pos-soft: #0f2418;
     --neg: #ff5c61;
     --neg-text: #ff6b70;
-    --neg-soft: #2e1213;
+    --neg-soft: #2a1011;
     --warn: #f5b82e;
     --warn-text: #f5b82e;
-    --warn-soft: #2b220c;
-    --fin-from: #26262a;
-    --fin-to: #0f0f11;
-    --fin-glow: rgb(255 122 46 / 0.32);
-    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.6);
-    --shadow-fin: 0 24px 48px -24px rgb(0 0 0 / 0.8);
+    --warn-soft: #261e0a;
+    --fin-from: #1c1c1f;
+    --fin-to: #0c0c0e;
+    --fin-glow: color-mix(in srgb, var(--accent) 34%, transparent);
+    --fin-atras: #2c2c31;
+    --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 6px 16px -8px rgb(0 0 0 / 0.8);
+    --shadow-panel: 0 -1px 0 rgb(255 255 255 / 0.09);
+    --shadow-fin: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.9);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  /* Negro puro como la referencia: en OLED ahorra batería y las tarjetas flotan con un hilo claro */
   --bg: #000000;
-  --surface: #111113;
-  --surface-2: #1b1b1e;
-  --surface-3: #29292d;
-  --line: #232327;
-  --ink: #f5f5f4;
+  --surface: #141416;
+  --surface-2: #1f1f22;
+  --surface-3: #2a2a2e;
+  --panel: #0b0b0c;
+  --line: #26262a;
+  --ink: #f5f5f5;
   --ink-2: #d4d4d6;
   --muted: #9b9aa1;
   --on-ink: #111113;
-  --accent: #ff7a2e;
-  --accent-strong: #ff8f4d;
-  --accent-soft: #2a1a10;
-  --accent-fill: #ff7a2e;
-  --accent-fill-hover: #ff8f4d;
-  --accent-ink: #111113;
+  --accent: #9b87ff;
+  --accent-strong: #b3a4ff;
+  --accent-soft: #1e1838;
+  --accent-fill: #9b87ff;
+  --accent-fill-hover: #b3a4ff;
+  --accent-ink: #0e0b1f;
+  --sec: #ff7a2e;
+  --sec-strong: #ff8f4d;
+  --sec-soft: #2a1a10;
+  --sec-fill: #ff7a2e;
+  --sec-ink: #111113;
+  --tapa-pct: 62%;
   --pos: #2bc46b;
   --pos-text: #34d27a;
-  --pos-soft: #0f2a1a;
+  --pos-soft: #0f2418;
   --neg: #ff5c61;
   --neg-text: #ff6b70;
-  --neg-soft: #2e1213;
+  --neg-soft: #2a1011;
   --warn: #f5b82e;
   --warn-text: #f5b82e;
-  --warn-soft: #2b220c;
-  --fin-from: #26262a;
-  --fin-to: #0f0f11;
-  --fin-glow: rgb(255 122 46 / 0.32);
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.6);
-  --shadow-fin: 0 24px 48px -24px rgb(0 0 0 / 0.8);
-}
-
-@theme inline {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-muted: var(--muted);
-  --color-on-ink: var(--on-ink);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-fill: var(--accent-fill);
-  --color-accent-fill-hover: var(--accent-fill-hover);
-  --color-pos: var(--pos);
-  --color-pos-text: var(--pos-text);
-  --color-pos-soft: var(--pos-soft);
-  --color-neg: var(--neg);
-  --color-neg-text: var(--neg-text);
-  --color-neg-soft: var(--neg-soft);
-  --color-warn: var(--warn);
-  --color-warn-text: var(--warn-text);
-  --color-warn-soft: var(--warn-soft);
-  --color-fin-ink: var(--fin-ink);
-  --color-fin-muted: var(--fin-muted);
-  --color-fin-pos: var(--fin-pos);
-  --color-fin-neg: var(--fin-neg);
-  --color-fin-track: var(--fin-track);
-
-  --shadow-card: var(--shadow-card);
-  --shadow-fin: var(--shadow-fin);
+  --warn-soft: #261e0a;
+  --fin-from: #1c1c1f;
+  --fin-to: #0c0c0e;
+  --fin-glow: color-mix(in srgb, var(--accent) 34%, transparent);
+  --fin-atras: #2c2c31;
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 6px 16px -8px rgb(0 0 0 / 0.8);
+  --shadow-panel: 0 -1px 0 rgb(255 255 255 / 0.09);
+  --shadow-fin: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.9);
 }

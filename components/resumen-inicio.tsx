@@ -16,6 +16,7 @@ import {
 import { cop, delta, fechaCorta, pct } from '@/lib/formato';
 import { iconoDe } from '@/lib/iconos';
 import { colorCategoria } from '@/lib/colores';
+import { comercioDeMovimiento } from '@/lib/comercios';
 import { OTROS_GASTOS, type Estado } from '@/lib/tipos';
 import { quienFue } from '@/lib/miembros';
 
@@ -56,6 +57,7 @@ export function MovimientosDelMes() {
                   tipo={m.tipo}
                   icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
                           color={colorCategoria(m.categoria, estado.categorias)}
+                  comercio={comercioDeMovimiento(m)}
                   onClick={() => verRecibo(m.id)}
                 />
               </li>

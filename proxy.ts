@@ -7,6 +7,8 @@ import { configSupabase } from './lib/supabase/config';
 
 const PUBLICAS = new Set([
   '/login', '/auth/callback', '/auth/confirmar', '/api/auth/config', '/api/auth/registro', '/api/auth/recuperar', '/api/auth/reenviar',
+  // Lo llama el programador de Vercel: se protege con CRON_SECRET en la misma ruta
+  '/api/push/programado/manana', '/api/push/programado/noche',
 ]);
 // /q/ (lo que abre un QR) y /carta/ (la carta pública de un local) van con la barra final:
 // la pantalla de gestión /carta sigue pidiendo sesión.
@@ -56,5 +58,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Deja pasar archivos estáticos, íconos, manifiesto y service worker.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|pwa|manifest.webmanifest|sw.js).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|pwa|manifest.webmanifest|sw.js|comercios/).*)'],
 };

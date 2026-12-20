@@ -1,19 +1,24 @@
 'use client';
 // Formulario para registrar o editar un movimiento real (ingreso o egreso).
+// Un registro nuevo empieza por una frase ("compré 54.345 en el Ara para el hogar") que lib/interpretar.ts vuelve
+// tipo, valor, comercio, categoría, ítem, fecha y medio; la vista previa deja corregir cada cosa en su campo.
 // Se elige la categoría y el ítem del presupuesto (p. ej. Transporte y Salud → Combustible) para ver
 // cuánto queda de ese ítem en el mes; con tarjeta de crédito, en qué extracto entra y cuándo se paga.
 import { Banknote, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, CreditCard, Landmark, Trash2, UserRound, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   categoriasMovimiento, cuposTarjetas, pagoDeCompra, realPorCategoria, realPorRubro, tarjetaPrincipal, valorCelda,
 } from '@/lib/calculos';
 import { conSigno, cop, fechaCorta, hoyISO } from '@/lib/formato';
 import { colorCategoria } from '@/lib/colores';
 import { iconoDe, iconoRubro } from '@/lib/iconos';
+import { COMERCIOS, comercioDeMovimiento, comercioPorId, detectarComercio } from '@/lib/comercios';
+import { interpretar, marcasFrase, type ContextoInterpretar } from '@/lib/interpretar';
 import { diaSueldo, etiquetaMes } from '@/lib/meses';
 import { cuando, quienFue } from '@/lib/miembros';
 import { MEDIOS_PAGO, type Periodo, type TipoMovimiento } from '@/lib/tipos';
 import { AvisoMesFueraCompacto } from './aviso-mes';
+import { CajaFrase, EjemplosFrase, ParaHoy, VistaPrevia, type CampoRegistro } from './registro-natural';
 import { useFinanzas } from './proveedor';
 import { BotonAcento, BotonSecundario, cx } from './ui/botones';
 import { Calendario } from './ui/calendario';
@@ -49,6 +54,12 @@ export function HojaRegistro() {
   const [mes, setMes] = useState(periodoId);
   const [tarjetaId, setTarjetaId] = useState<number | ''>('');
   const [enviando, setEnviando] = useState(false);
+  // Registro en lenguaje natural: la frase, el comercio que se reconoció y si se ven los campos (en el celular)
+  const [frase, setFrase] = useState('');
+  const [comercio, setComercio] = useState<string | null>(null);
+  const [detalles, setDetalles] = useState(false);
+  // Un registro nuevo sin borrador empieza por la frase; editar o un borrador precargado van al formulario
+  const natural = !borrador;
 
   const categorias = estado ? categoriasMovimiento(estado, tipo) : [];
   // Tarjetas de crédito: deudas con cupo, en una categoría de tarjetas o con nombre de tarjeta.
@@ -63,6 +74,73 @@ export function HojaRegistro() {
     const lista = deudas.some(esTarjeta) ? deudas.filter(esTarjeta) : deudas;
     return [...lista].sort((a, b) => Number((b.cupo ?? 0) > 0) - Number((a.cupo ?? 0) > 0));
   })();
+
+  // Lo que el intérprete necesita del cuaderno. El historial va del movimiento más nuevo al más viejo.
+  const contexto = useMemo<ContextoInterpretar | null>(() => {
+    if (!estado) return null;
+    const seccionDe = new Map(estado.categorias.map(c => [c.id, c]));
+    return {
+      hoy: hoyISO(),
+      comercios: COMERCIOS,
+      trm: estado.config.trm || 0,
+      categorias: estado.categorias.map(c => ({ nombre: c.nombre, ingreso: c.seccion === 'ingreso' })),
+      rubros: estado.rubros.flatMap(r => {
+        const c = seccionDe.get(r.categoria_id);
+        return c ? [{ id: r.id, nombre: r.nombre, categoria: c.nombre, ingreso: c.seccion === 'ingreso' }] : [];
+      }),
+      tarjetas: tarjetas.map(t => ({ id: t.id, nombre: t.nombre })),
+      historial: [...estado.movimientos].sort((a, b) => b.id - a.id).map(m => ({
+        comercio: m.comercio ?? detectarComercio(m.descripcion)?.id ?? null,
+        tipo: m.tipo, categoria: m.categoria, rubro_id: m.rubro_id ?? null, medio: m.medio, tarjeta_id: m.tarjeta_id,
+      })),
+      // Lo que falta por pagar o recibir del ítem en el mes (o todo, si ya estaba completo)
+      valorRubro: id => {
+        const r = estado.rubros.find(x => x.id === id);
+        if (!r || !periodoId) return 0;
+        const plan = valorCelda(estado, r, periodoId);
+        const antes = realPorRubro(estado, periodoId, id);
+        return plan > antes ? plan - antes : plan;
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado, periodoId, tarjetas.map(t => t.id).join()]);
+
+  /** Escribir (o dictar) la frase llena todos los campos con lo que se entienda. */
+  function cambiarFrase(texto: string) {
+    setFrase(texto);
+    if (!contexto || !estado) return;
+    if (!texto.trim()) {
+      setTipo(registro.tipo); setValor(0); setDescripcion(''); setCategoria(''); setSeleccion([]); setMontos({}); setAuto(false);
+      setFecha(hoyISO()); setMes(periodoId || hoyISO().slice(0, 7)); setMedio(MEDIOS_PAGO[0]); setTarjetaId(''); setComercio(null);
+      return;
+    }
+    const r = interpretar(texto, { ...contexto, tipoPorDefecto: registro.tipo });
+    setTipo(r.tipo);
+    setValor(r.valor);
+    setDescripcion(r.descripcion);
+    setCategoria(r.categoria ?? '');
+    setSeleccion(r.rubroId ? [r.rubroId] : []);
+    setMontos({});
+    setAuto(false);
+    setFecha(r.fecha);
+    // El mes en que cuenta: el de la fecha dicha si está en el plan; si no, el que se está viendo
+    const mesFecha = r.fecha.slice(0, 7);
+    setMes(r.fechaExplicita && estado.periodos.some(p => p.id === mesFecha) ? mesFecha : periodoId || mesFecha);
+    setMedio(r.medio ?? MEDIOS_PAGO[0]);
+    setTarjetaId(r.medio === 'Tarjeta de crédito' ? r.tarjetaId ?? '' : '');
+    setComercio(r.comercio?.id ?? null);
+  }
+
+  /** Tocar una pastilla de la vista previa abre los detalles y lleva al campo. */
+  function irACampo(c: CampoRegistro) {
+    setDetalles(true);
+    const id = { valor: 'r-valor', tipo: 'r-tipo', categoria: 'r-cat', fecha: 'r-fecha', medio: 'r-medio' }[c];
+    window.setTimeout(() => {
+      const el = document.getElementById(id);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (c === 'valor') (el as HTMLInputElement | null)?.focus();
+    }, 60);
+  }
 
   useEffect(() => {
     if (!registro.abierto) return;
@@ -79,6 +157,9 @@ export function HojaRegistro() {
     // '' = la primera tarjeta con cupo · 0 = otra tarjeta. Una compra vieja sin tarjeta queda como "otra".
     const guardada = borrador?.tarjeta_id && estado ? estado.rubros.find(r => r.id === borrador.tarjeta_id) : undefined;
     setTarjetaId(guardada && estado ? tarjetaPrincipal(estado, guardada).id : (borrador?.id && borrador.medio === 'Tarjeta de crédito' ? 0 : ''));
+    setFrase('');
+    setComercio(borrador ? comercioDeMovimiento({ comercio: borrador.comercio, descripcion: borrador.descripcion ?? '' })?.id ?? null : null);
+    setDetalles(!!borrador);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registro.abierto, borrador, registro.tipo]);
 
@@ -109,7 +190,12 @@ export function HojaRegistro() {
     : 0;
   const conEste = yaGastado + (tipo === 'egreso' ? valor : 0);
   // Se pueden elegir varios ítems cuando se empieza por ellos (sin valor ni descripción) en un registro nuevo
-  const multiple = !edicion && (auto || (!valor && !descripcion.trim()));
+  // (con la frase escrita, el ítem lo eligió el intérprete: es uno solo)
+  const multiple = !edicion && !(natural && frase.trim()) && (auto || (!valor && !descripcion.trim()));
+  // En el celular, con la frase, los campos se ven solo al pedir "Ajustar detalles" (en escritorio siempre)
+  const ocultar = natural && !detalles ? 'max-lg:hidden' : '';
+  // Lo último que entendió el intérprete (para las notas de la vista previa)
+  const ultima = natural && frase.trim() && contexto ? interpretar(frase, { ...contexto, tipoPorDefecto: registro.tipo }) : null;
 
   /** Lo que se propone pagar (o recibir) de un ítem: lo que falta del mes, o todo si ya estaba completo. */
   const sugerido = (x: (typeof items)[number]) => Math.round(x.plan > x.antes ? x.plan - x.antes : x.plan);
@@ -179,7 +265,7 @@ export function HojaRegistro() {
         for (const x of elegidos) {
           await guardarMovimiento({
             tipo, valor: montos[x.r.id], descripcion: x.r.nombre, categoria: cat, medio, fecha, mes: mesMov,
-            tarjeta_id: conTarjeta && tarjeta ? tarjeta.id : null, rubro_id: x.r.id,
+            tarjeta_id: conTarjeta && tarjeta ? tarjeta.id : null, rubro_id: x.r.id, comercio,
           });
           guardados++;
         }
@@ -193,6 +279,7 @@ export function HojaRegistro() {
         id: edicion?.id, tipo, valor, descripcion: descripcion.trim() || item?.r.nombre || cat, categoria: cat, medio, fecha, mes: mesMov,
         tarjeta_id: conTarjeta && tarjeta ? tarjeta.id : null,
         rubro_id: item?.r.id ?? null,
+        comercio,
       });
       // Los movimientos se agrupan por mes calendario: lleva la vista al mes del movimiento.
       const periodo = estado?.periodos.find(p => p.id === mesMov);
@@ -230,7 +317,9 @@ export function HojaRegistro() {
       abierta={registro.abierto}
       onCerrar={cerrarRegistro}
       titulo={edicion ? 'Editar movimiento' : 'Registrar movimiento'}
-      subtitulo={esNegocio ? 'Un gasto del negocio u otro ingreso. Las ventas entran solas al cobrar los pedidos.' : 'Lo que realmente entró o salió. Se compara con el presupuesto del mes.'}
+      subtitulo={natural
+        ? (esNegocio ? 'Escríbelo o díctalo como lo dirías. Las ventas entran solas al cobrar los pedidos.' : 'Escríbelo o díctalo como lo dirías: la app llena el resto.')
+        : esNegocio ? 'Un gasto del negocio u otro ingreso. Las ventas entran solas al cobrar los pedidos.' : 'Lo que realmente entró o salió. Se compara con el presupuesto del mes.'}
       pie={
         <div className="flex gap-2 lg:justify-end">
           {edicion && (
@@ -250,10 +339,28 @@ export function HojaRegistro() {
           con su propio scroll: a la izquierda el movimiento, a la derecha la categoría y sus ítems. */}
       <form id="form-registro" onSubmit={guardar} className="flex min-w-0 flex-col gap-4 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-0">
         <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:overscroll-contain lg:py-1 lg:pr-6 lg:pb-5 lg:pl-1">
-          <div className="min-w-0 empty:hidden order-1 lg:order-none">
+          {natural && (
+            <div className="order-0 flex min-w-0 flex-col gap-3 lg:order-none">
+              <CajaFrase valor={frase} onCambio={cambiarFrase} esNegocio={esNegocio} autoFocus ingreso={tipo === 'ingreso'}
+                marcas={ultima && contexto ? marcasFrase(frase, contexto, ultima) : []} />
+              {!frase.trim() && !esNegocio && <ParaHoy />}
+              {!frase.trim() && <EjemplosFrase onElegir={cambiarFrase} esNegocio={esNegocio} />}
+              {frase.trim() && (
+                <VistaPrevia
+                  tipo={tipo} valor={valor} valorUsd={ultima?.valorUsd ?? null} valorDelPlan={!!ultima?.valorDelPlan && valor === ultima.valor}
+                  descripcion={descripcion} comercio={comercioPorId(comercio)} icono={iconoDe(cat, estado?.categorias)}
+                  colorCategoria={colorCategoria(cat, estado?.categorias)} categoria={cat} item={item?.r.nombre} fecha={fecha} medio={medio}
+                  tarjeta={conTarjeta ? (tarjeta?.nombre ?? 'Otra tarjeta') : undefined}
+                  faltaCategoria={!!ultima?.faltantes.includes('categoria') && !categoria}
+                  detalles={detalles} onCampo={irACampo} onDetalles={() => setDetalles(d => !d)}
+                />
+              )}
+            </div>
+          )}
+          <div className={cx('min-w-0 empty:hidden order-1 lg:order-none', ocultar)}>
           {estado && <MesDelRegistro mes={mesMov} fecha={fecha} tipo={tipo} periodos={estado.periodos} onMes={setMes} />}
           </div>
-          <div className="min-w-0 empty:hidden order-1 lg:order-none">
+          <div id="r-tipo" className={cx('min-w-0 empty:hidden order-1 lg:order-none', ocultar)}>
           <Segmentado
             etiqueta="Tipo de movimiento"
             valor={tipo}
@@ -261,20 +368,20 @@ export function HojaRegistro() {
             opciones={[{ valor: 'egreso', etiqueta: '− Egreso', tono: 'neg' }, { valor: 'ingreso', etiqueta: '+ Ingreso', tono: 'pos' }]}
           />
           </div>
-          <div className="min-w-0 empty:hidden order-2 lg:order-none">
+          <div className={cx('min-w-0 empty:hidden order-2 lg:order-none', ocultar)}>
           <Campo etiqueta="Valor" htmlFor="r-valor">
-            <EntradaDinero id="r-valor" grande limpiable valor={valor} onValor={cambiarValor} placeholder="0" autoFocus={!borrador} readOnly={varios} />
+            <EntradaDinero id="r-valor" grande limpiable valor={valor} onValor={cambiarValor} placeholder="0" autoFocus={false} readOnly={varios} />
             {varios && <p className="mt-1 text-[12px] text-muted">Es la suma de los {elegidos.length} ítems. Cambia el monto de cada uno abajo.</p>}
           </Campo>
           </div>
-          <div className="min-w-0 empty:hidden order-3 lg:order-none">
+          <div className={cx('min-w-0 empty:hidden order-3 lg:order-none', ocultar)}>
           <Campo etiqueta="Descripción" htmlFor="r-desc">
             <Entrada id="r-desc" value={descripcion} onChange={e => { setDescripcion(e.target.value); if (auto && !varios) setAuto(false); }}
               readOnly={varios} placeholder={esNegocio ? (tipo === 'ingreso' ? 'Ej: préstamo, aporte del dueño' : 'Ej: compra de pan, recibo de la luz') : tipo === 'ingreso' ? 'Ej: sueldo María' : 'Ej: tanqueada'} maxLength={160} />
             {varios && <p className="mt-1 text-[12px] text-muted">Cada ítem se guarda como un movimiento con su nombre.</p>}
           </Campo>
           </div>
-          <div className="min-w-0 empty:hidden order-7 lg:order-none">
+          <div className={cx('min-w-0 empty:hidden order-7 lg:order-none', ocultar)}>
           <div className="flex min-w-0 flex-col gap-4">
             <Campo etiqueta="Fecha" htmlFor="r-fecha">
               <Calendario id="r-fecha" valor={fecha} onValor={setFecha} />
@@ -374,7 +481,7 @@ export function HojaRegistro() {
             </p>
           ))}
           </div>
-          <div className="min-w-0 empty:hidden order-6 lg:order-none">
+          <div className={cx('min-w-0 empty:hidden order-6 lg:order-none', natural && !frase.trim() && 'hidden')}>
           {/* Cómo queda el ítem (o la categoría) con este movimiento */}
           {item && item.plan > 0 ? (
             <ResumenItem tipo={tipo} valor={valor} categoria={cat} nombre={item.r.nombre} plan={item.plan} antes={item.antes} mes={etiquetaMes(mesMov)} />
@@ -403,7 +510,7 @@ export function HojaRegistro() {
           </div>
         </div>
         <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:overscroll-contain lg:border-l lg:border-line lg:py-1 lg:pr-1 lg:pb-5 lg:pl-6">
-          <div className="min-w-0 empty:hidden order-4 lg:order-none">
+          <div className={cx('min-w-0 empty:hidden order-4 lg:order-none', ocultar)}>
           <div className="min-w-0">
             <p id="r-cat" className="mb-1.5 text-[12px] font-semibold text-muted">Categoría</p>
             <div role="radiogroup" aria-labelledby="r-cat" className="flex flex-wrap gap-1.5">
@@ -423,7 +530,7 @@ export function HojaRegistro() {
             </div>
           </div>
           </div>
-          <div className="min-w-0 empty:hidden order-5 lg:order-none">
+          <div className={cx('min-w-0 empty:hidden order-5 lg:order-none', ocultar)}>
           {/* Ítem del presupuesto: Combustible, Mercado, Sueldo Jaime… */}
           {items.length > 0 && (
             <div className="min-w-0">

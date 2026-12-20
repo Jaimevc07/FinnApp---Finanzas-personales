@@ -15,7 +15,6 @@ import { BotonCircular, PastillaSuave, cx } from './ui/botones';
 import { Esqueleto, Tarjeta } from './ui/estructura';
 import { Marca } from './ui/marca';
 import { AsistenteNuevoCuaderno } from './nuevo-cuaderno';
-import { Aurora } from './aurora';
 import { BotonTema } from './boton-tema';
 import { colorCategoria, type ColorCategoria } from '@/lib/colores';
 
@@ -75,7 +74,6 @@ export function PreVistaCuadernos() {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pb-16 md:max-w-[760px] lg:max-w-[1040px]">
-      <Aurora />
       <header className="flex items-center gap-3 pt-[max(env(safe-area-inset-top),16px)] pb-2 lg:pt-8">
         {datos
           ? <Avatar nombre={datos.yo.nombre} className="size-11" />
@@ -159,7 +157,7 @@ export function PreVistaCuadernos() {
               className={cx('foco group flex min-h-[184px] min-w-0 flex-col items-start justify-between rounded-3xl border border-line bg-surface/50 p-4 text-left shadow-card backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-surface/80 lg:p-5',
                 // En el celular, si queda solo en su fila (después del grande, un número par de bloques), ocupa las dos columnas
                 (ordenados.length === 0 || ordenados.length % 2 === 1) && 'col-span-2 lg:col-span-1')}>
-              <span className="fab-gradiente grid size-11 place-items-center rounded-2xl transition group-hover:rotate-90"><Plus className="size-5" strokeWidth={2.4} /></span>
+              <span className="grid size-11 bg-ink text-on-ink place-items-center rounded-2xl transition group-hover:rotate-90"><Plus className="size-5" strokeWidth={2.4} /></span>
               <span>
                 <span className="block text-[15px] font-bold tracking-tight">Nuevo cuaderno</span>
                 <span className="mt-0.5 block text-[12px] text-muted">Otro hogar, un viaje, un negocio…</span>
@@ -211,7 +209,7 @@ function BloqueDestacado({ c, color, abriendo, deshabilitado, onEntrar, elUltimo
   const Icono = iconoCuaderno(c);
   return (
     <button type="button" onClick={onEntrar} disabled={deshabilitado} aria-label={`Continuar en ${c.nombre}`}
-      className="tapa-color grano foco group relative col-span-2 flex min-h-[232px] min-w-0 flex-col overflow-hidden rounded-3xl p-5 text-left shadow-card transition duration-300 hover:-translate-y-0.5 active:scale-[0.99] disabled:cursor-default lg:row-span-2 lg:p-7"
+      className="tapa-color foco group relative col-span-2 flex min-h-[232px] min-w-0 flex-col overflow-hidden rounded-3xl p-5 text-left shadow-card transition duration-300 hover:-translate-y-0.5 active:scale-[0.99] disabled:cursor-default lg:row-span-2 lg:p-7"
       style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
       {/* Ícono gigante como marca de agua */}
       <Icono aria-hidden className="pointer-events-none absolute -right-8 -bottom-10 size-56 rotate-12 opacity-[0.13] transition duration-500 group-hover:scale-110 group-hover:rotate-6 lg:size-72" strokeWidth={1.4} />
@@ -246,7 +244,7 @@ function BloqueCuaderno({ c, color, abriendo, deshabilitado, onEntrar }: PropsBl
   const Icono = iconoCuaderno(c);
   return (
     <button type="button" onClick={onEntrar} disabled={deshabilitado} aria-label={`Entrar a ${c.nombre}`}
-      className="tapa-color grano foco group relative flex min-h-[184px] min-w-0 flex-col overflow-hidden rounded-3xl p-4 text-left shadow-card transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-default lg:p-5"
+      className="tapa-color foco group relative flex min-h-[184px] min-w-0 flex-col overflow-hidden rounded-3xl p-4 text-left shadow-card transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-default lg:p-5"
       style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
       <Icono aria-hidden className="pointer-events-none absolute -right-6 -bottom-6 size-32 rotate-12 opacity-[0.12] transition duration-500 group-hover:scale-110 group-hover:rotate-6" strokeWidth={1.4} />
       <span className="relative flex items-start justify-between gap-2">

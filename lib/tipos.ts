@@ -130,6 +130,8 @@ export type Movimiento = {
   tarjeta_id: number | null;
   /** Ítem del presupuesto al que corresponde (p. ej. "Combustible" en "Transporte y Salud") */
   rubro_id?: number | null;
+  /** Comercio del catálogo (lib/comercios.ts): "ara", "spotify"… Nulo = se reconoce por la descripción. */
+  comercio?: string | null;
   /** Cuándo y quién lo registró; cuándo y quién lo editó por última vez (usuario_id de miembros) */
   creado?: string;
   creado_por?: string | null;

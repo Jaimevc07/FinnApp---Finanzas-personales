@@ -72,11 +72,11 @@ function VistaProductos() {
 
   return (
     <>
-      <EncabezadoPantalla titulo="Productos" subtitulo={<>Lo que vendes · <b className="font-semibold text-ink">con su precio</b></>} derecha={<span className="hidden sm:block"><EstadoConexion /></span>} />
+      <EncabezadoPantalla centrado titulo="Productos" subtitulo={<>Lo que vendes · <b className="font-semibold text-ink">con su precio</b></>} derecha={<span className="hidden sm:block"><EstadoConexion /></span>} />
 
       <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
-          <section className="relative flex flex-col gap-5 lg:grano lg:rounded-3xl lg:bg-surface/70 lg:p-6 lg:shadow-card lg:backdrop-blur-xl">
+          <section className="relative flex flex-col gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
             <div className="flex flex-col gap-3">
               <EtiquetaHeroe icono={Package}>Productos para vender</EtiquetaHeroe>
               <CifraHeroe sinMoneda valor={vigentes.length} de={vigentes.length === 1 ? 'producto' : 'productos'} etiqueta={`${vigentes.length} productos, ${disponibles} disponibles hoy`} />

@@ -3,14 +3,16 @@
 /* Tokens del sistema diseno-fin-tech (.claude/skills/diseno-fin-tech/references/tokens.css) */
 :root {
   color-scheme: light;
-  --bg: #f4f3f0;
-  --surface: #ffffff;
-  --surface-2: #efeeea;
-  --surface-3: #e2e1dc;
-  --line: #e4e3de;
-  --ink: #111113;
-  --ink-2: #3b3b40;
-  --muted: #6b6a71;
+  /* Fondo blanco, tarjetas en gris plano sin sombra; el panel inferior y las hojas van en blanco */
+  --bg: #ffffff;
+  --surface: #f4f4f5;
+  --surface-2: #e9e9ec;
+  --surface-3: #dcdce0;
+  --panel: #ffffff;
+  --line: #e7e7ea;
+  --ink: #0a0a0b;
+  --ink-2: #3a3a3f;
+  --muted: #6b6b72;
   --on-ink: #ffffff;
 
   /* Color de acción y selección: cambia según la pestaña (data-tono en <html>, ver más abajo). Violeta por defecto.
@@ -28,18 +30,8 @@
   --sec-soft: #fff1e8;
   --sec-fill: #cf4a0a;
   --sec-ink: #ffffff;
-  /* Botón de registrar: degradado tono de la pestaña → naranja, ícono blanco */
-  --fab-a: var(--accent-fill);
-  --fab-b: var(--sec-fill);
-  --fab-c: var(--accent-fill);
-  --fab-ink: #ffffff;
-  --fab-borde: rgb(255 255 255 / 0);
   /* Tapas de libros y carpetas (Tus cuadernos): el color del cuaderno tal cual; en oscuro, más profundo */
   --tapa-pct: 100%;
-  /* Grano tipo película (clase .grano) y auroras del fondo (components/aurora.tsx) */
-  --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.3 0 0 0 -0.45'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
-  --grano-op: 0.07;
-  --aurora-op: 0.5;
   --pos: #0e9f4e;
   --pos-text: #0b7a3b;
   --pos-soft: #e3f6ea;
@@ -63,8 +55,10 @@
   /* La tarjeta de atrás (tarjetas apiladas) */
   --fin-atras: #4a4a50;
 
-  --shadow-card: 0 0 0 1px rgb(17 17 19 / 0.035), 0 1px 2px rgb(17 17 19 / 0.04), 0 12px 32px -18px rgb(17 17 19 / 0.2);
+  /* Sombra mínima: un hilo casi invisible y un difuso corto para que las tarjetas grises no se pierdan en el blanco */
+  --shadow-card: 0 0 0 1px rgb(10 10 11 / 0.04), 0 1px 2px rgb(10 10 11 / 0.06), 0 6px 16px -8px rgb(10 10 11 / 0.12);
   --shadow-fin: 0 24px 48px -24px rgb(17 17 19 / 0.55);
+  --shadow-panel: 0 -1px 0 var(--line), 0 -24px 40px -28px rgb(0 0 0 / 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,11 +66,12 @@
     color-scheme: dark;
     /* Negro puro como la referencia: en OLED ahorra batería y las tarjetas flotan con un hilo claro */
     --bg: #000000;
-    --surface: #111113;
-    --surface-2: #1b1b1e;
-    --surface-3: #27272b;
-    --line: #232327;
-    --ink: #f5f5f4;
+    --surface: #141416;
+    --surface-2: #1f1f22;
+    --surface-3: #2a2a2e;
+    --panel: #0b0b0c;
+    --line: #26262a;
+    --ink: #f5f5f5;
     --ink-2: #d4d4d6;
     --muted: #9b9aa1;
     --on-ink: #111113;
@@ -91,17 +86,7 @@
     --sec-soft: #2a1a10;
     --sec-fill: #ff7a2e;
     --sec-ink: #111113;
-    /* En oscuro: gris → azul → negro con ícono blanco y un hilo claro (igual en todas las pestañas) */
-    --fab-a: #4b505c;
-    --fab-b: #2563eb;
-    --fab-c: #0a0a0c;
-    --fab-ink: #ffffff;
-    --fab-borde: rgb(255 255 255 / 0.14);
-  --tapa-pct: 62%;
     --tapa-pct: 62%;
-    --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -0.5'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
-    --grano-op: 0.06;
-    --aurora-op: 0.75;
     --pos: #2bc46b;
     --pos-text: #34d27a;
     --pos-soft: #0f2418;
@@ -115,7 +100,8 @@
     --fin-to: #0c0c0e;
     --fin-glow: color-mix(in srgb, var(--accent) 34%, transparent);
     --fin-atras: #2c2c31;
-    --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 40px -24px rgb(0 0 0 / 0.9);
+    --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 6px 16px -8px rgb(0 0 0 / 0.8);
+    --shadow-panel: 0 -1px 0 rgb(255 255 255 / 0.09);
     --shadow-fin: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.9);
   }
 }
@@ -124,11 +110,12 @@
   color-scheme: dark;
   /* Negro puro como la referencia: en OLED ahorra batería y las tarjetas flotan con un hilo claro */
   --bg: #000000;
-  --surface: #111113;
-  --surface-2: #1b1b1e;
-  --surface-3: #27272b;
-  --line: #232327;
-  --ink: #f5f5f4;
+  --surface: #141416;
+  --surface-2: #1f1f22;
+  --surface-3: #2a2a2e;
+  --panel: #0b0b0c;
+  --line: #26262a;
+  --ink: #f5f5f5;
   --ink-2: #d4d4d6;
   --muted: #9b9aa1;
   --on-ink: #111113;
@@ -143,16 +130,7 @@
   --sec-soft: #2a1a10;
   --sec-fill: #ff7a2e;
   --sec-ink: #111113;
-  /* En oscuro: gris → azul → negro con ícono blanco y un hilo claro (igual en todas las pestañas) */
-  --fab-a: #4b505c;
-  --fab-b: #2563eb;
-  --fab-c: #0a0a0c;
-  --fab-ink: #ffffff;
-  --fab-borde: rgb(255 255 255 / 0.14);
   --tapa-pct: 62%;
-  --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -0.5'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
-  --grano-op: 0.06;
-  --aurora-op: 0.75;
   --pos: #2bc46b;
   --pos-text: #34d27a;
   --pos-soft: #0f2418;
@@ -166,7 +144,8 @@
   --fin-to: #0c0c0e;
   --fin-glow: color-mix(in srgb, var(--accent) 34%, transparent);
   --fin-atras: #2c2c31;
-  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 40px -24px rgb(0 0 0 / 0.9);
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 6px 16px -8px rgb(0 0 0 / 0.8);
+  --shadow-panel: 0 -1px 0 rgb(255 255 255 / 0.09);
   --shadow-fin: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.9);
 }
 
@@ -378,6 +357,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-panel: var(--panel);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -411,6 +391,7 @@
 
   --shadow-card: var(--shadow-card);
   --shadow-fin: var(--shadow-fin);
+  --shadow-panel: var(--shadow-panel);
 }
 
 /* ---------- Base ---------- */
@@ -460,11 +441,11 @@ input[type='number']::-webkit-outer-spin-button {
 }
 .campo:has(> .ctl:focus, > div.relative > .ctl:focus) {
   border-color: var(--accent);
-  background: var(--surface);
+  background: var(--panel);
 }
 /* Entradas que piden fondo blanco (formularios sobre un panel gris) */
 .campo:has(> .ctl.bg-surface\!, > div.relative[class*=':bg-surface'] > .ctl) {
-  background: var(--surface);
+  background: var(--panel);
 }
 .campo:has(> .ctl, > div.relative > .ctl) > label {
   padding: 0 16px;
@@ -504,81 +485,56 @@ input[type='number']::-webkit-outer-spin-button {
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- Estética IA: grano, auroras y bordes que brillan ---------- */
-
-/* Grano tipo película: utilidad `grano` (admite variantes, p. ej. lg:grano). El elemento debe estar posicionado
-   (relative, absolute o fixed): el ruido va en un ::after que lo cubre, por encima del contenido y sin recibir toques. */
-@utility grano {
-  isolation: isolate;
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: inherit;
-    background-image: var(--grano);
-    background-size: 180px 180px;
-    opacity: var(--grano-op);
-    pointer-events: none;
-  }
+/* ---------- Zona oscura (cabecera de Inicio) ----------
+   Tarjeta negra del saldo (mes, saldo, nota y pastillas de acción); el encabezado va encima, sobre el fondo de la app. Redefine los tokens
+   para que todo lo de adentro (textos, baldosas, selector) se vea como en el tema oscuro, en ambos temas. */
+.zona-oscura {
+  color-scheme: dark;
+  --surface: rgb(255 255 255 / 0.08);
+  --surface-2: rgb(255 255 255 / 0.14);
+  --surface-3: rgb(255 255 255 / 0.2);
+  --line: rgb(255 255 255 / 0.12);
+  --ink: #f5f5f5;
+  --ink-2: #d4d4d8;
+  --muted: #a1a1a8;
+  --on-ink: #0a0a0b;
+  --pos-text: #34d27a;
+  --neg-text: #ff6b70;
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: var(--ink);
+  /* Negro sólido, sin brillo ni borde de luz. En oscuro, un negro apenas más claro para que no se pierda en el fondo */
+  background: #0a0a0b;
+  box-shadow: 0 16px 32px -20px rgb(0 0 0 / 0.5);
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .zona-oscura { background: #161618; box-shadow: none; }
+}
+:root[data-theme="dark"] .zona-oscura { background: #161618; box-shadow: none; }
 
-/* Auroras del fondo: manchas del tono de la pestaña y del naranja que derivan lento */
-.aurora { opacity: var(--aurora-op); }
-.aurora > span {
+/* ---------- Tarjeta metálica (components/ui/tarjeta-fin.tsx) ----------
+   Negra con un cepillado fino y un brillo diagonal; igual en claro y oscuro. */
+.metal {
+  background: linear-gradient(160deg, #3a3a3f 0%, #1a1a1d 40%, #0c0c0e 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 40px -20px rgb(0 0 0 / 0.6);
+}
+.metal::before {
+  content: '';
   position: absolute;
-  border-radius: 9999px;
-  will-change: transform;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(100deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 5px);
+  pointer-events: none;
 }
-.aurora .a1 {
-  top: -18vmax; left: -14vmax; width: 60vmax; height: 60vmax;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 65%);
-  animation: deriva-1 22s ease-in-out infinite alternate;
-}
-.aurora .a2 {
-  top: -10vmax; right: -20vmax; width: 52vmax; height: 52vmax;
-  background: radial-gradient(circle, color-mix(in srgb, var(--sec) 38%, transparent) 0%, transparent 65%);
-  animation: deriva-2 26s ease-in-out infinite alternate;
-}
-.aurora .a3 {
-  top: 38vh; left: 10vw; width: 46vmax; height: 46vmax;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, color-mix(in srgb, var(--sec) 22%, transparent)) 0%, transparent 65%);
-  animation: deriva-3 30s ease-in-out infinite alternate;
-}
-@keyframes deriva-1 { to { transform: translate(12vw, 8vh) scale(1.15); } }
-@keyframes deriva-2 { to { transform: translate(-14vw, 12vh) scale(0.9); } }
-@keyframes deriva-3 { to { transform: translate(8vw, -10vh) scale(1.2); } }
-
-/* Borde que brilla y gira (tono de la pestaña → naranja), como las tarjetas de las apps de IA */
-@property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.borde-ia {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    conic-gradient(from var(--giro), var(--accent), var(--sec), color-mix(in srgb, var(--accent) 20%, transparent), var(--accent)) border-box;
-  animation: girar-borde 4s linear infinite;
-}
-@keyframes girar-borde { to { --giro: 360deg; } }
-
-/* Texto en degradado (tono de la pestaña → naranja) */
-.texto-ia {
-  background: linear-gradient(120deg, var(--accent), var(--sec));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Botón de registrar: degradado plano (tono de la pestaña ↔ naranja) que fluye de lado a lado */
-.fab-gradiente {
-  background: linear-gradient(120deg, var(--fab-a), var(--fab-b), var(--fab-c));
-  background-size: 220% 220%;
-  color: var(--fab-ink);
-  box-shadow: inset 0 0 0 1px var(--fab-borde), var(--shadow-fin);
-  animation: fluir-gradiente 5s ease-in-out infinite;
-}
-@keyframes fluir-gradiente {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+.metal::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  top: -40%;
+  width: 60%;
+  height: 180%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+  pointer-events: none;
 }
 
 /* Tus cuadernos: portada con el color del cuaderno. Llega en --c (var(--cat-<tono>-text));
@@ -637,7 +593,7 @@ dialog.hoja {
   max-width: 100%;
   border: 0;
   padding: 0;
-  background: var(--surface);
+  background: var(--panel);
   color: var(--ink);
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -12px 48px -12px rgb(0 0 0 / 0.35);
@@ -836,4 +792,10 @@ dialog.hoja-espectacular[data-cerrando] :is(.hoja-cabeza, .hoja-cuerpo, .hoja-pi
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   }
+}
+
+/* Detalle que se despliega debajo de una fila (Cómo va el mes) */
+@keyframes desplegar {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
 }

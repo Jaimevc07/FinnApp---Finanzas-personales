@@ -1,7 +1,9 @@
 // Tema claro / oscuro / del sistema: se guarda en localStorage ('fh-tema') y se aplica con data-theme en <html>.
 export type Tema = 'sistema' | 'claro' | 'oscuro';
 
-export const COLOR_BARRA = { claro: '#f4f3f0', oscuro: '#000000' } as const;
+export const COLOR_BARRA = { claro: '#ffffff', oscuro: '#000000' } as const;
+
+const pintarBarra = (c: string) => document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c));
 
 export function temaGuardado(): Tema {
   try {
@@ -21,6 +23,6 @@ export function aplicarTema(t: Tema) {
   if (t === 'sistema') delete r.dataset.theme;
   else r.dataset.theme = t === 'oscuro' ? 'dark' : 'light';
   // La barra de estado del celular se funde con el fondo
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', esOscuro(t) ? COLOR_BARRA.oscuro : COLOR_BARRA.claro));
+  pintarBarra(esOscuro(t) ? COLOR_BARRA.oscuro : COLOR_BARRA.claro);
   try { if (t === 'sistema') localStorage.removeItem('fh-tema'); else localStorage.setItem('fh-tema', t); } catch { /* */ }
 }
