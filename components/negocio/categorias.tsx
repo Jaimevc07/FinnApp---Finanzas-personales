@@ -22,7 +22,7 @@ type Borrador = { id?: number; nombre: string; clase: Clase; control: Control; i
 const VACIO: Borrador = { nombre: '', clase: 'gasto', control: 'Flexible', icono: null };
 const esFijo = (c: Categoria) => c.control === 'Fijo';
 
-export function TarjetaCategoriasNegocio() {
+export function TarjetaCategoriasNegocio({ plana }: { plana?: boolean } = {}) {
   const { estado, puedeEditar, guardarCategoria, borrarCategoria, avisar } = useDatos();
   const [hoja, setHoja] = useState<{ abierta: boolean; b: Borrador }>({ abierta: false, b: VACIO });
   const [ocupado, setOcupado] = useState(false);
@@ -59,9 +59,9 @@ export function TarjetaCategoriasNegocio() {
   }
 
   return (
-    <Tarjeta sinPadding titulo="Categorías de gastos e ingresos" subtitulo="Para registrar en Movimientos lo que entra y sale del negocio"
+    <Tarjeta plana={plana} sinPadding titulo="Categorías de gastos e ingresos" subtitulo="Para registrar en Movimientos lo que entra y sale del negocio"
       accion={puedeEditar ? <PastillaSuave icono={Plus} onClick={() => setHoja({ abierta: true, b: VACIO })}>Agregar</PastillaSuave> : undefined}>
-      <ul className="px-3 pb-3 lg:px-4">
+      <ul className={plana ? '-mx-1' : 'px-3 pb-3 lg:px-4'}>
         {estado.categorias.map(c => {
           const Icono = iconoCategoria(c);
           const ingreso = c.seccion === 'ingreso';

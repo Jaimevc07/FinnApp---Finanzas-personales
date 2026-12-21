@@ -8,10 +8,10 @@ import { scriptTono } from '@/lib/tono';
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Finanzas Hogar', template: '%s · Finanzas Hogar' },
-  description: 'Presupuesto, plan de deudas, metas y registro de movimientos del hogar.',
-  applicationName: 'Finanzas Hogar',
-  appleWebApp: { capable: true, title: 'Finanzas', statusBarStyle: 'default' },
+  title: { default: 'FinnApp · Finanzas personales y negocios', template: '%s · FinnApp' },
+  description: 'Finanzas personales y negocios: presupuesto, gastos, deudas, metas y pedidos en un solo lugar.',
+  applicationName: 'FinnApp',
+  appleWebApp: { capable: true, title: 'FinnApp', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
 };
 

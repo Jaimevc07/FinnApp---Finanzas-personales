@@ -10,7 +10,7 @@ import { borrarCopiaLocal } from './proveedor';
 import { BotonPrimario, BotonSecundario } from './ui/botones';
 import { Campo, Entrada } from './ui/campos';
 import { Esqueleto } from './ui/estructura';
-import { Marca } from './ui/marca';
+import { Marca, Palabra } from './ui/marca';
 
 type Info = { invitado_por: string | null; estado: 'pendiente' | 'usado' | 'vencido'; sesion: { correo: string; miembro: boolean } | null };
 
@@ -84,11 +84,11 @@ export function Unirse({ token }: { token: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
       <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-3xl bg-ink shadow-fin"><Marca className="size-9" claro /></span>
+        <Marca tamano="lg" className="shadow-fin" />
         {info ? (
           <>
             <p className="mt-5 text-[13px] text-muted">{info.invitado_por ? `${primerNombre(info.invitado_por)} te invitó a` : 'Te invitaron a'}</p>
-            <h1 className="mt-1 text-[24px] leading-tight font-bold tracking-tight">Finanzas Hogar</h1>
+            <h1 className="mt-1 text-[24px] leading-tight"><Palabra /></h1>
             <p className="mt-2 max-w-[320px] text-[13px] text-muted">Crea tu cuenta para organizar tu presupuesto, tus gastos y tus metas. Tus cuadernos son solo tuyos hasta que los compartas.</p>
           </>
         ) : noExiste ? (

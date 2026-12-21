@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FinnApp · Ajustes · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFFFF; --surface: #F4F4F5; --surface-2: #E9E9EC; --panel: #FFFFFF; --line: #E7E7EA;
+    --ink: #0A0A0B; --ink-2: #3A3A3F; --muted: #6B6B72; --on-ink: #FFFFFF;
+    --pos: #0E9F4E; --pos-text: #0B7A3B; --pos-soft: #E3F6EA; --neg: #DC2F34; --neg-text: #C4262B; --neg-soft: #FDE8E8;
+    --warn-soft: #FFF4D6; --warn-text: #8A5A00;
+    --accent: #7C3AED; --accent-strong: #6D28D9; --accent-soft: #EFE9FE; --accent-fill: #6D28D9;
+    --shadow-card: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 3px rgb(10 10 11 / .06);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #e4e4e7; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .pagina { max-width: 1320px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { font-size: 28px; letter-spacing: -.025em; }
+  .intro { color: #4a4a50; margin-top: 8px; max-width: 920px; line-height: 1.55; font-size: 14.5px; }
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 32px; align-items: start; }
+  .prop .num { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .prop h2 { font-size: 19px; letter-spacing: -.02em; }
+  .prop p.desc { font-size: 13px; color: #4a4a50; line-height: 1.5; margin: 6px 0 14px; min-height: 96px; }
+  .pros { margin-top: 14px; background: #fff; border-radius: 20px; padding: 14px 16px; font-size: 12.5px; line-height: 1.5; }
+  .pros li { list-style: none; padding-left: 18px; position: relative; margin-top: 5px; }
+  .pros li:first-child { margin-top: 0; }
+  .pros li::before { position: absolute; left: 0; font-weight: 800; }
+  .pros .si::before { content: "+"; color: #0B7A3B; }
+  .pros .no::before { content: "−"; color: #C4262B; }
+
+  .tel { width: 390px; max-width: 100%; background: var(--bg); border-radius: 40px; padding: 14px 16px 24px; box-shadow: 0 0 0 10px #0A0A0B, 0 30px 60px -30px rgb(0 0 0 / .5); margin: 10px auto 0; height: 1040px; overflow: hidden; position: relative; }
+  .tel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(transparent, #fff); }
+  .estado { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; padding: 2px 8px 6px; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .enc { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 52px; }
+  .enc b { text-align: center; font-size: 17px; letter-spacing: -.01em; }
+  .enc .bc { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-2); }
+  .conex { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .conex i { width: 8px; height: 8px; border-radius: 50%; background: var(--pos); }
+  .av { border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .av.g { background: var(--surface-2); color: var(--ink-2); }
+
+  /* Listas agrupadas (P1) */
+  .perfil { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 10px; }
+  .perfil .av { width: 72px; height: 72px; font-size: 22px; }
+  .perfil b { font-size: 20px; letter-spacing: -.02em; margin-top: 10px; }
+  .perfil small { font-size: 13px; color: var(--muted); }
+  .perfil .editar { margin-top: 10px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; }
+  .grupo { margin-top: 18px; }
+  .grupo .cab { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 0 6px 8px; }
+  .lista { background: var(--surface); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-card); }
+  .fila { display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 56px; }
+  .fila + .fila { border-top: 1px solid var(--line); }
+  .fila .ic { width: 34px; height: 34px; border-radius: 11px; background: var(--panel); display: grid; place-items: center; color: var(--ink-2); box-shadow: var(--shadow-card); }
+  .fila .ic svg.i { width: 17px; height: 17px; }
+  .fila .t { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; }
+  .fila .t small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .fila .v { font-size: 13px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .fila .ch { color: #A9A9AF; width: 18px; height: 18px; }
+  .fila.peligro .t { color: var(--neg-text); }
+  .fila.peligro .ic { color: var(--neg-text); background: var(--neg-soft); box-shadow: none; }
+  .caras { display: flex; } .caras .av { width: 24px; height: 24px; font-size: 9px; box-shadow: 0 0 0 2px var(--surface); } .caras .av + .av { margin-left: -7px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pill.pos { background: var(--pos-soft); color: var(--pos-text); }
+  .pill.gris { background: var(--surface-2); color: var(--ink-2); }
+  .version { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .version .tile { width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+  .version .tile svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* Hoja que se abre (P1) */
+  .hoja-mini { position: absolute; left: 0; right: 0; bottom: 0; background: var(--panel); border-radius: 32px 32px 0 0; box-shadow: 0 -20px 40px -20px rgb(0 0 0 / .35); padding: 10px 18px 26px; z-index: 2; }
+  .hoja-mini .asa { width: 40px; height: 5px; border-radius: 3px; background: var(--surface-2); margin: 0 auto 14px; }
+  .hoja-mini h4 { font-size: 18px; letter-spacing: -.02em; }
+  .hoja-mini p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .velo { position: absolute; inset: 0; background: rgb(10 10 11 / .35); z-index: 1; }
+  .opciones3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .opciones3 span { border-radius: 18px; background: var(--surface); padding: 12px 6px; text-align: center; font-size: 12.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .opciones3 span.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+  .opciones3 span.on svg { color: var(--accent-strong); }
+
+  /* P2 tablero */
+  .negra { background: #0A0A0B; color: #fff; border-radius: 24px; padding: 18px; position: relative; overflow: hidden; }
+  .negra .micro { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+  .negra .nom { font-size: 24px; font-weight: 700; letter-spacing: -.03em; margin-top: 8px; }
+  .negra .sub { font-size: 12px; color: rgb(255 255 255 / .6); margin-top: 3px; }
+  .negra .acc { display: flex; gap: 8px; margin-top: 16px; }
+  .negra .acc span { height: 38px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / .12); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .negra .acc span.blanco { background: #fff; color: #0A0A0B; }
+  .negra .acc svg.i { width: 15px; height: 15px; }
+  .negra .caras .av { box-shadow: 0 0 0 2px #0A0A0B; background: #2a2a2e; color: #fff; width: 30px; height: 30px; font-size: 10px; }
+  .negra .ico { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: rgb(255 255 255 / .12); display: grid; place-items: center; }
+  .rej4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .bal { background: var(--surface); border-radius: 20px; padding: 14px; min-height: 112px; display: flex; flex-direction: column; box-shadow: var(--shadow-card); }
+  .bal .ic { width: 36px; height: 36px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow-card); color: var(--ink-2); }
+  .bal .ic svg.i { width: 18px; height: 18px; }
+  .bal b { margin-top: auto; padding-top: 10px; font-size: 14px; letter-spacing: -.01em; }
+  .bal small { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-2); border-radius: 999px; padding: 3px; margin-top: 8px; }
+  .seg span { height: 30px; border-radius: 999px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+  .seg span.on { background: var(--ink); color: #fff; }
+  .tarj { background: var(--surface); border-radius: 22px; padding: 16px; margin-top: 12px; box-shadow: var(--shadow-card); }
+  .tarj .tt { display: flex; justify-content: space-between; align-items: center; }
+  .tarj .tt b { font-size: 15px; letter-spacing: -.01em; }
+  .tarj .tt small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .psuave { height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .psuave svg.i { width: 15px; height: 15px; }
+  .psuave.n { background: var(--surface-2); color: var(--ink-2); }
+  .psuave.neg { background: var(--neg-soft); color: var(--neg-text); }
+  .per { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .per + .per { border-top: 1px solid var(--line); }
+  .per .av { width: 36px; height: 36px; font-size: 12px; }
+  .per div { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; }
+  .per div small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .plegada { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 22px; padding: 14px 16px; margin-top: 12px; box-shadow: var(--shadow-card); }
+  .plegada .t { flex: 1; font-size: 14.5px; font-weight: 700; }
+  .plegada .t small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .plegada .cir { width: 32px; height: 32px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow-card); }
+  .plegada .cir svg.i { width: 16px; height: 16px; }
+
+  /* P3 secciones */
+  .segm { display: flex; gap: 6px; overflow: hidden; margin-top: 12px; }
+  .segm span { height: 38px; padding: 0 14px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .segm span.on { background: var(--ink); color: #fff; }
+  .segm svg.i { width: 15px; height: 15px; }
+  .titsec { margin-top: 18px; }
+  .titsec b { font-size: 22px; letter-spacing: -.025em; display: block; }
+  .titsec small { font-size: 12.5px; color: var(--muted); }
+  .interr { width: 44px; height: 26px; border-radius: 999px; background: var(--accent-fill); position: relative; flex-shrink: 0; }
+  .interr::after { content: ""; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+  .interr.off { background: var(--surface-2); } .interr.off::after { right: auto; left: 3px; }
+
+  .escritorio { margin-top: 40px; background: #fff; border-radius: 28px; padding: 24px; }
+  .escritorio h3 { font-size: 18px; letter-spacing: -.02em; }
+  .escritorio p { font-size: 13px; color: #4a4a50; margin-top: 4px; line-height: 1.5; }
+  .esc { display: grid; grid-template-columns: 180px 300px 1fr; gap: 0; margin-top: 16px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; height: 360px; }
+  .esc .lat { background: var(--bg); border-right: 1px solid var(--line); padding: 16px 12px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .esc .lat div { padding: 8px 10px; border-radius: 999px; }
+  .esc .lat div.on { background: var(--ink); color: #fff; }
+  .esc .col { padding: 16px; border-right: 1px solid var(--line); }
+  .esc .det { padding: 20px 24px; background: var(--bg); }
+  .esc .fila { min-height: 46px; font-size: 13px; }
+  .esc .fila.on { background: var(--accent-soft); }
+
+  .eleccion { margin-top: 40px; background: var(--ink); color: #f5f5f5; border-radius: 28px; padding: 24px 28px; font-size: 14px; line-height: 1.6; }
+  .eleccion b { color: #fff; }
+  @media (max-width: 1260px) { .props { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .props { grid-template-columns: 1fr; } .esc { grid-template-columns: 1fr; height: auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="F" viewBox="0 0 64 64"><rect x="13" y="9" width="12.5" height="46" rx="6.25"/><rect x="13" y="9" width="35" height="12.5" rx="6.25"/><rect x="13" y="27.5" width="24" height="12.5" rx="6.25"/><circle cx="46.5" cy="48.5" r="6.75"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="atras" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="libro" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="personas" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="invitar" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></symbol>
+  <symbol id="historial" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="luna" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="cel" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="descargar" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="subir" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="excel" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
+  <symbol id="reiniciar" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="basura" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+  <symbol id="llave" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+  <symbol id="lapiz" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+  <symbol id="compartir" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+  <symbol id="cambiar" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+  <symbol id="usuario" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+</defs></svg>
+
+<div class="pagina">
+  <h1>Ajustes · 3 propuestas</h1>
+  <p class="intro">
+    Hoy Ajustes es una columna de hasta nueve tarjetas grandes: cuaderno, personas, cuenta, invitar a la app, notificaciones, apariencia, instalar,
+    copia de seguridad y restablecer. Todas pesan lo mismo, así que cambiar el tema o ver quién está en el cuaderno obliga a recorrer toda la pantalla,
+    y "Restablecer" (lo más delicado) queda abierto al lado de lo cotidiano. Las tres propuestas mantienen <b>todas las funciones</b>; cambia cómo se ordenan y cuánto se ve de entrada.
+  </p>
+
+  <div class="props">
+    <!-- ======================= P1 ======================= -->
+    <section class="prop">
+      <div class="num">Propuesta 1</div>
+      <h2>Lista agrupada · como los ajustes del celular</h2>
+      <p class="desc">Arriba tu perfil. Debajo, filas cortas en cuatro grupos (<b>Este cuaderno, Esta app, Datos, Cuenta</b>) que muestran el valor actual a la derecha
+        ("2 personas", "Activas", "Sistema"). Tocar una fila abre una hoja con el detalle: lo que hoy es cada tarjeta. Lo delicado queda en rojo, al fondo.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc"><span></span><b>Ajustes</b><span></span></div>
+        <div style="text-align:center"><span class="conex"><i></i>Guardado</span></div>
+        <div class="perfil">
+          <span class="av">JV</span>
+          <b>Jaime Vargas</b>
+          <small>jaime@correo.com</small>
+          <span class="editar">Editar perfil</span>
+        </div>
+
+        <div class="grupo">
+          <div class="cab">Este cuaderno</div>
+          <div class="lista">
+            <div class="fila"><span class="ic"><svg class="i"><use href="#libro"/></svg></span><span class="t">Jaime &amp; María<small>Propietario</small></span><span class="v">Cambiar</span><svg class="i ch"><use href="#chev"/></svg></div>
+            <div class="fila"><span class="ic"><svg class="i"><use href="#personas"/></svg></span><span class="t">Personas</span><span class="v"><span class="caras"><span class="av">JV</span><span class="av g">M</span></span>2</span><svg class="i ch"><use href="#chev"/></svg></div>
+            <div class="fila"><span class="ic"><svg class="i"><use href="#historial"/></svg></span><span class="t">Actividad</span><svg class="i ch"><use href="#chev"/></svg></div>
+          </div>
+        </div>
+        <div class="grupo">
+          <div class="cab">Esta app</div>
+          <div class="lista">
+            <div class="fila"><span class="ic"><svg class="i"><use href="#campana"/></svg></span><span class="t">Notificaciones</span><span class="pill pos">● Activas</span><svg class="i ch"><use href="#chev"/></svg></div>
+            <div class="fila"><span class="ic"><svg class="i"><use href="#luna"/></svg></span><span class="t">Apariencia</span><span class="v">Sistema</span><svg class="i ch"><use href="#chev"/></svg></div>
+            <div class="fila"><span class="ic"><svg class="i"><use href="#cel"/></svg></span><span class="t">Instalar en el celular</span><span class="v">Instalada</span><svg class="i ch"><use href="#chev"/></svg></div>
+            <div class="fila"><span class="ic"><svg class="i"><use href="#compartir"/></svg></span><span class="t">Invitar a la app</span><svg class="i ch"><use href="#chev"/></svg></div>
+          </div>
+        </div>
+        <div class="grupo">
+          <div class="cab">Datos</div>
+          <div class="lista">
+            <div class="fila"><span class="ic"><svg class="i"><use href="#descargar"/></svg></span><span class="t">Copia de seguridad<small>Exportar o importar</small></span><svg class="i ch"><use href="#chev"/></svg></div>
+            <div class="fila peligro"><span class="ic"><svg class="i"><use href="#reiniciar"/></svg></span><span class="t">Restablecer datos</span><svg class="i ch"><use href="#chev"/></svg></div>
+          </div>
+        </div>
+
+        <div class="velo"></div>
+        <div class="hoja-mini">
+          <div class="asa"></div>
+          <h4>Apariencia</h4>
+          <p>El modo oscuro también cuida la batería en pantallas OLED</p>
+          <div class="opciones3">
+            <span class="on"><svg class="i"><use href="#monitor"/></svg>Sistema</span>
+            <span><svg class="i"><use href="#sol"/></svg>Claro</span>
+            <span><svg class="i"><use href="#luna"/></svg>Oscuro</span>
+          </div>
+        </div>
+      </div>
+      <ul class="pros">
+        <li class="si">Todo cabe en una pantalla y se lee de un vistazo, con el valor actual de cada cosa.</li>
+        <li class="si">Es el patrón que la gente ya conoce del celular.</li>
+        <li class="si">Lo delicado (restablecer, eliminar cuaderno) queda dentro de su hoja, no a la vista.</li>
+        <li class="si">En escritorio: la lista a la izquierda y el detalle a la derecha (abajo).</li>
+        <li class="no">Un toque más para llegar a cada cosa.</li>
+      </ul>
+    </section>
+
+    <!-- ======================= P2 ======================= -->
+    <section class="prop">
+      <div class="num">Propuesta 2</div>
+      <h2>Tablero · el cuaderno protagonista</h2>
+      <p class="desc">Como Inicio: la <b>tarjeta negra</b> es el cuaderno (nombre, permiso, caras, Invitar y Cambiar). Debajo, cuatro baldosas para lo rápido (apariencia se cambia ahí mismo),
+        la lista de personas y tu cuenta. Lo de datos (copia y restablecer) queda plegado al final en "Datos del cuaderno".</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc"><span class="bc"><span class="av" style="width:36px;height:36px;font-size:12px">JV</span></span><b>Ajustes</b><span></span></div>
+
+        <div class="negra" style="margin-top:6px">
+          <span class="ico"><svg class="i"><use href="#libro"/></svg></span>
+          <div class="micro">Este cuaderno</div>
+          <div class="nom">Jaime &amp; María</div>
+          <div class="sub">Propietario · Guardado hace un momento</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:rgb(255 255 255 / .75)"><span class="caras"><span class="av">JV</span><span class="av">M</span></span>2 personas</div>
+          <div class="acc"><span class="blanco"><svg class="i"><use href="#invitar"/></svg>Invitar</span><span><svg class="i"><use href="#cambiar"/></svg>Cambiar</span><span><svg class="i"><use href="#historial"/></svg>Actividad</span></div>
+        </div>
+
+        <div class="rej4">
+          <div class="bal"><span class="ic"><svg class="i"><use href="#campana"/></svg></span><b>Notificaciones</b><small style="color:var(--pos-text)">● 6 de 8 activas</small></div>
+          <div class="bal"><span class="ic"><svg class="i"><use href="#luna"/></svg></span><b>Apariencia</b><div class="seg"><span class="on">Auto</span><span>Claro</span><span>Oscuro</span></div></div>
+          <div class="bal"><span class="ic"><svg class="i"><use href="#cel"/></svg></span><b>Instalar</b><small>Ya está instalada</small></div>
+          <div class="bal"><span class="ic"><svg class="i"><use href="#compartir"/></svg></span><b>Invitar a la app</b><small>Enlace para alguien nuevo</small></div>
+        </div>
+
+        <div class="tarj">
+          <div class="tt"><b>Personas<small>Decide quién edita y quién solo ve</small></b><span class="psuave"><svg class="i"><use href="#invitar"/></svg>Invitar</span></div>
+          <div class="per" style="margin-top:6px"><span class="av">JV</span><div>Jaime Vargas (tú)<small>Propietario</small></div></div>
+          <div class="per"><span class="av g">M</span><div>María<small>Puede editar</small></div><span class="psuave n"><svg class="i"><use href="#lapiz"/></svg>Permiso</span></div>
+        </div>
+
+        <div class="tarj">
+          <div class="tt"><b>Tu cuenta<small>jaime@correo.com</small></b></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="psuave n"><svg class="i"><use href="#lapiz"/></svg>Nombre</span><span class="psuave n"><svg class="i"><use href="#llave"/></svg>Contraseña</span><span class="psuave n"><svg class="i"><use href="#salir"/></svg>Cerrar sesión</span></div>
+        </div>
+
+        <div class="plegada"><span class="t">Datos del cuaderno<small>Copia de seguridad · Restablecer</small></span><span class="cir"><svg class="i"><use href="#abajo"/></svg></span></div>
+      </div>
+      <ul class="pros">
+        <li class="si">Habla el mismo idioma que Inicio y "Tus cuadernos" (tarjeta negra + baldosas).</li>
+        <li class="si">Lo más usado (invitar, cambiar de cuaderno, tema) está a un toque, sin hojas.</li>
+        <li class="si">Lo delicado queda plegado y al final.</li>
+        <li class="no">Sigue siendo más larga que la 1.</li>
+        <li class="no">Con un cuaderno de negocio las baldosas cambian (sale "Categorías").</li>
+      </ul>
+    </section>
+
+    <!-- ======================= P3 ======================= -->
+    <section class="prop">
+      <div class="num">Propuesta 3</div>
+      <h2>Secciones · pastillas arriba</h2>
+      <p class="desc">Ajustes se parte en cuatro secciones con pastillas deslizables: <b>Cuaderno · Cuenta · App · Datos</b>. Cada una muestra solo sus tarjetas, en limpio.
+        Abre en "Cuaderno" (lo más usado). Las notificaciones se activan ahí mismo con interruptores.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc"><span></span><b>Ajustes</b><span></span></div>
+        <div style="text-align:center"><span class="conex"><i></i>Guardado</span></div>
+        <div class="segm">
+          <span><svg class="i"><use href="#libro"/></svg>Cuaderno</span>
+          <span><svg class="i"><use href="#usuario"/></svg>Cuenta</span>
+          <span class="on"><svg class="i"><use href="#cel"/></svg>App</span>
+          <span><svg class="i"><use href="#escudo"/></svg>Datos</span>
+        </div>
+        <div class="titsec"><b>Esta app</b><small>Se guarda solo en este dispositivo</small></div>
+
+        <div class="tarj">
+          <div class="tt"><b>Notificaciones<small>Avisos aunque la app esté cerrada</small></b><span class="pill pos">● Activas</span></div>
+          <div class="per" style="margin-top:4px"><div>Pagos que se acercan<small>3 días antes, el día antes y el día</small></div><span class="interr"></span></div>
+          <div class="per"><div>Ingresos del día<small>El día en que debe llegar el sueldo</small></div><span class="interr"></span></div>
+          <div class="per"><div>Presupuesto en riesgo<small>Al 90 % o cuando se pasa</small></div><span class="interr"></span></div>
+          <div class="per"><div>Recordatorio de registrar<small>A las 8 p. m. si no se registró nada</small></div><span class="interr off"></span></div>
+          <div style="display:flex;gap:6px;margin-top:8px"><span class="psuave">Probar</span><span class="psuave n">Desactivar aquí</span></div>
+        </div>
+
+        <div class="tarj">
+          <div class="tt"><b>Apariencia</b></div>
+          <div class="seg" style="margin-top:10px"><span class="on">Sistema</span><span>Claro</span><span>Oscuro</span></div>
+        </div>
+
+        <div class="tarj">
+          <div class="tt"><b>Instalar en el celular<small>Ya estás usando la app instalada</small></b><span class="pill gris">✓ Lista</span></div>
+        </div>
+      </div>
+      <ul class="pros">
+        <li class="si">Cada sección es corta y se entiende sola.</li>
+        <li class="si">Los interruptores y el tema se cambian sin abrir nada.</li>
+        <li class="si">En escritorio las secciones pasan a un menú a la izquierda.</li>
+        <li class="no">Hay que saber en qué sección está cada cosa ("¿la contraseña está en Cuenta o en Datos?").</li>
+        <li class="no">Pastillas dentro de una pestaña que ya tiene su barra: más niveles de navegación.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="escritorio">
+    <h3>Propuesta 1 en escritorio</h3>
+    <p>La barra lateral de la app, la lista agrupada en una columna fija y el detalle de la fila elegida a la derecha (sin hojas: se ve en su lugar).</p>
+    <div class="esc">
+      <div class="lat"><div>Inicio</div><div>Movimientos</div><div>Presupuesto</div><div>Deudas y metas</div><div class="on">Ajustes</div></div>
+      <div class="col">
+        <div class="lista">
+          <div class="fila on"><span class="ic"><svg class="i"><use href="#personas"/></svg></span><span class="t">Personas</span><span class="v">2</span><svg class="i ch"><use href="#chev"/></svg></div>
+          <div class="fila"><span class="ic"><svg class="i"><use href="#campana"/></svg></span><span class="t">Notificaciones</span><span class="pill pos">● Activas</span></div>
+          <div class="fila"><span class="ic"><svg class="i"><use href="#luna"/></svg></span><span class="t">Apariencia</span><span class="v">Sistema</span></div>
+          <div class="fila"><span class="ic"><svg class="i"><use href="#descargar"/></svg></span><span class="t">Copia de seguridad</span></div>
+          <div class="fila peligro"><span class="ic"><svg class="i"><use href="#reiniciar"/></svg></span><span class="t">Restablecer datos</span></div>
+        </div>
+      </div>
+      <div class="det">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:20px;letter-spacing:-.02em">Personas en este cuaderno</b><p style="margin:2px 0 0">Invita a quien quieras y decide si puede editar o solo ver</p></div><span class="psuave"><svg class="i"><use href="#invitar"/></svg>Invitar</span></div>
+        <div class="per" style="margin-top:12px"><span class="av">JV</span><div>Jaime Vargas (tú)<small>jaime@correo.com · Propietario</small></div></div>
+        <div class="per"><span class="av g">M</span><div>María<small>maria@correo.com · Puede editar</small></div><span class="psuave n"><svg class="i"><use href="#lapiz"/></svg>Permiso</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eleccion">
+    <b>Mi recomendación: la 1 (Lista agrupada).</b> Ajustes es una pantalla de visita corta: entras, cambias una cosa y sales. La lista muestra todo en una pantalla con su valor actual,
+    esconde lo delicado y en escritorio aprovecha el ancho con lista + detalle. Las hojas reutilizan lo que ya hacen las tarjetas de hoy, así que no se pierde ninguna función.
+    Si prefieres que se sienta más como Inicio, la 2. Dime cuál y la implemento.
+  </div>
+</div>
+</body>
+</html>

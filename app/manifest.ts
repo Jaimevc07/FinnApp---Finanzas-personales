@@ -3,9 +3,9 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Finanzas Hogar',
-    short_name: 'Finanzas',
-    description: 'Presupuesto, plan de deudas, metas y registro de movimientos del hogar.',
+    name: 'FinnApp · Finanzas personales y negocios',
+    short_name: 'FinnApp',
+    description: 'Finanzas personales y negocios: presupuesto, gastos, deudas, metas y pedidos en un solo lugar.',
     lang: 'es-CO',
     start_url: '/',
     scope: '/',

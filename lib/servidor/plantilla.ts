@@ -63,7 +63,7 @@ const CONFIG_FILAS: { clave: keyof Config; etiqueta: string; texto?: boolean }[]
 ];
 
 const INSTRUCCIONES = [
-  'Plantilla de Finanzas Hogar',
+  'Plantilla de FinnApp',
   '',
   'Cómo usarla',
   '1. Llena las hojas "Presupuesto", "Metas" y "Configuración" en Excel o Google Sheets.',
@@ -112,7 +112,7 @@ function lista(ws: ExcelJS.Worksheet, col: number, opciones: string[], hasta = 4
 /** Arma el .xlsx. Con "vacia" conserva la estructura (secciones, categorías, rubros y metas) sin montos. */
 export async function generarPlantilla(e: Estado, vacia: boolean): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Finanzas Hogar';
+  wb.creator = 'FinnApp';
   wb.created = new Date();
 
   // Instrucciones

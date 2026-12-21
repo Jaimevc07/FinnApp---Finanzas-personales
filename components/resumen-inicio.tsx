@@ -8,34 +8,30 @@ import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import { useDatos } from './proveedor';
 import { BotonPrimario, PastillaSuave, cx } from './ui/botones';
-import { FilaMovimiento, Insignia } from './ui/datos';
+import { Insignia } from './ui/datos';
 import { Tarjeta, Vacio } from './ui/estructura';
+import { FilaHistorial } from './historial';
 import {
   calcularMetas, cuposTarjetas, movimientosDe, planDeudas, planVsReal, saludFinanciera, type Indicador, type NivelSalud, type ResumenPeriodo,
 } from '@/lib/calculos';
-import { cop, delta, fechaCorta, pct } from '@/lib/formato';
-import { iconoDe } from '@/lib/iconos';
-import { colorCategoria } from '@/lib/colores';
-import { comercioDeMovimiento } from '@/lib/comercios';
+import { cop, delta, pct } from '@/lib/formato';
 import { OTROS_GASTOS, type Estado } from '@/lib/tipos';
-import { quienFue } from '@/lib/miembros';
 
-const VISIBLES = 10;
+const VISIBLES = 5;
 
 /** Todos los movimientos del mes seleccionado, en Inicio. */
+/** Inicio: los últimos movimientos registrados con la misma fila del historial; la lista completa vive en Movimientos. */
 export function MovimientosDelMes() {
   const { estado, periodoId, fila, abrirRegistro, verRecibo, puedeEditar } = useDatos();
-  const [todos, setTodos] = useState(false);
   // Lo último que se registró primero (por cuándo se anotó, no por la fecha del movimiento); sin esa marca, por id
   const movs = [...movimientosDe(estado, periodoId)].sort((a, b) => (b.creado ?? '').localeCompare(a.creado ?? '') || b.id - a.id);
   const balance = movs.reduce((s, m) => s + (m.tipo === 'ingreso' ? m.valor : -m.valor), 0);
-  const lista = todos ? movs : movs.slice(0, VISIBLES);
   const mes = fila?.periodo.etiqueta ?? '';
 
   return (
     <Tarjeta
-      titulo={`Movimientos de ${mes}`}
-      subtitulo={movs.length ? `${movs.length} ${movs.length === 1 ? 'registrado' : 'registrados'} · balance ${delta(balance)}` : 'Lo que realmente entra y sale'}
+      titulo="Últimos movimientos"
+      subtitulo={movs.length ? `${movs.length} en ${mes} · balance ${delta(balance)}` : 'Lo que realmente entra y sale'}
       accion={puedeEditar ? <PastillaSuave icono={Plus} onClick={() => abrirRegistro()}>Registrar</PastillaSuave> : undefined}
     >
       {movs.length === 0 ? (
@@ -47,33 +43,13 @@ export function MovimientosDelMes() {
         />
       ) : (
         <>
-          <ul className="-mx-2 flex flex-col">
-            {lista.map(m => (
-              <li key={m.id}>
-                <FilaMovimiento
-                  titulo={m.descripcion}
-                  subtitulo={[fechaCorta(m.fecha), estado.rubros.find(r => r.id === m.rubro_id)?.nombre ?? m.categoria, estado.rubros.find(r => r.id === m.tarjeta_id)?.nombre ?? m.medio, quienFue(estado, m.creado_por)].filter(Boolean).join(' · ')}
-                  valor={m.valor}
-                  tipo={m.tipo}
-                  icono={m.tipo === 'egreso' ? iconoDe(m.categoria, estado.categorias) : undefined}
-                          color={colorCategoria(m.categoria, estado.categorias)}
-                  comercio={comercioDeMovimiento(m)}
-                  onClick={() => verRecibo(m.id)}
-                />
-              </li>
-            ))}
+          <ul className="-mx-1">
+            {movs.slice(0, VISIBLES).map(m => <FilaHistorial key={m.id} m={m} conFecha onClick={() => verRecibo(m.id)} />)}
           </ul>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-            {movs.length > VISIBLES ? (
-              <button type="button" onClick={() => setTodos(t => !t)} aria-expanded={todos}
-                className="foco inline-flex h-10 items-center rounded-full px-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
-                {todos ? 'Ver menos' : `Ver los ${movs.length} movimientos`}
-              </button>
-            ) : <span />}
-            <Link href="/movimientos" className="foco inline-flex h-10 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-accent-strong">
-              Plan vs real <ArrowRight className="size-4" />
-            </Link>
-          </div>
+          <Link href="/movimientos"
+            className="foco mt-2 flex h-11 items-center justify-center gap-1.5 rounded-full bg-panel text-[13px] font-bold text-ink shadow-card transition hover:bg-surface-2">
+            {movs.length > VISIBLES ? `Ver los ${movs.length} en Movimientos` : 'Buscar y filtrar en Movimientos'} <ArrowRight className="size-4" />
+          </Link>
         </>
       )}
     </Tarjeta>

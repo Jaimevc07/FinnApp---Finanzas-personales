@@ -1,11 +1,14 @@
 'use client';
-import { ArrowLeftRight, CreditCard, Minus, Plus } from 'lucide-react';
+// Movimientos (docs/plans/propuestas-movimientos.html, propuesta 1 · Extracto): la tarjeta negra resume el mes
+// (balance, entró / salió frente al plan y cómo cierra), "Cómo va el mes" plegado en una línea y, en la primera
+// pantalla, el historial con buscador y filtros. Registrar va en el + de la barra (en negocio, los gastos aquí).
+import { ArrowLeftRight, Minus, Plus } from 'lucide-react';
 import { ComoVaElMes } from '@/components/como-va-mes';
 import { HistorialMovimientos } from '@/components/historial';
 import { useDatos } from '@/components/proveedor';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import { ConDatos } from '@/components/shell';
-import { AccionesHeroe, BarraDato, BotonHeroe, ChipDato, CifraHeroe, EtiquetaHeroe, FilaChips, TarjetaDato, partirMonto } from '@/components/ui/heroe';
+import { cx } from '@/components/ui/botones';
 import { EncabezadoPantalla } from '@/components/ui/estructura';
 import { AvisoMesFuera } from '@/components/aviso-mes';
 import { planVsReal, recibidoPorRubro } from '@/lib/calculos';
@@ -23,17 +26,17 @@ export default function Movimientos() {
 function VistaMovimientos() {
   const { estado, periodoId, fila, abrirRegistro, esNegocio, puedeEditar } = useDatos();
   const r = planVsReal(estado, periodoId, fila);
-  const conTarjeta = r.movs.filter(m => m.tipo === 'egreso' && m.medio === 'Tarjeta de crédito').reduce((s, m) => s + m.valor, 0);
   const fuera = mesesFueraDelPlan(estado);
   // Si se cumple lo que falta del plan: entra lo que falta por recibir y sale lo que falta por gastar
   const porRecibir = [...recibidoPorRubro(estado, periodoId).values()].reduce((s, x) => s + x.pendiente, 0);
   const quedaria = r.ingresos + porRecibir - r.egresos - r.pendiente;
+  const mes = fila?.periodo.etiqueta ?? etiquetaMes(periodoId);
+  const balance = Math.round(r.ingresos - r.egresos);
+  const salioDeLoQueEntro = r.ingresos > 0 ? r.egresos / r.ingresos : r.egresos > 0 ? 1 : 0;
 
   return (
     <>
-      <EncabezadoPantalla centrado titulo="Movimientos" subtitulo={esNegocio
-        ? <>Lo que entró y salió del negocio · <b className="font-semibold text-ink">ventas y gastos</b></>
-        : <>Lo que realmente entró y salió · <b className="font-semibold text-ink">frente al plan</b></>} />
+      <EncabezadoPantalla centrado titulo="Movimientos" />
 
       {fuera.map(f => (
         <div key={f.id} className="mt-4 empty:hidden">
@@ -48,71 +51,73 @@ function VistaMovimientos() {
         </div>
       ))}
 
-      <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
-          <section className="flex relative flex-col gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card">
-            <SelectorPeriodo />
-            <div className="flex flex-col gap-3">
-              <EtiquetaHeroe icono={ArrowLeftRight}>{esNegocio ? 'Queda en' : 'Balance real de'} {fila?.periodo.etiqueta ?? etiquetaMes(periodoId)}</EtiquetaHeroe>
-              <CifraHeroe valor={r.ingresos - r.egresos} de={`· ${r.movs.length} ${r.movs.length === 1 ? 'movimiento' : 'movimientos'}`} />
-            </div>
-            <FilaChips>
-              {esNegocio ? (
-                <>
-                  <ChipDato tono="pos" valor={`+${copCorto(r.ingresos)}`} de=" entró" titulo="Ventas cobradas y otros ingresos del mes" />
-                  <ChipDato tono="neg" valor={`−${copCorto(r.egresos)}`} de=" salió" titulo="Gastos del mes" />
-                </>
-              ) : (
-                <>
-                  <ChipDato tono="pos" valor={`+${copCorto(r.ingresos)}`} de={fila ? `/${copCorto(fila.ingresos)}` : undefined} titulo="Ingresos reales frente al plan" />
-                  <ChipDato tono="neg" valor={`−${copCorto(r.egresos)}`} de={fila ? `/${copCorto(fila.egresos)}` : undefined} titulo="Egresos reales frente al plan" />
-                </>
-              )}
-            </FilaChips>
-            {(!esNegocio || puedeEditar) && (
-              <AccionesHeroe>
-                <BotonHeroe icono={esNegocio ? Minus : Plus} onClick={() => abrirRegistro(null, esNegocio ? 'egreso' : 'ingreso')}>{esNegocio ? 'Gasto' : 'Ingreso'}</BotonHeroe>
-                <BotonHeroe variante="secundario" icono={esNegocio ? Plus : Minus} onClick={() => abrirRegistro(null, esNegocio ? 'ingreso' : 'egreso')}>{esNegocio ? 'Otro ingreso' : 'Egreso'}</BotonHeroe>
-              </AccionesHeroe>
-            )}
-            {esNegocio && <p className="text-[12px] text-muted">Las ventas entran solas al cobrar los pedidos: un ingreso por día y por medio de pago.</p>}
-          </section>
+      <div className="mt-3 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Resumen del mes (en escritorio, columna fija a la izquierda) */}
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6 lg:col-span-5">
+          <SelectorPeriodo />
 
-          {fila && !esNegocio && (
-            <div className="grid grid-cols-2 gap-3">
-              <TarjetaDato
-                titulo="Al cierre del mes"
-                color="violeta"
-                subtitulo="Si siguen el plan"
-                valor={`${Math.round(quedaria) < 0 ? '−' : ''}${partirMonto(copCorto(Math.abs(quedaria)))[0]}`}
-                unidad={partirMonto(copCorto(Math.abs(quedaria)))[1]}
-                tono={Math.round(quedaria) < 0 ? 'neg' : undefined}
-                visual={<BarraDato valor={r.ingresos + porRecibir > 0 ? (r.egresos + r.pendiente) / (r.ingresos + porRecibir) : 0} tono="neg" color={Math.round(quedaria) < 0 ? undefined : 'violeta'} />}
-                etiqueta={`Si siguen el plan, al cierre de ${fila.periodo.etiqueta} les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${numero(Math.abs(quedaria))} pesos`}
-              />
-              <TarjetaDato
-                titulo="Falta por mover"
-                color="cielo"
-                subtitulo={<><span className="text-pos-text">+{copCorto(porRecibir)}</span> · <span className="text-neg-text">−{copCorto(r.pendiente)}</span></>}
-                valor={partirMonto(copCorto(r.pendiente))[0]}
-                unidad={partirMonto(copCorto(r.pendiente))[1]}
-                visual={<BarraDato valor={r.plan > 0 ? r.enPlan / r.plan : 0} color="cielo" />}
-                etiqueta={`Faltan por recibir ${cop(porRecibir)} y por gastar ${cop(r.pendiente)}`}
-              />
-            </div>
-          )}
-
-          {conTarjeta > 0 && !esNegocio && (
-            <div className="flex items-start gap-3 rounded-3xl bg-neg-soft p-4">
-              <CreditCard className="mt-0.5 size-5 shrink-0 text-neg-text" />
-              <p className="text-[13px] text-ink-2">
-                <b className="font-semibold text-neg-text">{cop(conTarjeta)} con tarjeta de crédito</b> este mes. El plan es pagar en efectivo o débito
-                mientras se liquidan las tarjetas.
+          <section className="zona-oscura rounded-3xl p-5" aria-label={`${esNegocio ? 'Queda en' : 'Balance real de'} ${mes}`}>
+            <p className="flex items-center justify-between gap-2 text-[13px] font-semibold text-muted">
+              <span className="truncate">{esNegocio ? `Queda en ${mes}` : 'Balance real'} · {r.movs.length} {r.movs.length === 1 ? 'movimiento' : 'movimientos'}</span>
+              <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-surface text-ink" aria-hidden><ArrowLeftRight className="size-[15px]" /></span>
+            </p>
+            <p className={cx('mt-1.5 truncate text-[clamp(38px,11vw,48px)] leading-[1.05] font-semibold tracking-[-0.045em]', balance < 0 ? 'text-neg-text' : 'text-ink')}>
+              {balance < 0 && '−'}<span className="relative top-[0.32em] mr-[3px] align-top text-[0.42em] tracking-normal">$</span>{numero(Math.abs(balance))}
+            </p>
+            <span className="mt-3 block h-[5px] overflow-hidden rounded-full bg-surface-2" role="img"
+              aria-label={`Salió el ${Math.round(salioDeLoQueEntro * 100)} % de lo que entró`}>
+              <span className="block h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${Math.min(1, salioDeLoQueEntro) * 100}%` }} />
+            </span>
+            <div className="mt-3.5 grid grid-cols-2 gap-3">
+              <p className="min-w-0 text-[12px] text-muted">
+                Entró
+                <span className="block truncate text-[16px] font-semibold tracking-[-0.02em] text-pos-text">
+                  +{copCorto(r.ingresos)}{!esNegocio && fila && <span className="text-[12px] font-medium text-muted"> / {copCorto(fila.ingresos)}</span>}
+                </span>
+              </p>
+              <p className="min-w-0 text-[12px] text-muted">
+                Salió
+                <span className="block truncate text-[16px] font-semibold tracking-[-0.02em] text-neg-text">
+                  −{copCorto(r.egresos)}{!esNegocio && fila && <span className="text-[12px] font-medium text-muted"> / {copCorto(fila.egresos)}</span>}
+                </span>
               </p>
             </div>
+            {!esNegocio && fila && (
+              <div className="mt-3.5 border-t border-line pt-3 text-[12px] text-muted"
+                aria-label={`Si siguen el plan, al cierre de ${mes} les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${numero(Math.abs(quedaria))} pesos`}>
+                <p>
+                  Al cierre, si siguen el plan:{' '}
+                  <b className={cx('font-bold', Math.round(quedaria) < 0 ? 'text-neg-text' : 'text-ink')}>
+                    les {Math.round(quedaria) < 0 ? 'faltarían' : 'quedan'} {copCorto(Math.abs(quedaria))}
+                  </b>
+                </p>
+                {(porRecibir > 0 || r.pendiente > 0) && (
+                  <p className="mt-0.5" title={`Faltan por recibir ${cop(porRecibir)} y por gastar ${cop(r.pendiente)}`}>
+                    Falta por recibir <span className="font-semibold text-pos-text">+{copCorto(porRecibir)}</span> · por gastar <span className="font-semibold text-neg-text">−{copCorto(r.pendiente)}</span>
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Negocio: el + de la barra toma pedidos, así que los gastos y otros ingresos se registran aquí */}
+          {esNegocio && puedeEditar && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => abrirRegistro(null, 'egreso')}
+                  className="foco inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-ink text-[13px] font-bold text-on-ink transition active:scale-[0.97]">
+                  <Minus className="size-4" strokeWidth={2.4} /> Gasto
+                </button>
+                <button type="button" onClick={() => abrirRegistro(null, 'ingreso')}
+                  className="foco inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-surface text-[13px] font-bold text-ink shadow-card transition hover:bg-surface-2 active:scale-[0.97]">
+                  <Plus className="size-4" strokeWidth={2.4} /> Otro ingreso
+                </button>
+              </div>
+              <p className="px-1 text-[12px] text-muted">Las ventas entran solas al cobrar los pedidos: un ingreso por día y por medio de pago.</p>
+            </>
           )}
 
-          {!esNegocio && <ComoVaElMes r={r} mes={fila?.periodo.etiqueta ?? etiquetaMes(periodoId)} />}
+          {!esNegocio && <ComoVaElMes r={r} mes={mes} plegadoPorDefecto />}
         </div>
 
         <div className="min-w-0 lg:col-span-7">

@@ -86,22 +86,6 @@ export function BotonHeroe({ icono: Icono, children, onClick, href, disabled, cl
     : <button type="button" onClick={onClick} disabled={disabled} className={clase}>{contenido}</button>;
 }
 
-/** Fila de acciones en pastillas pequeñas ("+ Ingreso", "↗ Deudas"), para la tarjeta oscura de Inicio. */
-export function FilaPastillas({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('flex flex-wrap gap-2', className)}>{children}</div>;
-}
-
-/** Pastilla de acción: 36 px de alto a la vista, con la zona táctil ampliada a 44 px. */
-export function PastillaHeroe({ icono: Icono, children, onClick, href }: {
-  icono?: LucideIcon; children: ReactNode; onClick?: () => void; href?: string;
-}) {
-  const clase = "foco relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-card transition hover:bg-surface-2 active:scale-[0.96] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] [&_svg]:size-4 [&_svg]:shrink-0";
-  const contenido = <>{Icono && <Icono strokeWidth={2.2} />}{children}</>;
-  return href
-    ? <Link href={href} className={clase}>{contenido}</Link>
-    : <button type="button" onClick={onClick} className={clase}>{contenido}</button>;
-}
-
 /** "$9,75 M" → ["$9,75", "M"]; "$750 mil" → ["$750", "mil"]; "$900" → ["$900", ""]. */
 export function partirMonto(texto: string): [string, string] {
   const m = texto.match(/^(.*?)[\s  ]([^\s  ]+)$/);

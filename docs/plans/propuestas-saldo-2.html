@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inicio · 5 propuestas más para el saldo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --pos-soft: #e3f6ea; --neg: #dc2f34; --neg-text: #c4262b; --neg-soft: #fde8e8;
+    --accent: #7357ff; --accent-soft: #f0edff; --negro: #0a0a0b;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --pos-soft: #0f2418; --neg: #ff5c61; --neg-text: #ff6b70; --neg-soft: #2a1011;
+    --accent: #9b87ff; --accent-soft: #1e1838; --negro: #161618;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1500px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 860px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 370px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 14px 14px 22px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); overflow: hidden; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mut { color: var(--muted); } .pos { color: var(--pos-text); } .neg { color: var(--neg-text); }
+  .gris { color: #a1a1a8; } .verde { color: #34d27a; } .rojo { color: #ff6b70; }
+  .enc { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 12px; }
+  .enc .yo { display: flex; align-items: center; gap: 10px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .enc small { display: block; font-size: 11px; color: var(--muted); }
+  .enc b { font-size: 15px; font-weight: 700; }
+  .enc .ics { display: flex; }
+  .enc .ics span { width: 38px; height: 38px; display: grid; place-items: center; }
+  .monto { font-size: 46px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
+  .monto sup { font-size: .42em; vertical-align: top; position: relative; top: .32em; margin-right: 3px; letter-spacing: 0; }
+  .negro { background: var(--negro); color: #f5f5f5; }
+  .chipmes { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 0; font-family: inherit; color: inherit; }
+  .chipmes svg { width: 14px; height: 14px; }
+  .chipmes small { font-weight: 500; opacity: .7; }
+
+  /* D · Clara con curva */
+  .d-card { background: var(--surface); border-radius: 28px; padding: 16px 16px 12px; box-shadow: var(--sombra); }
+  .d-card .chipmes { background: var(--panel); box-shadow: var(--sombra); }
+  .d-fila { display: flex; justify-content: space-between; align-items: center; }
+  .d-delta { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--pos-soft); color: var(--pos-text); font-size: 11px; font-weight: 800; }
+  .d-curva { margin: 8px -16px 0; height: 74px; }
+  .d-curva svg { width: 100%; height: 74px; }
+  .d-acc { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .d-acc button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--panel); box-shadow: var(--sombra); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .d-acc button:first-child { background: var(--ink); color: var(--on-ink); }
+  .d-acc-l { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+  .d-acc-l span { width: 52px; text-align: center; }
+
+  /* E · Carrusel */
+  .e-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
+  .e-rail::-webkit-scrollbar { display: none; }
+  .e-card { flex: 0 0 calc(100% - 28px); scroll-snap-align: center; border-radius: 26px; padding: 16px 18px; min-height: 170px; display: flex; flex-direction: column; }
+  .e-card .t { font-size: 13px; font-weight: 600; }
+  .e-card .pie { margin-top: auto; font-size: 12px; display: flex; justify-content: space-between; }
+  .e-card.claro { background: var(--surface); color: var(--ink); box-shadow: var(--sombra); }
+  .e-card.morado { background: linear-gradient(140deg, #5b3be8, #2a1d7a); color: #fff; }
+  .puntos { display: flex; justify-content: center; gap: 6px; margin: 10px 0 2px; }
+  .puntos i { width: 6px; height: 6px; border-radius: 99px; background: var(--surface-3); transition: .2s; }
+  .puntos i.on { width: 18px; background: var(--ink); }
+  .pills4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .pills4 button { height: 42px; border-radius: 999px; border: 0; background: var(--surface); box-shadow: var(--sombra); font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+  .pills4 svg { width: 14px; height: 14px; }
+
+  /* F · Con columnas del mes */
+  .f-card { border-radius: 28px; padding: 16px 18px 14px; box-shadow: 0 18px 36px -20px rgb(0 0 0 / .5); }
+  .f-cab { display: flex; justify-content: space-between; align-items: center; }
+  .f-cab .chipmes { background: rgb(255 255 255 / .1); }
+  .f-col { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin-top: 14px; }
+  .f-col i { flex: 1; border-radius: 3px 3px 0 0; background: rgb(255 255 255 / .16); }
+  .f-col i.hoy { background: #f5f5f5; }
+  .f-col i.fut { background: rgb(255 255 255 / .06); }
+  .f-ejes { display: flex; justify-content: space-between; font-size: 10px; color: #a1a1a8; margin-top: 4px; }
+  .grid22 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .grid22 button { height: 52px; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--sombra); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; padding: 0 14px; cursor: pointer; }
+  .grid22 button span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); }
+  .grid22 button:first-child { background: var(--ink); color: var(--on-ink); }
+  .grid22 button:first-child span { background: rgb(255 255 255 / .15); }
+  .oscuro .grid22 button:first-child span { background: rgb(0 0 0 / .1); }
+
+  /* G · Sin tarjeta */
+  .g-cab { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .g-cab .chipmes { background: var(--surface); }
+  .g-monto { font-size: 58px; font-weight: 600; letter-spacing: -.05em; line-height: 1; margin-top: 18px; }
+  .g-monto sup { font-size: .4em; vertical-align: top; position: relative; top: .3em; margin-right: 4px; }
+  .g-barra { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 3px; margin-top: 18px; }
+  .g-barra i { display: block; height: 100%; border-radius: 99px; }
+  .g-ley { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; }
+  .g-ley b { display: block; font-size: 15px; }
+  .linea { height: 1px; background: var(--line); margin: 16px 0 12px; }
+  .g-acc { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .g-acc button { border: 0; background: transparent; font: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 0; border-radius: 14px; }
+  .g-acc button + button { border-left: 1px solid var(--line); border-radius: 0; }
+  .g-acc svg { width: 22px; height: 22px; }
+
+  /* H · Por día */
+  .h-card { border-radius: 28px; padding: 16px 18px 16px; box-shadow: 0 18px 36px -20px rgb(0 0 0 / .5); }
+  .h-fila { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .h-dias { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(#f5f5f5 0 58%, rgb(255 255 255 / .12) 58% 100%); position: relative; flex-shrink: 0; }
+  .h-dias::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--negro); }
+  .h-dias span { position: relative; z-index: 1; font-size: 20px; font-weight: 800; line-height: 1; }
+  .h-dias small { display: block; font-size: 9px; color: #a1a1a8; font-weight: 700; }
+  .h-diario { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: rgb(255 255 255 / .07); }
+  .h-diario b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .h-diario small { display: block; font-size: 11px; color: #a1a1a8; font-weight: 600; }
+  .h-rail { display: flex; gap: 6px; overflow-x: auto; margin: 12px -18px 0; padding: 0 18px; scrollbar-width: none; }
+  .h-rail::-webkit-scrollbar { display: none; }
+  .h-rail button { flex: 0 0 auto; height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: rgb(255 255 255 / .1); color: #f5f5f5; font: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .h-rail button:first-child { background: #f5f5f5; color: #0a0a0b; }
+  .h-rail svg { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Inicio · 5 propuestas más para la tarjeta del saldo</h1>
+  <p class="intro">Ideas distintas a las tres anteriores (bancaria, dividida, medio anillo). Mismos números de enero. En la E puedes deslizar las tarjetas de lado.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>D · Clara con curva</h2><p>Sin negro: tarjeta gris clara con el saldo, una etiqueta verde de cómo va frente al mes pasado y una curva suave del saldo día a día. Las acciones, 4 círculos dentro de la tarjeta.</p><div class="tel" id="D"></div></div>
+    <div class="col"><h2>E · Carrusel</h2><p>Tres tarjetas que se deslizan: <b>Les queda</b> (negra), <b>Por gastar</b> (clara) y <b>Deudas</b> (de color). Puntos abajo para saber en cuál estás y las 4 acciones en píldoras iguales.</p><div class="tel" id="E"></div></div>
+    <div class="col"><h2>F · Con el gasto de cada día</h2><p>La tarjeta negra muestra al pie columnas finas con lo gastado cada día del mes (hoy en blanco, lo que viene apagado). Las acciones en una rejilla 2×2 más grande y fácil de tocar.</p><div class="tel" id="F"></div></div>
+    <div class="col"><h2>G · Sin tarjeta</h2><p>Editorial y limpia: el saldo enorme directo sobre el fondo, una barra entró/salió/queda y las acciones separadas por líneas finas, como una barra de herramientas. Lo más liviano.</p><div class="tel" id="G"></div></div>
+    <div class="col"><h2>H · Cuánto por día</h2><p>Pensada para el día a día: junto al saldo, un anillo con los días que faltan; debajo, en grande, <b>cuánto pueden gastar hoy</b>. Las acciones en una fila deslizable dentro de la tarjeta.</p><div class="tel" id="H"></div></div>
+  </div>
+</div>
+<script>
+const I = {
+  luna: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  mas: '<path d="M5 12h14"/><path d="M12 5v14"/>', menos: '<path d="M5 12h14"/>', deuda: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+  carrito: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  abajo: '<path d="m6 9 6 6 6-6"/>', sube: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>', lista: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const enc = `<div class="enc"><div class="yo"><span class="av">JV</span><span><small>Hola, Jaime</small><b>Jaime &amp; María ›</b></span></div><div class="ics"><span>${ic('cal')}</span><span>${ic('luna')}</span><span>${ic('ajustes')}</span></div></div>`;
+const chip = `<button class="chipmes">${ic('cal')} Ene 2027 <small>· Sueldo 30 Dic</small> ${ic('abajo')}</button>`;
+const monto = `<p class="monto num"><sup>$</sup>1.692.243</p>`;
+
+// D · Curva del saldo día a día (saldo sube con la prima el 18 y baja poco a poco)
+const puntos = [0, 0, 0, 0, 0, -12, -12, -30, -30, -45, -45, -60, -60, -70, -80, -80, -90, 100, 95, 92].map((y, i) => [i * 19, 60 - (y + 100) * 0.27]);
+const curva = 'M' + puntos.map(p => p.join(',')).join(' L');
+const D = `${enc}<div class="d-card">
+  <div class="d-fila">${chip}<span class="d-delta">${ic('sube')}+$420 mil vs Dic</span></div>
+  <p class="mut" style="font-size:13px;margin-top:14px">Les queda en enero</p>${monto}
+  <p class="mut" style="font-size:12px">Gastaron el 10 % de lo que entró</p>
+  <div class="d-curva"><svg viewBox="0 0 370 74" preserveAspectRatio="none"><defs><linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path d="${curva} L361,74 L0,74 Z" fill="url(#gd)"/><path d="${curva}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="361" cy="${puntos.at(-1)[1]}" r="5" fill="currentColor"/></svg></div>
+  <div class="d-acc"><button>${ic('mas')}</button><button>${ic('menos')}</button><button>${ic('deuda')}</button><button>${ic('carrito')}</button></div>
+  <div class="d-acc-l"><span>Ingreso</span><span>Gasto</span><span>Deudas</span><span>Listas</span></div>
+</div>`;
+
+const E = `${enc}<div class="e-rail" onscroll="const i=Math.round(this.scrollLeft/(this.clientWidth-18));this.nextElementSibling.querySelectorAll('i').forEach((p,k)=>p.classList.toggle('on',k===i))">
+  <div class="e-card negro"><div style="display:flex;justify-content:space-between;align-items:center"><span class="t gris">Les queda en enero</span><span class="gris" style="font-size:12px">Sueldo 30 Dic</span></div>${monto}<div class="pie"><span class="gris">Gastaron el 10 %</span><span><span class="verde">+$1,89 M</span> · <span class="rojo">−$195 mil</span></span></div></div>
+  <div class="e-card claro"><span class="t mut">Por gastar del plan</span><p class="monto num"><sup>$</sup>9.213.200</p><div class="pie"><span class="mut">13 días</span><span><b>$708 mil</b> <span class="mut">por día</span></span></div></div>
+  <div class="e-card morado"><span class="t" style="opacity:.8">Deudas pendientes</span><p class="monto num"><sup>$</sup>3.750.000</p><div class="pie"><span style="opacity:.8">2 tarjetas</span><span>Próximo pago · día 5</span></div></div>
+</div><div class="puntos"><i class="on"></i><i></i><i></i></div>
+<div class="pills4"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button></div>`;
+
+const dias = [0, 0, 12, 0, 50, 0, 8, 30, 0, 0, 45, 0, 20, 0, 0, 5, 0, 50, 54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const F = `${enc}<div class="f-card negro">
+  <div class="f-cab">${chip.replace('chipmes"', 'chipmes" ')}<span class="gris" style="font-size:12px">13 días</span></div>
+  <p class="gris" style="font-size:13px;margin-top:14px">Les queda en enero</p>${monto}
+  <p class="gris" style="font-size:12px"><span class="verde">+$1,89 M</span> entró · <span class="rojo">−$195 mil</span> salió</p>
+  <div class="f-col">${dias.map((v, i) => `<i class="${i === 18 ? 'hoy' : i > 18 ? 'fut' : ''}" style="height:${i > 18 ? 6 : Math.max(4, v * 1.6)}%"></i>`).join('')}</div>
+  <div class="f-ejes"><span>1</span><span>Gasto de cada día</span><span>31</span></div>
+</div>
+<div class="grid22"><button><span>${ic('mas')}</span>Ingreso</button><button><span>${ic('menos')}</span>Gasto</button><button><span>${ic('deuda')}</span>Deudas</button><button><span>${ic('carrito')}</span>Listas</button></div>`;
+
+const G = `${enc}
+  <div class="g-cab">${chip}<span class="mut" style="font-size:12px">13 días</span></div>
+  <p class="mut" style="font-size:14px;margin-top:20px">Les queda en enero</p>
+  <p class="g-monto num"><sup>$</sup>1.692.243</p>
+  <div class="g-barra"><i style="flex:195;background:var(--neg)"></i><i style="flex:1692;background:var(--ink)"></i></div>
+  <div class="g-ley"><span><span class="mut">Entró</span><b class="pos num">+$1,89 M</b></span><span style="text-align:center"><span class="mut">Salió</span><b class="neg num">−$195 mil</b></span><span style="text-align:right"><span class="mut">Gastado</span><b class="num">10 %</b></span></div>
+  <div class="linea"></div>
+  <div class="g-acc"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button></div>
+  <div class="linea" style="margin-top:12px"></div>`;
+
+const H = `${enc}<div class="h-card negro">
+  <div class="h-fila"><div><button class="chipmes" style="background:rgb(255 255 255 / .1);padding:0 10px">${ic('cal')} Ene 2027 ${ic('abajo')}</button>
+    <p class="gris" style="font-size:13px;margin-top:12px">Les queda en enero</p>${monto}</div>
+    <div class="h-dias"><span>13<small>días</small></span></div></div>
+  <div class="h-diario"><div><small>Pueden gastar hoy</small><b class="num">$708.000</b></div><div style="text-align:right"><small>Ayer gastaron</small><b class="num rojo" style="font-size:15px">−$54.345</b></div></div>
+  <div class="h-rail"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button><button>${ic('lista')}Movimientos</button></div>
+</div>`;
+
+for (const [id, html] of Object.entries({ D, E, F, G, H })) document.getElementById(id).innerHTML = html;
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ import { ArrowLeftRight, BookOpen, Calculator, ChevronsUpDown, ClipboardList, Ey
 import { usePedidos } from './negocio/pedidos';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
-import { Marca } from './ui/marca';
+import { Logotipo } from './ui/marca';
 import { tonoDeRuta } from '@/lib/tono';
 
 type Destino = { href: string; etiqueta: string; corta: string; icono: LucideIcon };
@@ -55,13 +55,8 @@ export function BarraLateral() {
   const CuadernoIcono = esNegocio ? Store : BookOpen;
   return (
     <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-bg px-4 py-6 lg:flex">
-      <Link href="/" className="foco flex items-center gap-2.5 rounded-2xl px-2">
-        <span className="grid size-10 place-items-center rounded-2xl bg-ink">
-          <Marca className="size-6" claro />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[15px] font-bold tracking-tight">Finanzas Hogar</span>
-        </span>
+      <Link href="/" className="foco rounded-2xl px-2" aria-label="FinnApp · Inicio">
+        <Logotipo />
       </Link>
 
       {/* Cuaderno actual: lleva a la pre-vista para cambiar de cuaderno */}
@@ -134,7 +129,11 @@ export function NavegacionInferior() {
   const path = usePathname();
   const { abrirRegistro, puedeEditar, estado, registro, esNegocio } = useFinanzas();
   const { abrirToma, toma } = usePedidos();
-  const destinos = esNegocio ? MOVIL_NEGOCIO : MOVIL;
+  const fijos = esNegocio ? MOVIL_NEGOCIO : MOVIL;
+  // Vistas que no están en la barra (Ajustes, Listas…): mientras estás en ellas, su pastilla aparece al final
+  const extra = fijos.some(d => activo(path, d.href)) ? undefined
+    : (esNegocio ? DESTINOS_NEGOCIO : DESTINOS).find(d => d.href !== '/' && activo(path, d.href));
+  const destinos = extra ? [...fijos, extra] : fijos;
   // Con la hoja de registrar (o la toma del pedido) abierta, el + gira y queda como ×
   const abierto = esNegocio ? toma.abierta : registro.abierto;
   // Destino tocado mientras la ruta carga: se ve activo de inmediato

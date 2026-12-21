@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FinnApp · Movimientos · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFFFF; --surface: #F4F4F5; --surface-2: #E9E9EC; --panel: #FFFFFF; --line: #E7E7EA;
+    --ink: #0A0A0B; --ink-2: #3A3A3F; --muted: #6B6B72; --on-ink: #FFFFFF;
+    --pos: #0E9F4E; --pos-text: #0B7A3B; --pos-soft: #E3F6EA; --neg: #DC2F34; --neg-text: #C4262B; --neg-soft: #FDE8E8;
+    --warn: #E5A100; --warn-text: #8A5A00; --warn-soft: #FFF4D6;
+    --accent: #2563EB; --accent-strong: #1D4ED8; --accent-soft: #E6EEFD;
+    --shadow-card: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 3px rgb(10 10 11 / .06);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #e4e4e7; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .pagina { max-width: 1320px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { font-size: 28px; letter-spacing: -.025em; }
+  .intro { color: #4a4a50; margin-top: 8px; max-width: 940px; line-height: 1.55; font-size: 14.5px; }
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 32px; align-items: start; }
+  .prop .num { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .prop h2 { font-size: 19px; letter-spacing: -.02em; }
+  .prop p.desc { font-size: 13px; color: #4a4a50; line-height: 1.5; margin: 6px 0 14px; min-height: 96px; }
+  .pros { margin-top: 14px; background: #fff; border-radius: 20px; padding: 14px 16px; font-size: 12.5px; line-height: 1.5; }
+  .pros li { list-style: none; padding-left: 18px; position: relative; margin-top: 5px; }
+  .pros li:first-child { margin-top: 0; }
+  .pros li::before { position: absolute; left: 0; font-weight: 800; }
+  .pros .si::before { content: "+"; color: #0B7A3B; }
+  .pros .no::before { content: "−"; color: #C4262B; }
+
+  .tel { width: 390px; max-width: 100%; background: var(--bg); border-radius: 40px; padding: 14px 16px 0; box-shadow: 0 0 0 10px #0A0A0B, 0 30px 60px -30px rgb(0 0 0 / .5); margin: 10px auto 0; height: 1060px; overflow: hidden; position: relative; }
+  .estado { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; padding: 2px 8px 4px; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .enc { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 48px; }
+  .enc b { font-size: 17px; letter-spacing: -.01em; }
+  .enc .der { display: flex; justify-content: flex-end; color: var(--ink-2); }
+  .enc .der span { width: 40px; height: 44px; display: grid; place-items: center; }
+
+  .mes { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .mes .pild { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; }
+  .mes .pild small { font-weight: 500; color: var(--muted); }
+  .mes .pild svg.i { width: 16px; height: 16px; }
+  .mes .flechas { display: flex; gap: 4px; color: var(--ink-2); }
+  .mes .flechas span { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+  .mes .flechas svg.i { width: 16px; height: 16px; }
+
+  /* Tarjeta negra */
+  .negra { background: #0A0A0B; color: #fff; border-radius: 24px; padding: 18px; position: relative; overflow: hidden; }
+  .negra .tit { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: rgb(255 255 255 / .62); }
+  .negra .tit .c { width: 34px; height: 34px; border-radius: 50%; background: rgb(255 255 255 / .12); display: grid; place-items: center; color: #fff; }
+  .negra .tit .c svg.i { width: 16px; height: 16px; }
+  .monto { font-weight: 600; letter-spacing: -.045em; line-height: 1; display: flex; align-items: flex-start; }
+  .monto sup { font-size: .42em; margin-top: .14em; margin-right: .06em; }
+  .monto small { font-size: .38em; font-weight: 500; color: rgb(255 255 255 / .5); align-self: flex-end; margin: 0 0 .14em .25em; letter-spacing: -.01em; }
+  .barra { height: 5px; border-radius: 3px; background: rgb(255 255 255 / .14); margin-top: 14px; overflow: hidden; display: flex; }
+  .barra i { display: block; height: 100%; background: #fff; }
+  .pie2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .pie2 div { font-size: 11.5px; color: rgb(255 255 255 / .55); }
+  .pie2 b { display: block; font-size: 15px; color: #fff; letter-spacing: -.02em; margin-top: 2px; font-weight: 600; }
+  .pie2 b.pos { color: #34D27A; } .pie2 b.neg { color: #FF6B70; }
+
+  /* Acciones en píldora */
+  .acciones { display: flex; gap: 8px; margin-top: 12px; }
+  .acciones span { flex: 1; height: 44px; border-radius: 999px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; }
+  .acciones span.neg { background: var(--ink); color: #fff; }
+  .acciones svg.i { width: 16px; height: 16px; }
+
+  /* Buscador y filtros */
+  .buscar { display: flex; align-items: center; gap: 8px; height: 46px; border-radius: 999px; background: var(--surface); padding: 0 16px; color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .buscar svg.i { width: 18px; height: 18px; }
+  .buscar .filtro { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; color: var(--ink-2); box-shadow: var(--shadow-card); margin-right: -8px; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; overflow: hidden; }
+  .chips span { height: 34px; padding: 0 12px; border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 700; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .chips span.on { background: var(--ink); color: #fff; }
+  .chips svg.i { width: 14px; height: 14px; }
+
+  /* Días y filas */
+  .dia { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 6px 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .dia b { letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 700; }
+  .lista { background: var(--surface); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-card); }
+  .mov { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 62px; }
+  .mov + .mov { border-top: 1px solid var(--line); }
+  .logo { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0; position: relative; }
+  .logo.gris { background: var(--panel); color: var(--ink-2); box-shadow: var(--shadow-card); }
+  .logo svg.i { width: 19px; height: 19px; }
+  .logo .quien { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.5px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--surface); }
+  .mov .tx { flex: 1; min-width: 0; }
+  .mov .tx b { display: block; font-size: 14.5px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mov .tx small { font-size: 11.5px; color: var(--muted); display: flex; gap: 4px; align-items: center; white-space: nowrap; overflow: hidden; }
+  .mov .tx small svg.i { width: 12px; height: 12px; }
+  .mov .val { text-align: right; font-size: 14.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+  .mov .val.pos { color: var(--pos-text); }
+  .mov .val small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+
+  /* Resumen plegable */
+  .plegable { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 22px; padding: 12px 14px; margin-top: 12px; box-shadow: var(--shadow-card); }
+  .anillo { width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(var(--ink) 0 64%, var(--surface-2) 64% 100%); display: grid; place-items: center; flex-shrink: 0; }
+  .anillo span { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 9.5px; font-weight: 800; }
+  .plegable .t { flex: 1; font-size: 14px; font-weight: 700; }
+  .plegable .t small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .plegable .cir { width: 32px; height: 32px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow-card); }
+  .plegable .cir svg.i { width: 16px; height: 16px; }
+
+  /* Carrusel (P2) */
+  .carrusel { display: flex; gap: 10px; margin: 12px -16px 0; padding: 0 16px; overflow: hidden; }
+  .carrusel > div { flex: 0 0 300px; min-height: 176px; }
+  .clara { background: var(--surface); border-radius: 24px; padding: 18px; box-shadow: var(--shadow-card); }
+  .clara .tit { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); align-items: center; }
+  .clara .tit .c { width: 34px; height: 34px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; color: var(--ink); box-shadow: var(--shadow-card); }
+  .clara .monto small { color: var(--muted); }
+  .clara .barra { background: var(--surface-2); } .clara .barra i { background: var(--ink); }
+  .puntos { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+  .puntos i { width: 6px; height: 6px; border-radius: 3px; background: #CFCFD4; }
+  .puntos i.on { width: 18px; background: var(--ink); }
+
+  /* P3: segmentado */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 999px; padding: 4px; margin-top: 10px; }
+  .seg span { height: 36px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .seg span.on { background: var(--ink); color: #fff; }
+  .heroe { margin-top: 18px; }
+  .heroe .et { font-size: 13px; color: var(--muted); }
+  .heroe .monto { margin-top: 6px; }
+  .heroe .monto small { color: var(--muted); }
+  .chipsdato { display: flex; gap: 6px; margin-top: 10px; }
+  .chipsdato span { height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .chipsdato .pos { background: var(--pos-soft); color: var(--pos-text); }
+  .chipsdato .neg { background: var(--neg-soft); color: var(--neg-text); }
+  .chipsdato small { font-weight: 500; opacity: .75; }
+  .cat { padding: 10px 0; }
+  .cat + .cat { border-top: 1px solid var(--line); }
+  .cat .fila { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; }
+  .cat .fila small { font-weight: 500; color: var(--muted); font-size: 12px; }
+  .cat .pista { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 7px; overflow: hidden; }
+  .cat .pista i { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+  .cat .pista i.warn { background: var(--warn); } .cat .pista i.neg { background: var(--neg); }
+
+  .barra-nav { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; z-index: 3; }
+  .barra-nav .pil { flex: 1; height: 52px; border-radius: 999px; background: #161618; display: flex; align-items: center; padding: 4px; gap: 2px; color: #9B9AA1; }
+  .barra-nav .pil span { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; }
+  .barra-nav .pil span.on { flex: 1; background: #fff; color: #0A0A0B; font-size: 12px; font-weight: 700; display: flex; gap: 6px; justify-content: center; }
+  .barra-nav .pil svg.i { width: 19px; height: 19px; }
+  .barra-nav .mas { width: 52px; height: 52px; border-radius: 50%; background: #0A0A0B; color: #fff; display: grid; place-items: center; }
+  .desvanece { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(transparent, #fff 60%); z-index: 2; }
+
+  .eleccion { margin-top: 40px; background: var(--ink); color: #f5f5f5; border-radius: 28px; padding: 24px 28px; font-size: 14px; line-height: 1.6; }
+  .eleccion b { color: #fff; }
+  @media (max-width: 1260px) { .props { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .props { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="luna" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="engrane" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="filtro" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+  <symbol id="mas" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="entra" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+  <symbol id="sale" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="tarjeta" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+  <symbol id="casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="flechas" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+  <symbol id="diana" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="billete" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="carrito" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="grafico" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+</defs></svg>
+
+<div class="pagina">
+  <h1>Movimientos · 3 propuestas</h1>
+  <p class="intro">
+    Hoy, en el celular, antes de ver un solo movimiento hay que pasar por el número, dos chips, dos botones, dos tarjetas de color (violeta y celeste),
+    el aviso de tarjeta de crédito y "Cómo va el mes". Las tres propuestas siguen lo que ya se hizo en Inicio, Tus cuadernos y Ajustes:
+    <b>tarjeta negra protagonista, todo en gris, listas agrupadas y nada de colores decorativos</b> (el verde y el rojo solo para lo que entra y sale).
+    El encabezado ya trae el tema y Ajustes. Todos los datos son los que la vista ya calcula; no hay que tocar la base de datos.
+  </p>
+
+  <div class="props">
+    <!-- ======================= P1 ======================= -->
+    <section class="prop">
+      <div class="num">Propuesta 1</div>
+      <h2>Extracto · la lista primero</h2>
+      <p class="desc">Como el extracto de un banco: una tarjeta negra compacta con el balance del mes, Entró / Salió y "al cierre, si siguen el plan".
+        Justo debajo, el buscador y los filtros, y la lista por días. "Cómo va el mes" queda plegado en una línea con su anillo. El aviso de tarjeta pasa a ser un filtro.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc"><span></span><b>Movimientos</b><span class="der"><span><svg class="i"><use href="#luna"/></svg></span><span><svg class="i"><use href="#engrane"/></svg></span></span></div>
+        <div class="mes"><span class="pild"><svg class="i"><use href="#cal"/></svg>Ene 2027 <small>· Sueldo 30 dic</small><svg class="i"><use href="#abajo"/></svg></span><span class="flechas"><span><svg class="i"><use href="#izq"/></svg></span><span><svg class="i"><use href="#der"/></svg></span></span></div>
+
+        <div class="negra" style="margin-top:12px">
+          <div class="tit"><span>Balance real · 23 movimientos</span><span class="c"><svg class="i"><use href="#flechas"/></svg></span></div>
+          <div class="monto" style="font-size:44px;margin-top:8px"><sup>$</sup>1.284.600</div>
+          <div class="barra"><i style="width:62%"></i></div>
+          <div class="pie2">
+            <div>Entró<b class="pos">+$4,9 M <span style="color:rgb(255 255 255 / .4);font-weight:500;font-size:12px">/ 5,2 M</span></b></div>
+            <div>Salió<b class="neg">−$3,6 M <span style="color:rgb(255 255 255 / .4);font-weight:500;font-size:12px">/ 4,8 M</span></b></div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:rgb(255 255 255 / .62);border-top:1px solid rgb(255 255 255 / .1);padding-top:10px">Al cierre, si siguen el plan: <b style="color:#fff">les quedan $612 mil</b></div>
+        </div>
+
+        <div class="plegable"><span class="anillo"><span>64%</span></span><span class="t">Cómo va el mes<small>Quedan $1,7 M del plan · $68 mil/día</small></span><span class="cir"><svg class="i"><use href="#abajo"/></svg></span></div>
+
+        <div class="buscar"><svg class="i"><use href="#lupa"/></svg>Buscar: Éxito, mercado, Visa…<span class="filtro"><svg class="i"><use href="#filtro"/></svg></span></div>
+        <div class="chips"><span class="on">Todos</span><span><svg class="i"><use href="#entra"/></svg>Entra</span><span><svg class="i"><use href="#sale"/></svg>Sale</span><span><svg class="i"><use href="#tarjeta"/></svg>Con tarjeta · $380 mil</span><span>Mercado</span></div>
+
+        <div class="dia">Hoy · 14 ene<b>−$231.300</b></div>
+        <div class="lista">
+          <div class="mov"><span class="logo" style="background:#E30613">A<span class="quien">J</span></span><span class="tx"><b>Mercado Ara</b><small>Mercado · Débito</small></span><span class="val">−$186.400</span></div>
+          <div class="mov"><span class="logo" style="background:#E50914">N<span class="quien">M</span></span><span class="tx"><b>Netflix</b><small><svg class="i"><use href="#tarjeta"/></svg>Suscripciones · Visa</small></span><span class="val">−$44.900<small>se paga en feb</small></span></div>
+        </div>
+        <div class="dia">Ayer · 13 ene<b>+$4.200.000</b></div>
+        <div class="lista">
+          <div class="mov"><span class="logo gris"><svg class="i"><use href="#billete"/></svg><span class="quien">J</span></span><span class="tx"><b>Sueldo Jaime</b><small>Ingresos · Transferencia</small></span><span class="val pos">+$4.200.000</span></div>
+        </div>
+        <div class="desvanece"></div>
+        <div class="barra-nav"><div class="pil"><span><svg class="i"><use href="#casa"/></svg></span><span class="on"><svg class="i"><use href="#flechas"/></svg>Movimientos</span><span><svg class="i"><use href="#calc"/></svg></span><span><svg class="i"><use href="#diana"/></svg></span></div><span class="mas"><svg class="i"><use href="#mas"/></svg></span></div>
+      </div>
+      <ul class="pros">
+        <li class="si">Los movimientos aparecen en la primera pantalla.</li>
+        <li class="si">Un solo bloque de resumen: el balance, lo que entró, lo que salió y cómo cierra el mes.</li>
+        <li class="si">"Con tarjeta" deja de ser un aviso rojo permanente y pasa a ser un filtro con su total.</li>
+        <li class="si">Registrar sigue en el botón + de la barra (se quitan los dos botones repetidos).</li>
+        <li class="no">"Cómo va el mes" queda más escondido (una línea que se abre).</li>
+      </ul>
+    </section>
+
+    <!-- ======================= P2 ======================= -->
+    <section class="prop">
+      <div class="num">Propuesta 2</div>
+      <h2>Carrusel · igual que Inicio</h2>
+      <p class="desc">El mismo carrusel de Inicio, con cuatro tarjetas que se deslizan: <b>Balance real</b> (negra), <b>Al cierre</b>, <b>Falta por mover</b> y <b>Con tarjeta</b>.
+        Debajo, los puntos y las acciones en píldora (que cambian con la tarjeta), y luego el historial con buscador y filtros.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc"><span></span><b>Movimientos</b><span class="der"><span><svg class="i"><use href="#luna"/></svg></span><span><svg class="i"><use href="#engrane"/></svg></span></span></div>
+        <div class="mes"><span class="pild"><svg class="i"><use href="#cal"/></svg>Ene 2027 <small>· Sueldo 30 dic</small><svg class="i"><use href="#abajo"/></svg></span><span style="font-size:12px;color:var(--muted);font-weight:600">Balance · 1 de 4</span></div>
+
+        <div class="carrusel">
+          <div class="negra">
+            <div class="tit"><span>Balance real</span><span class="c"><svg class="i"><use href="#flechas"/></svg></span></div>
+            <div class="monto" style="font-size:40px;margin-top:10px"><sup>$</sup>1.284.600</div>
+            <div class="barra"><i style="width:62%"></i></div>
+            <div class="pie2"><div>Entró<b class="pos">+$4,9 M</b></div><div>Salió<b class="neg">−$3,6 M</b></div></div>
+          </div>
+          <div class="clara">
+            <div class="tit"><span>Al cierre del mes</span><span class="c"><svg class="i"><use href="#reloj"/></svg></span></div>
+            <div class="monto" style="font-size:40px;margin-top:10px"><sup>$</sup>612 mil</div>
+          </div>
+        </div>
+        <div class="puntos"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="acciones"><span><svg class="i"><use href="#mas"/></svg>Ingreso</span><span class="neg"><svg class="i"><use href="#menos"/></svg>Egreso</span><span><svg class="i"><use href="#grafico"/></svg>Cómo va</span></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px"><b style="font-size:17px;letter-spacing:-.02em">Historial</b><span style="font-size:12px;color:var(--muted)">23 · <b style="color:var(--pos-text)">+$1.284.600</b></span></div>
+        <div class="buscar" style="margin-top:10px"><svg class="i"><use href="#lupa"/></svg>Buscar: Éxito, mercado, Visa…</div>
+        <div class="chips"><span class="on">Todos</span><span><svg class="i"><use href="#entra"/></svg>Entra</span><span><svg class="i"><use href="#sale"/></svg>Sale</span><span><svg class="i"><use href="#tarjeta"/></svg>Con tarjeta</span><span>Mercado</span></div>
+
+        <div class="dia">Hoy · 14 ene<b>−$231.300</b></div>
+        <div class="lista">
+          <div class="mov"><span class="logo" style="background:#E30613">A<span class="quien">J</span></span><span class="tx"><b>Mercado Ara</b><small>Mercado · Débito</small></span><span class="val">−$186.400</span></div>
+          <div class="mov"><span class="logo" style="background:#E50914">N<span class="quien">M</span></span><span class="tx"><b>Netflix</b><small><svg class="i"><use href="#tarjeta"/></svg>Suscripciones · Visa</small></span><span class="val">−$44.900<small>se paga en feb</small></span></div>
+        </div>
+        <div class="desvanece"></div>
+        <div class="barra-nav"><div class="pil"><span><svg class="i"><use href="#casa"/></svg></span><span class="on"><svg class="i"><use href="#flechas"/></svg>Movimientos</span><span><svg class="i"><use href="#calc"/></svg></span><span><svg class="i"><use href="#diana"/></svg></span></div><span class="mas"><svg class="i"><use href="#mas"/></svg></span></div>
+      </div>
+      <ul class="pros">
+        <li class="si">Se siente igual que Inicio: lo aprendido sirve.</li>
+        <li class="si">Cada dato tiene su tarjeta y su explicación sin amontonarse.</li>
+        <li class="si">Reutiliza el carrusel que ya existe.</li>
+        <li class="no">Inicio y Movimientos se parecen tanto que pueden confundirse.</li>
+        <li class="no">La lista empieza más abajo que en la 1.</li>
+      </ul>
+    </section>
+
+    <!-- ======================= P3 ======================= -->
+    <section class="prop">
+      <div class="num">Propuesta 3</div>
+      <h2>Dos vistas · Historial y Cómo va</h2>
+      <p class="desc">Un selector arriba separa las dos cosas que hoy conviven: <b>Historial</b> (número del mes, buscador y la lista) y <b>Cómo va</b>
+        (al cierre, falta por mover, con tarjeta y las categorías con su barra). Cada vista es corta y hace una sola cosa. Se muestra "Cómo va" a la derecha.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc"><span></span><b>Movimientos</b><span class="der"><span><svg class="i"><use href="#luna"/></svg></span><span><svg class="i"><use href="#engrane"/></svg></span></span></div>
+        <div class="mes"><span class="pild"><svg class="i"><use href="#cal"/></svg>Ene 2027 <small>· Sueldo 30 dic</small><svg class="i"><use href="#abajo"/></svg></span><span class="flechas"><span><svg class="i"><use href="#izq"/></svg></span><span><svg class="i"><use href="#der"/></svg></span></span></div>
+        <div class="seg"><span>Historial</span><span class="on">Cómo va</span></div>
+
+        <div class="heroe">
+          <div class="et">Les quedan del plan de enero</div>
+          <div class="monto" style="font-size:48px"><sup>$</sup>1.720.000<small>/ $4,8 M</small></div>
+          <div class="chipsdato"><span class="neg">−$3,1 M <small>gastado</small></span><span style="background:var(--surface)">$68 mil/día</span></div>
+        </div>
+
+        <div class="negra" style="margin-top:14px">
+          <div class="tit"><span>Al cierre, si siguen el plan</span><span class="c"><svg class="i"><use href="#reloj"/></svg></span></div>
+          <div class="monto" style="font-size:34px;margin-top:8px"><sup>$</sup>612.000</div>
+          <div class="pie2"><div>Falta por recibir<b class="pos">+$300 mil</b></div><div>Falta por gastar<b class="neg">−$1,2 M</b></div></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px"><b style="font-size:16px;letter-spacing:-.02em">Por categoría</b><span style="font-size:12px;color:var(--muted)">de mayor a menor</span></div>
+        <div class="lista" style="padding:4px 16px;margin-top:10px">
+          <div class="cat"><div class="fila"><span>Vivienda</span><span>$1,35 M <small>/ 1,35 M · 100 %</small></span></div><div class="pista"><i style="width:100%"></i></div></div>
+          <div class="cat"><div class="fila"><span>Mercado</span><span>$820 mil <small>/ 900 mil · 91 %</small></span></div><div class="pista"><i class="warn" style="width:91%"></i></div></div>
+          <div class="cat"><div class="fila"><span>Restaurantes</span><span style="color:var(--neg-text)">$388 mil <small>/ 300 mil · −$88 mil de más</small></span></div><div class="pista"><i class="neg" style="width:100%"></i></div></div>
+          <div class="cat"><div class="fila"><span>Transporte</span><span>$210 mil <small>/ 400 mil · 52 %</small></span></div><div class="pista"><i style="width:52%"></i></div></div>
+        </div>
+        <div class="plegable" style="margin-top:12px"><span class="logo gris" style="width:36px;height:36px"><svg class="i"><use href="#tarjeta"/></svg></span><span class="t">$380 mil con tarjeta<small>Se pagan en febrero · ver movimientos</small></span><span class="cir"><svg class="i"><use href="#der"/></svg></span></div>
+        <div class="desvanece"></div>
+        <div class="barra-nav"><div class="pil"><span><svg class="i"><use href="#casa"/></svg></span><span class="on"><svg class="i"><use href="#flechas"/></svg>Movimientos</span><span><svg class="i"><use href="#calc"/></svg></span><span><svg class="i"><use href="#diana"/></svg></span></div><span class="mas"><svg class="i"><use href="#mas"/></svg></span></div>
+      </div>
+      <ul class="pros">
+        <li class="si">Separa "¿qué pasó?" (la lista) de "¿cómo vamos?" (el análisis).</li>
+        <li class="si">El análisis gana espacio: categorías, cierre y tarjeta, todo junto.</li>
+        <li class="si">En escritorio no hay pestañas: Historial a la izquierda, Cómo va a la derecha.</li>
+        <li class="no">Un toque más para pasar de la lista al análisis.</li>
+        <li class="no">"Cómo va" se cruza con lo que muestra Presupuesto.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="eleccion">
+    <b>Mi recomendación: la 1 (Extracto).</b> A Movimientos se entra a buscar o revisar lo que pasó, así que la lista debe estar en la primera pantalla.
+    La tarjeta negra resume el mes en un solo bloque, "Cómo va el mes" sigue a un toque y el aviso de tarjeta se vuelve un filtro útil.
+    En escritorio: la tarjeta negra y "Cómo va el mes" abierto a la izquierda, y la lista a la derecha. Dime cuál (o qué mezclar) y la implemento.
+  </div>
+</div>
+</body>
+</html>

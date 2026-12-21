@@ -16,7 +16,7 @@ import { usePedidos } from './negocio/pedidos';
 import { useFinanzas } from './proveedor';
 import { cx } from './ui/botones';
 import { Hoja } from './ui/hoja';
-import { Marca } from './ui/marca';
+import { Marca, Palabra } from './ui/marca';
 
 const ICONO_MEDIO: Record<string, LucideIcon> = { 'Efectivo': Banknote, 'Tarjeta de crédito': CreditCard };
 
@@ -122,9 +122,9 @@ export function HojaRecibo() {
                 {/* Encabezado */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink"><Marca className="size-5" claro /></span>
+                    <Marca tamano="sm" />
                     <div className="min-w-0">
-                      <p className="text-[13px] leading-tight font-bold">Finanzas Hogar</p>
+                      <p className="text-[13px] leading-tight"><Palabra /></p>
                       <p className="truncate text-[11px] text-muted">{estado.cuaderno?.nombre ?? estado.config.hogar}</p>
                     </div>
                   </div>

@@ -41,27 +41,31 @@ export function InsigniaPermiso({ permiso }: { permiso: Permiso }) {
 /* ---------------- Tu cuenta ---------------- */
 type EdicionCuenta = { tipo: 'nombre' | 'contrasena'; m: Miembro };
 
-export function TarjetaCuenta() {
+/** Perfil al tope de Ajustes: avatar grande, nombre, correo y «Editar perfil», que despliega nombre, contraseña y cerrar sesión. */
+export function PerfilCuenta() {
   const { estado, cerrarSesion } = useDatos();
   const [edicion, setEdicion] = useState<EdicionCuenta | null>(null);
+  const [abierto, setAbierto] = useState(false);
   const yo = estado.miembros.find(m => m.usuario_id === estado.yo);
   if (!yo) return null;
   return (
-    <Tarjeta titulo="Tu cuenta" subtitulo="Con esta cuenta quedan registrados tus movimientos y cambios">
-      <div className="flex items-center gap-3">
-        <Avatar nombre={yo.nombre} className="size-12 text-[15px]" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold">{yo.nombre}</p>
-          <p className="truncate text-[12px] text-muted">{yo.correo}</p>
+    <div className="flex flex-col items-center text-center">
+      <Avatar nombre={yo.nombre} className="size-[72px] text-[22px]" />
+      <p className="mt-3 max-w-full truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">{yo.nombre}</p>
+      <p className="max-w-full truncate text-[13px] text-muted">{yo.correo}</p>
+      <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto}
+        className="foco mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-[13px] font-bold transition hover:bg-surface-2 active:scale-[0.97]">
+        {abierto ? 'Listo' : 'Editar perfil'}
+      </button>
+      {abierto && (
+        <div className="paso-entra-der mt-3 flex flex-wrap justify-center gap-2">
+          <PastillaSuave icono={Pencil} tono="neutro" onClick={() => setEdicion({ tipo: 'nombre', m: yo })}>Cambiar nombre</PastillaSuave>
+          <PastillaSuave icono={KeyRound} tono="neutro" onClick={() => setEdicion({ tipo: 'contrasena', m: yo })}>Cambiar contraseña</PastillaSuave>
+          <PastillaSuave icono={LogOut} tono="neutro" onClick={() => { if (confirm('¿Cerrar sesión en este dispositivo?')) cerrarSesion(); }}>Cerrar sesión</PastillaSuave>
         </div>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <PastillaSuave icono={Pencil} tono="neutro" onClick={() => setEdicion({ tipo: 'nombre', m: yo })}>Cambiar nombre</PastillaSuave>
-        <PastillaSuave icono={KeyRound} tono="neutro" onClick={() => setEdicion({ tipo: 'contrasena', m: yo })}>Cambiar contraseña</PastillaSuave>
-        <PastillaSuave icono={LogOut} tono="neutro" onClick={() => { if (confirm('¿Cerrar sesión en este dispositivo?')) cerrarSesion(); }}>Cerrar sesión</PastillaSuave>
-      </div>
+      )}
       <HojaCuenta edicion={edicion} onCerrar={() => setEdicion(null)} />
-    </Tarjeta>
+    </div>
   );
 }
 
@@ -117,13 +121,13 @@ function HojaCuenta({ edicion, onCerrar }: { edicion: EdicionCuenta | null; onCe
  * Invitar a alguien nuevo a la app (no a un cuaderno): se copia un enlace y la persona crea su cuenta
  * con su nombre, correo y contraseña. Tendrá sus propios cuadernos; no ve los tuyos.
  */
-export function TarjetaInvitarApp() {
+export function TarjetaInvitarApp({ plana }: { plana?: boolean } = {}) {
   const { estado, avisar } = useDatos();
   const [enlace, setEnlace] = useState('');
   const [creando, setCreando] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const yo = estado.miembros.find(m => m.usuario_id === estado.yo);
-  const mensaje = (url: string) => `${yo ? primerNombre(yo.nombre) : 'Te'} te invitó a Finanzas Hogar, una app para organizar el presupuesto, los gastos y las metas. Crea tu cuenta con este enlace: ${url}`;
+  const mensaje = (url: string) => `${yo ? primerNombre(yo.nombre) : 'Te'} te invitó a FinnApp, una app de finanzas personales y negocios para organizar el presupuesto, los gastos y las metas. Crea tu cuenta con este enlace: ${url}`;
   const puedeCompartir = typeof navigator !== 'undefined' && 'share' in navigator;
 
   const pedir = async () => {
@@ -160,7 +164,7 @@ export function TarjetaInvitarApp() {
   }
 
   return (
-    <Tarjeta titulo="Invitar a la app" subtitulo="Para que alguien nuevo cree su propia cuenta">
+    <Tarjeta plana={plana} titulo="Invitar a la app" subtitulo="Para que alguien nuevo cree su propia cuenta">
       {!enlace ? (
         <>
           <BotonAcento className="w-full" onClick={copiarNuevo} disabled={creando}>
@@ -181,8 +185,8 @@ export function TarjetaInvitarApp() {
           <div className="grid grid-cols-2 gap-2">
             <BotonSecundario className="w-full" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mensaje(enlace))}`, '_blank', 'noopener')}><Send /> WhatsApp</BotonSecundario>
             {puedeCompartir
-              ? <BotonSecundario className="w-full" onClick={() => navigator.share({ title: 'Finanzas Hogar', text: mensaje(enlace) }).catch(() => {})}><Share2 /> Compartir…</BotonSecundario>
-              : <BotonSecundario className="w-full" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent('Te invito a Finanzas Hogar')}&body=${encodeURIComponent(mensaje(enlace))}`; }}><Mail /> Correo</BotonSecundario>}
+              ? <BotonSecundario className="w-full" onClick={() => navigator.share({ title: 'FinnApp', text: mensaje(enlace) }).catch(() => {})}><Share2 /> Compartir…</BotonSecundario>
+              : <BotonSecundario className="w-full" onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent('Te invito a FinnApp')}&body=${encodeURIComponent(mensaje(enlace))}`; }}><Mail /> Correo</BotonSecundario>}
           </div>
           <p className="text-[12px] text-muted">Cada enlace sirve para una persona y vence en 7 días.</p>
           <PastillaSuave icono={Link2} tono="neutro" className="self-start" onClick={copiarNuevo} disabled={creando}>
@@ -195,7 +199,7 @@ export function TarjetaInvitarApp() {
 }
 
 /* ---------------- Este cuaderno ---------------- */
-export function TarjetaCuaderno() {
+export function TarjetaCuaderno({ plana }: { plana?: boolean } = {}) {
   const { estado, esPropietario, editarCuaderno, eliminarCuaderno, salirDelCuaderno, cambiarDeCuaderno, avisar } = useDatos();
   const [renombrar, setRenombrar] = useState(false);
   const [nombre, setNombre] = useState('');
@@ -203,17 +207,20 @@ export function TarjetaCuaderno() {
   if (!c) return null;
 
   return (
-    <Tarjeta titulo="Este cuaderno" subtitulo="Cada cuaderno tiene sus propios datos y su propia gente">
-      <div className="flex items-center gap-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-strong"><BookOpen className="size-6" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold">{c.nombre}</p>
-          <div className="mt-1"><InsigniaPermiso permiso={c.permiso} /></div>
+    <Tarjeta plana={plana} titulo="Este cuaderno" subtitulo="Cada cuaderno tiene sus propios datos y su propia gente">
+      {/* Plana (fila de Ajustes): el nombre y la actividad ya están en la fila y en la lista */}
+      {!plana && (
+        <div className="mb-4 flex items-center gap-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-strong"><BookOpen className="size-6" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold">{c.nombre}</p>
+            <div className="mt-1"><InsigniaPermiso permiso={c.permiso} /></div>
+          </div>
         </div>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      )}
+      <div className="flex flex-wrap gap-2">
         <PastillaSuave icono={BookOpen} onClick={cambiarDeCuaderno}>Cambiar de cuaderno</PastillaSuave>
-        <PastillaSuave icono={History} tono="neutro" href="/actividad">Actividad</PastillaSuave>
+        {!plana && <PastillaSuave icono={History} tono="neutro" href="/actividad">Actividad</PastillaSuave>}
         {esPropietario && <PastillaSuave icono={Pencil} tono="neutro" onClick={() => { setNombre(c.nombre); setRenombrar(true); }}>Cambiar nombre</PastillaSuave>}
         {!esPropietario && (
           <PastillaSuave icono={LogOut} tono="neutro" onClick={async () => {
@@ -249,7 +256,7 @@ export function TarjetaCuaderno() {
 /* ---------------- Personas en este cuaderno ---------------- */
 const enlaceDe = (inv: Pick<Invitacion, 'token'>) => `${location.origin}/invitacion/${inv.token}`;
 
-export function TarjetaPersonas() {
+export function TarjetaPersonas({ plana }: { plana?: boolean } = {}) {
   const { estado, esPropietario, cambiarPersona, cancelarInvitacion, avisar } = useDatos();
   const [invitando, setInvitando] = useState(false);
   const [editando, setEditando] = useState<Miembro | null>(null);
@@ -263,6 +270,7 @@ export function TarjetaPersonas() {
 
   return (
     <Tarjeta
+      plana={plana}
       titulo="Personas en este cuaderno"
       subtitulo={esPropietario ? 'Invita a quien quieras y decide si puede editar o solo ver' : 'Quiénes ven este cuaderno'}
       accion={esPropietario ? <PastillaSuave icono={UserPlus} onClick={() => setInvitando(true)}>Invitar</PastillaSuave> : undefined}
@@ -425,8 +433,8 @@ function HojaCompartir({ invitacion, onCerrar }: { invitacion: Invitacion | null
   const enlace = enlaceDe(inv);
   const yo = estado.miembros.find(m => m.usuario_id === estado.yo);
   const cuaderno = estado.cuaderno?.nombre ?? 'mi cuaderno';
-  const mensaje = `Hola: ${yo ? primerNombre(yo.nombre) : 'Te'} te invitó a «${cuaderno}» en Finanzas Hogar (${PERMISOS[inv.permiso].titulo.toLowerCase()}). Entra con este enlace para unirte: ${enlace}`;
-  const asunto = `Invitación a «${cuaderno}» en Finanzas Hogar`;
+  const mensaje = `Hola: ${yo ? primerNombre(yo.nombre) : 'Te'} te invitó a «${cuaderno}» en FinnApp (${PERMISOS[inv.permiso].titulo.toLowerCase()}). Entra con este enlace para unirte: ${enlace}`;
+  const asunto = `Invitación a «${cuaderno}» en FinnApp`;
   const puedeCompartir = typeof navigator !== 'undefined' && 'share' in navigator;
 
   return (

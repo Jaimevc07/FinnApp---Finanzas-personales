@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FinnApp · Tus cuadernos · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFFFF; --surface: #F4F4F5; --surface-2: #E9E9EC; --panel: #FFFFFF; --line: #E7E7EA;
+    --ink: #0A0A0B; --ink-2: #3A3A3F; --muted: #6B6B72; --on-ink: #FFFFFF;
+    --warn: #E5A100; --accent: #7C3AED; --accent-strong: #6D28D9; --accent-soft: #EFE9FE;
+    --shadow-card: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 3px rgb(10 10 11 / .06);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #e4e4e7; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .pagina { max-width: 1320px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { font-size: 28px; letter-spacing: -.025em; }
+  .intro { color: #4a4a50; margin-top: 8px; max-width: 900px; line-height: 1.55; font-size: 14.5px; }
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 32px; align-items: start; }
+  .prop h2 { font-size: 19px; letter-spacing: -.02em; }
+  .prop .num { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .prop p.desc { font-size: 13px; color: #4a4a50; line-height: 1.5; margin: 6px 0 14px; min-height: 78px; }
+  .pros { margin-top: 14px; background: #fff; border-radius: 20px; padding: 14px 16px; font-size: 12.5px; line-height: 1.5; }
+  .pros li { list-style: none; padding-left: 18px; position: relative; margin-top: 5px; }
+  .pros li:first-child { margin-top: 0; }
+  .pros li::before { position: absolute; left: 0; font-weight: 800; }
+  .pros .si::before { content: "+"; color: #0B7A3B; }
+  .pros .no::before { content: "−"; color: #C4262B; }
+
+  /* Teléfono */
+  .tel { width: 390px; max-width: 100%; background: var(--bg); border-radius: 40px; padding: 14px 16px 28px; box-shadow: 0 0 0 10px #0A0A0B, 0 30px 60px -30px rgb(0 0 0 / .5); margin: 10px auto 0; min-height: 780px; }
+  .estado { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; padding: 2px 8px 10px; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  svg.f { fill: currentColor; }
+
+  .enc { display: flex; align-items: center; gap: 10px; }
+  .av { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--ink-2); flex-shrink: 0; }
+  .av.chico { width: 28px; height: 28px; font-size: 10px; box-shadow: 0 0 0 2px var(--bg); }
+  .caras { display: flex; } .caras .av + .av { margin-left: -8px; }
+  .hola { flex: 1; min-width: 0; }
+  .hola b { display: block; font-size: 20px; letter-spacing: -.02em; line-height: 1.15; }
+  .hola small { font-size: 12px; color: var(--muted); }
+  .bc { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-2); border-radius: 50%; }
+
+  .titulo { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  .titulo h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.1; }
+  .titulo small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+  .btn-nuevo { height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn-nuevo svg.i { width: 16px; height: 16px; stroke-width: 2.4; }
+
+  /* Tarjeta negra protagonista */
+  .negra { background: #0A0A0B; color: #fff; border-radius: 24px; padding: 20px; position: relative; overflow: hidden; box-shadow: 0 18px 30px -20px rgb(0 0 0 / .6); }
+  .negra .micro { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .55); display: flex; align-items: center; gap: 6px; }
+  .negra .micro i { width: 6px; height: 6px; border-radius: 50%; background: #fff; display: inline-block; }
+  .negra .nombre { font-size: 28px; font-weight: 700; letter-spacing: -.035em; line-height: 1.08; margin-top: 30px; }
+  .negra .sub { font-size: 12.5px; color: rgb(255 255 255 / .62); margin-top: 6px; }
+  .negra .pie { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; gap: 10px; }
+  .negra .pie .quien { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgb(255 255 255 / .75); }
+  .negra .av.chico { background: #2a2a2e; color: #fff; box-shadow: 0 0 0 2px #0A0A0B; }
+  .continuar { height: 42px; padding: 0 16px; background: #fff; color: #0A0A0B; border-radius: 999px; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+  .continuar svg.i { width: 16px; height: 16px; }
+  .ico-c { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .12); }
+  .marca-agua { position: absolute; right: -26px; bottom: -34px; width: 170px; height: 170px; opacity: .07; stroke-width: 1.4; transform: rotate(12deg); }
+
+  /* Pastillas */
+  .pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--ink-2); }
+  .pill svg.i { width: 12px; height: 12px; }
+  .negra .pill { background: rgb(255 255 255 / .14); color: #fff; }
+
+  /* ---- P1 Billetera: tarjetas apiladas ---- */
+  .pila { position: relative; margin-top: 14px; }
+  .pila .gris { background: var(--surface); border-radius: 24px; padding: 16px 18px; box-shadow: var(--shadow-card); position: relative; }
+  .pila .gris + .gris { margin-top: -18px; }
+  .pila .gris.c2 { background: #EDEDEF; } .pila .gris.c3 { background: #E6E6E9; }
+  .pila .fila { display: flex; align-items: center; gap: 12px; }
+  .pila .fila .ic { width: 44px; height: 44px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow-card); }
+  .pila .fila b { font-size: 15.5px; letter-spacing: -.015em; display: block; }
+  .pila .fila small { font-size: 12px; color: var(--muted); }
+  .pila .fila .der { margin-left: auto; color: var(--muted); }
+  .pila .gris .extra { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-bottom: 14px; font-size: 11.5px; color: var(--muted); }
+  .pila .negra { margin-top: -18px; }
+  .nuevo-punteado { margin-top: 14px; border: 2px dashed var(--line); border-radius: 24px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+  /* ---- P2 Lista ---- */
+  .logo { display: flex; align-items: center; gap: 9px; }
+  .logo .tile { width: 36px; height: 36px; border-radius: 9px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; }
+  .logo .tile svg { width: 26px; height: 26px; }
+  .logo .pal { font-size: 20px; font-weight: 800; letter-spacing: -.04em; }
+  .logo .pal span { color: var(--muted); }
+  .grupo { margin-top: 20px; }
+  .grupo .cab { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 0 6px 8px; }
+  .lista { background: var(--surface); border-radius: 22px; padding: 4px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; min-height: 64px; }
+  .item + .item { border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; }
+  .item .ic { width: 42px; height: 42px; border-radius: 14px; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow-card); }
+  .item .tx { flex: 1; min-width: 0; }
+  .item .tx b { display: block; font-size: 15px; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .tx small { font-size: 12px; color: var(--muted); }
+  .item .hora { font-size: 11.5px; color: var(--muted); text-align: right; }
+  .item .chev { color: #9B9AA1; }
+  .item.nuevo .ic { background: transparent; box-shadow: none; border: 2px dashed #C9C9CE; }
+  .item.nuevo b { color: var(--ink-2); }
+  .invita { margin-top: 16px; display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 12px 14px; }
+  .invita .ic { width: 40px; height: 40px; border-radius: 50%; background: #FFF4D6; color: #8A5A00; display: grid; place-items: center; }
+  .invita b { font-size: 14px; display: block; } .invita small { font-size: 12px; color: var(--muted); }
+  .invita .ver { margin-left: auto; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; }
+
+  /* ---- P3 Bento gris ---- */
+  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .bento .negra { grid-column: span 2; min-height: 236px; display: flex; flex-direction: column; }
+  .bento .negra .arriba { display: flex; justify-content: space-between; align-items: flex-start; }
+  .bento .negra .nombre { margin-top: auto; padding-top: 24px; }
+  .baldosa { background: var(--surface); border-radius: 24px; padding: 16px; min-height: 176px; display: flex; flex-direction: column; box-shadow: var(--shadow-card); }
+  .baldosa .arriba { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .baldosa .ic { width: 42px; height: 42px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow-card); }
+  .baldosa b { margin-top: auto; padding-top: 14px; font-size: 15px; letter-spacing: -.015em; line-height: 1.2; }
+  .baldosa small { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .baldosa .abajo { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 11px; color: var(--muted); }
+  .baldosa .av.chico { width: 24px; height: 24px; font-size: 9px; background: var(--surface-2); box-shadow: 0 0 0 2px var(--surface); }
+  .baldosa.nueva { background: transparent; border: 2px dashed var(--line); box-shadow: none; justify-content: space-between; }
+  .baldosa.nueva .ic { background: var(--ink); color: #fff; box-shadow: none; }
+
+  .eleccion { margin-top: 40px; background: var(--ink); color: #f5f5f5; border-radius: 28px; padding: 24px 28px; font-size: 14px; line-height: 1.6; }
+  .eleccion b { color: #fff; }
+  @media (max-width: 1260px) { .props { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .props { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="F" viewBox="0 0 64 64"><rect x="13" y="9" width="12.5" height="46" rx="6.25"/><rect x="13" y="9" width="35" height="12.5" rx="6.25"/><rect x="13" y="27.5" width="24" height="12.5" rx="6.25"/><circle cx="46.5" cy="48.5" r="6.75"/></symbol>
+  <symbol id="libro" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="tienda" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+  <symbol id="avion" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="mas" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="flecha" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+  <symbol id="correo" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+</defs></svg>
+
+<div class="pagina">
+  <h1>Tus cuadernos · 3 propuestas</h1>
+  <p class="intro">
+    La pantalla de hoy usa tapas de colores con degradado, que ya no van con la app en blanco y negro ni con la marca nueva.
+    Las tres propuestas usan solo lo que ya sabe cada cuaderno (nombre, ícono, hogar o negocio, de quién es, quiénes están y cuándo cambió),
+    así que no hay que tocar la base de datos. En las tres, el último que abriste va en la <b>tarjeta negra</b> con "Continuar",
+    y los demás en gris. El tercer cuaderno, "Viaje a Cartagena", es de ejemplo para ver cómo crece la pantalla.
+  </p>
+
+  <div class="props">
+    <!-- ========== P1 ========== -->
+    <section class="prop">
+      <div class="num">Propuesta 1</div>
+      <h2>Billetera · tarjetas apiladas</h2>
+      <p class="desc">Como las tarjetas de una billetera: los cuadernos se apilan y asoman, y el último que abriste queda adelante, en negro y completo.
+        Tocar una tarjeta de atrás la abre directo. Es la que más habla el mismo idioma que Inicio.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc">
+          <div class="av">JV</div>
+          <div class="hola"><b>Hola, Jaime</b><small>Elige un cuaderno</small></div>
+          <span class="bc"><svg class="i"><use href="#sol"/></svg></span><span class="bc"><svg class="i"><use href="#salir"/></svg></span>
+        </div>
+        <div class="titulo"><div><h3>Tus cuadernos</h3><small>3 cuadernos · 3 personas</small></div><span class="btn-nuevo"><svg class="i"><use href="#mas"/></svg>Nuevo</span></div>
+
+        <div class="pila">
+          <div class="gris c3">
+            <div class="fila"><span class="ic"><svg class="i"><use href="#avion"/></svg></span><div><b>Viaje a Cartagena</b><small>De Laura · Puede editar</small></div><svg class="i der"><use href="#chev"/></svg></div>
+            <div class="extra"><span>Cambió el 28 nov</span><span class="caras"><span class="av chico">LR</span><span class="av chico">JV</span></span></div>
+          </div>
+          <div class="gris c2">
+            <div class="fila"><span class="ic"><svg class="i"><use href="#tienda"/></svg></span><div><b>Frozze Ice &amp; Cream</b><small><span class="pill" style="height:20px;padding:0 7px;font-size:10.5px"><svg class="i"><use href="#tienda"/></svg>Negocio</span> · Tuyo</small></div><svg class="i der"><use href="#chev"/></svg></div>
+            <div class="extra"><span>Cambió el 4 dic</span><span class="caras"><span class="av chico">JV</span></span></div>
+          </div>
+          <div class="negra">
+            <svg class="i marca-agua"><use href="#libro"/></svg>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <span class="micro"><i></i>El último que abriste</span>
+              <span class="ico-c"><svg class="i"><use href="#libro"/></svg></span>
+            </div>
+            <div class="nombre" style="margin-top:22px">Jaime &amp; María</div>
+            <div class="sub">Tuyo · Cambió hoy 16:31</div>
+            <div class="pie">
+              <span class="quien"><span class="caras"><span class="av chico">JV</span><span class="av chico">M</span></span>2 personas</span>
+              <span class="continuar">Continuar<svg class="i"><use href="#flecha"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <div class="nuevo-punteado"><svg class="i"><use href="#mas"/></svg>Nuevo cuaderno</div>
+      </div>
+      <ul class="pros">
+        <li class="si">Se siente como la billetera de Inicio: misma tarjeta negra, misma lógica.</li>
+        <li class="si">Con muchos cuadernos la pila crece sin desordenarse (cada uno asoma 72 px).</li>
+        <li class="no">La tarjeta de adelante queda abajo: el ojo tiene que bajar para encontrar el último que abriste.</li>
+        <li class="no">En escritorio la pila se ve rara; ahí pasa a una rejilla de tarjetas.</li>
+      </ul>
+    </section>
+
+    <!-- ========== P2 ========== -->
+    <section class="prop">
+      <div class="num">Propuesta 2</div>
+      <h2>Lista · el último arriba y los demás por tipo</h2>
+      <p class="desc">El logo FinnApp arriba (es la primera pantalla después de entrar). La tarjeta negra con el último cuaderno y, debajo, los demás en una lista agrupada:
+        <b>Hogar</b> y <b>Negocios</b>. Las invitaciones pendientes van como un aviso con su botón. Es la más rápida de leer.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc">
+          <div class="logo" style="flex:1"><span class="tile"><svg class="f"><use href="#F"/></svg></span><span class="pal">Finn<span>App</span></span></div>
+          <span class="bc"><svg class="i"><use href="#sol"/></svg></span>
+          <div class="av" style="width:40px;height:40px">JV</div>
+        </div>
+        <div class="titulo" style="margin-top:24px"><div><h3>Hola, Jaime</h3><small>¿En qué cuaderno trabajamos hoy?</small></div></div>
+
+        <div class="negra" style="margin-top:16px">
+          <svg class="i marca-agua"><use href="#libro"/></svg>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <span class="micro"><i></i>Seguir donde ibas</span>
+            <span class="ico-c"><svg class="i"><use href="#libro"/></svg></span>
+          </div>
+          <div class="nombre">Jaime &amp; María</div>
+          <div class="sub">Tuyo · Cambió hoy 16:31</div>
+          <div class="pie">
+            <span class="quien"><span class="caras"><span class="av chico">JV</span><span class="av chico">M</span></span>2 personas</span>
+            <span class="continuar">Continuar<svg class="i"><use href="#flecha"/></svg></span>
+          </div>
+        </div>
+
+        <div class="invita"><span class="ic"><svg class="i"><use href="#correo"/></svg></span><div><b>Laura te invitó</b><small>«Arriendo Laureles» · Puede editar</small></div><span class="ver">Ver</span></div>
+
+        <div class="grupo">
+          <div class="cab"><span>Hogar</span><span>1 más</span></div>
+          <div class="lista">
+            <div class="item"><span class="ic"><svg class="i"><use href="#avion"/></svg></span><div class="tx"><b>Viaje a Cartagena</b><small>De Laura · 2 personas</small></div><span class="hora">28 nov</span><svg class="i chev"><use href="#chev"/></svg></div>
+          </div>
+        </div>
+        <div class="grupo">
+          <div class="cab"><span>Negocios</span><span>1</span></div>
+          <div class="lista">
+            <div class="item"><span class="ic"><svg class="i"><use href="#tienda"/></svg></span><div class="tx"><b>Frozze Ice &amp; Cream</b><small>Tuyo · Solo tú</small></div><span class="hora">4 dic</span><svg class="i chev"><use href="#chev"/></svg></div>
+          </div>
+        </div>
+        <div class="lista" style="margin-top:12px;background:transparent;border:2px dashed var(--line)">
+          <div class="item nuevo"><span class="ic"><svg class="i"><use href="#mas"/></svg></span><div class="tx"><b>Nuevo cuaderno</b><small>Otro hogar, un viaje, un negocio…</small></div></div>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:18px;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);align-items:center"><svg class="i" style="width:16px;height:16px"><use href="#salir"/></svg>Cerrar sesión</div>
+      </div>
+      <ul class="pros">
+        <li class="si">Se lee de arriba abajo sin pensar: lo último, lo pendiente, el resto.</li>
+        <li class="si">Separa hogar y negocio sin necesidad de colores.</li>
+        <li class="si">Aguanta 10 o 20 cuadernos (filas de 64 px).</li>
+        <li class="si">Estrena el logotipo en un lugar donde sí tiene sentido.</li>
+        <li class="no">Es la menos "vistosa" de las tres.</li>
+      </ul>
+    </section>
+
+    <!-- ========== P3 ========== -->
+    <section class="prop">
+      <div class="num">Propuesta 3</div>
+      <h2>Bento en gris · la de hoy, en blanco y negro</h2>
+      <p class="desc">Se queda el acomodo que ya conoces (uno grande y los demás en cuadros de dos), pero sin colores ni degradados:
+        el grande en negro, los demás en gris con su ícono en círculo blanco, y "Nuevo cuaderno" punteado.</p>
+      <div class="tel">
+        <div class="estado"><span>9:41</span><span>●●● 100 %</span></div>
+        <div class="enc">
+          <div class="av">JV</div>
+          <div class="hola"><b>Hola, Jaime</b><small>FinnApp · elige un cuaderno</small></div>
+          <span class="bc"><svg class="i"><use href="#sol"/></svg></span><span class="bc"><svg class="i"><use href="#salir"/></svg></span>
+        </div>
+        <div class="titulo"><div><h3>Tus cuadernos</h3><small>3 cuadernos · 3 personas</small></div><span class="btn-nuevo"><svg class="i"><use href="#mas"/></svg>Nuevo</span></div>
+
+        <div class="bento">
+          <div class="negra">
+            <svg class="i marca-agua" style="width:210px;height:210px"><use href="#libro"/></svg>
+            <div class="arriba"><span class="micro"><i></i>El último que abriste</span><span class="ico-c"><svg class="i"><use href="#libro"/></svg></span></div>
+            <div class="nombre">Jaime &amp; María</div>
+            <div class="sub">Tuyo · Cambió hoy 16:31</div>
+            <div class="pie">
+              <span class="quien"><span class="caras"><span class="av chico">JV</span><span class="av chico">M</span></span>2 personas</span>
+              <span class="continuar">Continuar<svg class="i"><use href="#flecha"/></svg></span>
+            </div>
+          </div>
+          <div class="baldosa">
+            <div class="arriba"><span class="ic"><svg class="i"><use href="#tienda"/></svg></span><span class="pill"><svg class="i"><use href="#tienda"/></svg>Negocio</span></div>
+            <b>Frozze Ice &amp; Cream</b><small>Tuyo</small>
+            <div class="abajo"><span class="caras"><span class="av chico">JV</span></span><span>4 dic</span></div>
+          </div>
+          <div class="baldosa">
+            <div class="arriba"><span class="ic"><svg class="i"><use href="#avion"/></svg></span></div>
+            <b>Viaje a Cartagena</b><small>De Laura · Puede editar</small>
+            <div class="abajo"><span class="caras"><span class="av chico">LR</span><span class="av chico">JV</span></span><span>28 nov</span></div>
+          </div>
+          <div class="baldosa nueva" style="grid-column:span 2;min-height:84px;flex-direction:row;align-items:center;gap:12px;justify-content:flex-start">
+            <span class="ic"><svg class="i"><use href="#mas"/></svg></span>
+            <div><b style="padding:0;display:block">Nuevo cuaderno</b><small>Otro hogar, un viaje, un negocio…</small></div>
+          </div>
+        </div>
+      </div>
+      <ul class="pros">
+        <li class="si">Nadie tiene que reaprender nada: mismo lugar para todo.</li>
+        <li class="si">El cambio más corto de implementar.</li>
+        <li class="no">Con 5 o más cuadernos la rejilla se vuelve un mosaico largo.</li>
+        <li class="no">Hogar y negocio solo se distinguen por la pastilla.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="eleccion">
+    <b>Mi recomendación: la 2 (Lista).</b> Es la que mejor aguanta que la gente tenga varios cuadernos, separa hogar y negocio sin color
+    y le da al logotipo su lugar natural. En escritorio la tarjeta negra va a la izquierda (columna ancha) y la lista a la derecha.
+    Dime cuál eliges (o qué mezclar) y la implemento.
+  </div>
+</div>
+</body>
+</html>

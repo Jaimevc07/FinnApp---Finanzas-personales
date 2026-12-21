@@ -1,4 +1,4 @@
-// Service worker de Finanzas Hogar.
+// Service worker de FinnApp.
 // - Páginas: red primero; sin conexión, la última versión guardada.
 // - Archivos estáticos de Next (_next/static) e íconos: caché primero (llevan hash).
 // - API: siempre red. La app guarda su propia copia de los datos para mostrarlos sin conexión.
@@ -59,8 +59,8 @@ self.addEventListener('fetch', event => {
 /* ---------- Notificaciones ---------- */
 self.addEventListener('push', event => {
   let a = {};
-  try { a = event.data ? event.data.json() : {}; } catch { a = { titulo: 'Finanzas Hogar', cuerpo: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(a.titulo || 'Finanzas Hogar', {
+  try { a = event.data ? event.data.json() : {}; } catch { a = { titulo: 'FinnApp', cuerpo: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(a.titulo || 'FinnApp', {
     body: a.cuerpo || '',
     icon: '/pwa/192',
     badge: '/pwa/192',

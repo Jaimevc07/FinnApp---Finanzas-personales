@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inicio · carrusel en blanco y negro · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --negro: #0a0a0b; --grafito: #2a2a2e; --acero: #4a4a50;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --negro: #161618; --grafito: #232326; --acero: #303034;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 880px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 390px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 14px 16px 22px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); overflow: hidden; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mut { color: var(--muted); } .gris { color: #a1a1a8; } .verde { color: #34d27a; } .rojo { color: #ff6b70; }
+  .enc { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 10px; }
+  .enc .yo { display: flex; align-items: center; gap: 10px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .enc small { display: block; font-size: 11px; color: var(--muted); }
+  .enc b { font-size: 15px; font-weight: 700; }
+  .enc .ics { display: flex; }
+  .enc .ics span { width: 38px; height: 38px; display: grid; place-items: center; }
+  .monto { font-size: 44px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
+  .monto sup { font-size: .42em; vertical-align: top; position: relative; top: .32em; margin-right: 3px; letter-spacing: 0; }
+  .mes { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; border: 0; color: var(--ink); font-family: inherit; }
+  .mes small { font-weight: 500; color: var(--muted); }
+  .mes svg { width: 14px; height: 14px; }
+  .mes .fl { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); }
+  .rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .tj { flex: 0 0 calc(100% - 34px); scroll-snap-align: center; border-radius: 26px; padding: 16px 18px; min-height: 178px; display: flex; flex-direction: column; color: #f5f5f5; position: relative; overflow: hidden; }
+  .tj .t { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; color: #a1a1a8; }
+  .tj .ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .1); color: #f5f5f5; }
+  .tj .ico svg { width: 15px; height: 15px; }
+  .tj .pie { margin-top: auto; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #a1a1a8; }
+  .tj .bar { height: 5px; border-radius: 6px; background: rgb(255 255 255 / .14); overflow: hidden; margin-top: 12px; }
+  .tj .bar i { display: block; height: 100%; border-radius: 6px; background: #f5f5f5; }
+  .tj.clara { background: var(--surface); color: var(--ink); box-shadow: var(--sombra); }
+  .tj.clara .t, .tj.clara .pie { color: var(--muted); }
+  .tj.clara .ico { background: var(--panel); color: var(--ink); box-shadow: var(--sombra); }
+  .tj.clara .bar { background: var(--surface-2); }
+  .tj.clara .bar i { background: var(--ink); }
+  .tj.clara .verde { color: var(--pos, #0b7a3b); }
+  .puntos { display: flex; justify-content: center; gap: 6px; margin: 10px 0 2px; }
+  .puntos i { width: 6px; height: 6px; border-radius: 99px; background: var(--surface-3); transition: .25s; }
+  .puntos i.on { width: 18px; background: var(--ink); }
+  .pills4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .pills4 button { height: 44px; border-radius: 999px; border: 0; background: var(--surface); box-shadow: var(--sombra); font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+  .pills4 svg { width: 14px; height: 14px; }
+  .cabrail { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .etq { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  /* 3 · Un marco que cambia por dentro */
+  .marco { background: var(--negro); border-radius: 28px; padding: 14px 16px 16px; color: #f5f5f5; overflow: hidden; }
+  .marco .cab { display: flex; justify-content: space-between; align-items: center; }
+  .marco .segs { display: flex; gap: 4px; }
+  .marco .segs button { height: 28px; padding: 0 10px; border-radius: 999px; border: 0; font: inherit; font-size: 11px; font-weight: 700; background: transparent; color: #a1a1a8; cursor: pointer; }
+  .marco .segs button.on { background: rgb(255 255 255 / .12); color: #f5f5f5; }
+  .marco .vista { display: flex; transition: transform .35s cubic-bezier(.2,.8,.2,1); margin-top: 12px; }
+  .marco .pag { flex: 0 0 100%; }
+  .marco .bar { height: 5px; border-radius: 6px; background: rgb(255 255 255 / .14); overflow: hidden; margin-top: 12px; }
+  .marco .bar i { display: block; height: 100%; border-radius: 6px; background: #f5f5f5; }
+  .marco .pie { margin-top: 10px; font-size: 12px; display: flex; justify-content: space-between; color: #a1a1a8; }
+  .marco .acc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .08); }
+  .marco .acc button { height: 42px; border-radius: 999px; border: 0; background: rgb(255 255 255 / .1); font: inherit; font-size: 12px; font-weight: 700; color: #f5f5f5; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+  .marco .acc button:first-child { background: #f5f5f5; color: #0a0a0b; }
+  .marco .acc svg { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Inicio · carrusel en blanco y negro · 3 propuestas</h1>
+  <p class="intro">Misma idea de la E (tarjetas que se deslizan con lo importante del mes y las 4 acciones abajo), sin colores: solo negro, grafito, gris y blanco. El verde y el rojo quedan únicamente para entró / salió. Desliza las tarjetas.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>1 · Todas negras</h2><p>Las cuatro tarjetas en el mismo negro; se distinguen por su ícono, su título y el contador «1 de 4» junto al mes. La más sobria y uniforme.</p><div class="tel" id="A"></div></div>
+    <div class="col"><h2>2 · Negra y luego claras</h2><p>Solo la primera (Les queda, lo más importante) es negra; las demás son grises claras como el resto de la app. El negro marca qué es lo principal.</p><div class="tel" id="B"></div></div>
+    <div class="col"><h2>3 · Un solo marco</h2><p>Una sola tarjeta negra que no se mueve: arriba pestañas pequeñas (Saldo · Por gastar · Deudas · Metas) y el contenido se desliza por dentro. Las acciones quedan dentro de la tarjeta, al pie.</p><div class="tel" id="C"></div></div>
+  </div>
+</div>
+<script>
+const I = {
+  luna: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  mas: '<path d="M5 12h14"/><path d="M12 5v14"/>', menos: '<path d="M5 12h14"/>', deuda: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+  carrito: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  abajo: '<path d="m6 9 6 6 6-6"/>', billetera: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  tarjeta: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', meta: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const enc = `<div class="enc"><div class="yo"><span class="av">JV</span><span><small>Hola, Jaime</small><b>Jaime &amp; María ›</b></span></div><div class="ics"><span>${ic('cal')}</span><span>${ic('luna')}</span><span>${ic('ajustes')}</span></div></div>`;
+const mes = `<button class="mes">${ic('cal')} Ene 2027 <small>· Sueldo 30 Dic</small><span class="fl">${ic('abajo')}</span></button>`;
+const m = v => `<p class="monto num"><sup>$</sup>${v}</p>`;
+const T = [
+  { k: 'Saldo', i: 'billetera', t: 'Les queda en enero', v: '1.692.243', b: 10, pie: '<span>Gastaron el 10 % de lo que entró</span><span><span class="verde">+$1,89 M</span> · <span class="rojo">−$195 mil</span></span>' },
+  { k: 'Por gastar', i: 'calc', t: 'Por gastar del plan', v: '9.213.200', b: 2, pie: '<span>Quedan 13 días</span><span><b style="color:inherit">$708 mil</b> por día</span>' },
+  { k: 'Deudas', i: 'tarjeta', t: 'Deudas pendientes', v: '3.750.000', b: 35, pie: '<span>2 tarjetas · 35 % pagado</span><span>Próximo pago día 5</span>' },
+  { k: 'Metas', i: 'meta', t: 'Ahorrado en metas', v: '6.250.000', b: 48, pie: '<span>3 metas</span><span>Emergencias al 80 %</span>' },
+];
+const tarjeta = (x, cls, style = '') => `<div class="tj ${cls}" style="${style}"><span class="t">${x.t}<span class="ico">${ic(x.i)}</span></span>${m(x.v)}<div class="bar"><i style="width:${x.b}%"></i></div><div class="pie">${x.pie}</div></div>`;
+const pills = `<div class="pills4"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button></div>`;
+const puntos = `<div class="puntos">${T.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+function sincronizar(id) {
+  const rail = document.getElementById(id);
+  rail.addEventListener('scroll', () => {
+    const i = Math.round(rail.scrollLeft / (rail.firstElementChild.offsetWidth + 10));
+    rail.nextElementSibling.querySelectorAll('i').forEach((p, k) => p.classList.toggle('on', k === i));
+    const etq = rail.previousElementSibling.querySelector('.etq');
+    if (etq) etq.textContent = `${T[i].k} · ${i + 1} de ${T.length}`;
+  });
+}
+
+document.getElementById('A').innerHTML = `${enc}<div class="cabrail">${mes}<span class="etq">Saldo · 1 de 4</span></div>
+  <div class="rail" id="rA">${T.map(x => tarjeta(x, '', 'background:var(--negro)')).join('')}</div>${puntos}${pills}`;
+sincronizar('rA');
+
+document.getElementById('B').innerHTML = `${enc}<div class="cabrail">${mes}<span class="etq">Saldo · 1 de 4</span></div>
+  <div class="rail" id="rB">${T.map((x, i) => tarjeta(x, i ? 'clara' : '', i ? '' : 'background:var(--negro)')).join('')}</div>${puntos}${pills}`;
+sincronizar('rB');
+
+let iC = 0;
+function pintarC() {
+  document.getElementById('C').innerHTML = `${enc}<div class="marco">
+    <div class="cab"><button class="mes" style="background:rgb(255 255 255 / .1);color:#f5f5f5;padding:0 10px;height:30px;font-size:12px">${ic('cal')} Ene 2027 ${ic('abajo')}</button>
+      <div class="segs">${T.map((x, i) => `<button class="${i === iC ? 'on' : ''}" onclick="iC=${i};document.querySelector('#C .vista').style.transform='translateX(-${i * 100}%)';document.querySelectorAll('#C .segs button').forEach((b,k)=>b.classList.toggle('on',k===${i}))">${x.k}</button>`).join('')}</div></div>
+    <div style="overflow:hidden"><div class="vista" style="transform:translateX(-${iC * 100}%)">${T.map(x => `<div class="pag"><p class="gris" style="font-size:13px">${x.t}</p>${m(x.v)}<div class="bar"><i style="width:${x.b}%"></i></div><div class="pie">${x.pie}</div></div>`).join('')}</div></div>
+    <div class="acc"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button></div>
+  </div>`;
+  const v = document.querySelector('#C .vista');
+  let x0 = null;
+  v.onpointerdown = e => { x0 = e.clientX; };
+  v.onpointerup = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 30) { iC = Math.max(0, Math.min(T.length - 1, iC + (dx < 0 ? 1 : -1))); pintarC(); } };
+}
+pintarC();
+
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

@@ -81,7 +81,7 @@ export function HojaPedido() {
                 <div className={cx('ticket bg-surface px-6 pt-7 pb-6', p.cancelado && 'opacity-70')}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink"><Marca className="size-5" claro /></span>
+                      <Marca tamano="sm" />
                       <div className="min-w-0">
                         <p className="truncate text-[13px] leading-tight font-bold">{estado.cuaderno?.nombre ?? estado.config.hogar}</p>
                         <p className="truncate text-[11px] text-muted">{[cuando(p.creado), quienFue(estado, p.creado_por)].filter(Boolean).join(' · ')}</p>

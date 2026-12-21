@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Finanzas Hogar · 5 propuestas de logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Manrope, system-ui, sans-serif; background: #ececee; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  .pagina { max-width: 1300px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 860px; line-height: 1.5; font-size: 14px; }
+  .lista { display: flex; flex-direction: column; gap: 18px; margin-top: 28px; }
+  .prop { background: #fff; border-radius: 28px; padding: 22px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 10px 30px -18px rgb(0 0 0 / .25); }
+  .prop h2 { font-size: 18px; letter-spacing: -.01em; }
+  .prop p { font-size: 13px; color: #55555c; margin-top: 4px; line-height: 1.5; }
+  .muestras { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .icono { width: 112px; height: 112px; border-radius: 26px; display: grid; place-items: center; flex-shrink: 0; }
+  .icono.negro { background: #0a0a0b; color: #fff; box-shadow: 0 14px 28px -16px rgb(0 0 0 / .6); }
+  .icono.blanco { background: #fff; color: #0a0a0b; box-shadow: inset 0 0 0 1px #e4e4e7, 0 14px 28px -18px rgb(0 0 0 / .3); }
+  .icono svg { width: 64px; height: 64px; }
+  .chico { display: flex; gap: 10px; align-items: center; }
+  .chico span { display: grid; place-items: center; border-radius: 9px; }
+  .chico .a { width: 40px; height: 40px; background: #0a0a0b; color: #fff; border-radius: 11px; }
+  .chico .a svg { width: 24px; height: 24px; }
+  .chico .b { width: 22px; height: 22px; background: #0a0a0b; color: #fff; border-radius: 6px; }
+  .chico .b svg { width: 14px; height: 14px; }
+  .firma { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 18px; background: #f4f4f5; }
+  .firma .m { width: 36px; height: 36px; border-radius: 11px; background: #0a0a0b; color: #fff; display: grid; place-items: center; }
+  .firma .m svg { width: 22px; height: 22px; }
+  .firma b { font-size: 17px; letter-spacing: -.02em; font-weight: 800; }
+  .firma.osc { background: #0a0a0b; color: #f5f5f5; }
+  .firma.osc .m { background: #f5f5f5; color: #0a0a0b; }
+  .pwa { width: 74px; text-align: center; font-size: 11px; font-weight: 700; color: #3a3a3f; }
+  .pwa .icono { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 6px; }
+  .pwa .icono svg { width: 38px; height: 38px; }
+  .fondo-cel { display: flex; gap: 6px; padding: 14px 10px 10px; border-radius: 20px; background: linear-gradient(160deg, #6e6e78, #2c2c33); }
+  .fondo-cel .pwa { color: #fff; }
+  svg.logo { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 760px) { .prop { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Finanzas Hogar · 5 propuestas de logo</h1>
+  <p class="intro">Todas en blanco y negro (encajan con la nueva visual), pensadas para leerse bien desde el ícono del celular hasta la pestaña del navegador (22 px). Cada una se muestra como ícono de la app (negro y blanco), en pequeño, con el nombre, y en la pantalla de inicio del celular.</p>
+  <div class="lista" id="lista"></div>
+</div>
+<script>
+// Cada logo: un SVG de 64×64 con trazo (stroke) o relleno, en currentColor
+const LOGOS = [
+  { n: '1 · Casa que sube', t: 'El techo de una casa cuya caída derecha sigue subiendo como una gráfica. Hogar + que las cuentas mejoren, en un solo trazo.',
+    svg: `<svg class="logo" viewBox="0 0 64 64" stroke-width="6"><path d="M10 34 L28 17 L38 26"/><path d="M38 26 L54 10"/><path d="M44 10 H54 V20"/><path d="M15 31 V52 H41 V36"/></svg>` },
+  { n: '2 · Cuaderno', t: 'Un cuaderno con su lomo y un separador: la app se organiza en «cuadernos» (hogar, negocio). Dentro, tres renglones que suben como una barra.',
+    svg: `<svg class="logo" viewBox="0 0 64 64" stroke-width="5"><rect x="13" y="8" width="38" height="48" rx="8"/><path d="M22 8 V56"/><path d="M42 8 V24 L46 20 L50 24" stroke-width="0"/><path d="M30 44 V38"/><path d="M37 44 V32"/><path d="M44 44 V26"/></svg>` },
+  { n: '3 · F con moneda', t: 'Una F geométrica de barras redondeadas; el punto de la derecha es una moneda. Funciona muy bien en tamaños pequeños y como monograma.',
+    svg: `<svg viewBox="0 0 64 64" fill="currentColor"><rect x="14" y="10" width="11" height="44" rx="5.5"/><rect x="14" y="10" width="34" height="11" rx="5.5"/><rect x="14" y="28" width="22" height="11" rx="5.5"/><circle cx="46" cy="44" r="7"/></svg>` },
+  { n: '4 · Moneda con casa', t: 'Una moneda (círculo) con una casa calada en el centro, en espacio negativo. Se entiende al instante: plata del hogar.',
+    svg: `<svg viewBox="0 0 64 64"><defs><mask id="m4"><rect width="64" height="64" fill="#fff"/><path d="M20 33 L32 22 L44 33 V44 a3 3 0 0 1 -3 3 H23 a3 3 0 0 1 -3 -3 Z" fill="#000"/><rect x="29" y="37" width="6" height="10" rx="1.5" fill="#fff"/></mask></defs><circle cx="32" cy="32" r="26" fill="currentColor" mask="url(#m4)"/></svg>` },
+  { n: '5 · Tarjetas apiladas', t: 'Dos tarjetas una sobre otra (como el carrusel de Inicio) con un visto en la de adelante: cuentas al día. Moderna, tipo billetera.',
+    svg: `<svg viewBox="0 0 64 64"><rect x="16" y="9" width="38" height="28" rx="7" fill="currentColor" opacity=".45"/><rect x="10" y="22" width="44" height="32" rx="8" fill="currentColor"/><path d="M22 38 L29 45 L43 31" fill="none" stroke="var(--fondo, #0a0a0b)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+];
+document.getElementById('lista').innerHTML = LOGOS.map(l => {
+  const fondoNegro = l.svg.replace('var(--fondo, #0a0a0b)', '#0a0a0b');
+  const fondoBlanco = l.svg.replace('var(--fondo, #0a0a0b)', '#ffffff');
+  const id = s => s.replace(/id="m4"/, `id="m4-${Math.random().toString(36).slice(2)}"`).replace(/url\(#m4\)/, m => m);
+  const unico = s => { const k = Math.random().toString(36).slice(2); return s.replace(/m4/g, `m4${k}`); };
+  return `<section class="prop">
+    <div><h2>${l.n}</h2><p>${l.t}</p></div>
+    <div class="muestras">
+      <span class="icono negro">${unico(fondoNegro)}</span>
+      <span class="icono blanco">${unico(fondoBlanco)}</span>
+      <div class="chico"><span class="a">${unico(fondoNegro)}</span><span class="b">${unico(fondoNegro)}</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="firma"><span class="m">${unico(fondoNegro)}</span><b>Finanzas Hogar</b></div>
+        <div class="firma osc"><span class="m">${unico(fondoBlanco)}</span><b>Finanzas Hogar</b></div>
+      </div>
+      <div class="fondo-cel"><div class="pwa"><span class="icono negro">${unico(fondoNegro)}</span>Finanzas</div><div class="pwa" style="opacity:.55"><span class="icono" style="background:#fff"></span>Fotos</div></div>
+    </div></section>`;
+}).join('');
+</script>
+</body>
+</html>

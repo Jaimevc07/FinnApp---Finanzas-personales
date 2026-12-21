@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inicio · 3 variantes del carrusel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos-text: #0b7a3b; --neg-text: #c4262b; --negro: #0a0a0b;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos-text: #34d27a; --neg-text: #ff6b70; --negro: #161618;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 880px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 390px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 14px 16px 22px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); overflow: hidden; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mut { color: var(--muted); } .gris { color: #a1a1a8; } .verde { color: #34d27a; } .rojo { color: #ff6b70; }
+  .enc { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 10px; }
+  .enc .yo { display: flex; align-items: center; gap: 10px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .enc small { display: block; font-size: 11px; color: var(--muted); }
+  .enc b { font-size: 15px; font-weight: 700; }
+  .enc .ics { display: flex; }
+  .enc .ics span { width: 38px; height: 38px; display: grid; place-items: center; }
+  .monto { font-size: 44px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
+  .monto sup { font-size: .42em; vertical-align: top; position: relative; top: .32em; margin-right: 3px; letter-spacing: 0; }
+  .negro { background: var(--negro); color: #f5f5f5; }
+  .claro { background: var(--surface); color: var(--ink); box-shadow: var(--sombra); }
+  .morado { background: linear-gradient(140deg, #5b3be8, #2a1d7a); color: #fff; }
+  .verdeosc { background: linear-gradient(140deg, #0e7a4a, #0a3d27); color: #fff; }
+  .mes { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; border: 0; color: var(--ink); font-family: inherit; }
+  .mes small { font-weight: 500; color: var(--muted); }
+  .mes svg { width: 14px; height: 14px; }
+  .mes .fl { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); }
+  .rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; scroll-behavior: smooth; }
+  .rail::-webkit-scrollbar { display: none; }
+  .tj { flex: 0 0 calc(100% - 34px); scroll-snap-align: center; border-radius: 26px; padding: 16px 18px; min-height: 178px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .tj .t { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .tj .pie { margin-top: auto; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tj .bar { height: 6px; border-radius: 6px; background: rgb(255 255 255 / .15); overflow: hidden; margin-top: 12px; }
+  .tj.claro .bar { background: var(--surface-2); }
+  .tj .bar i { display: block; height: 100%; border-radius: 6px; background: currentColor; }
+  .ver { font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; opacity: .9; }
+  .ver svg { width: 14px; height: 14px; }
+  .puntos { display: flex; justify-content: center; gap: 6px; margin: 10px 0 2px; }
+  .puntos i { width: 6px; height: 6px; border-radius: 99px; background: var(--surface-3); transition: .25s; }
+  .puntos i.on { width: 18px; background: var(--ink); }
+  .pills4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .pills4 button { height: 44px; border-radius: 999px; border: 0; background: var(--surface); box-shadow: var(--sombra); font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: transform .15s; }
+  .pills4 button:active { transform: scale(.96); }
+  .pills4 svg { width: 14px; height: 14px; }
+  .pills4.fade button { animation: aparecer .25s ease-out both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* 2 · Pestañas + pila */
+  .tabs { display: flex; gap: 4px; background: var(--surface); border-radius: 999px; padding: 4px; margin: 6px 0 12px; }
+  .tabs button { flex: 1; height: 34px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; background: transparent; color: var(--ink-2); cursor: pointer; transition: .2s; }
+  .tabs button.on { background: var(--ink); color: var(--on-ink); }
+  .pila { position: relative; height: 212px; touch-action: pan-y; }
+  .pila .tj { position: absolute; inset: 0 0 auto 0; width: 100%; min-height: 184px; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; cursor: grab; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Inicio · 3 variantes del carrusel</h1>
+  <p class="intro">Partiendo de la E: tarjetas que se deslizan con lo más importante del mes. Ahora incluyen el selector del mes y llevan a su detalle. Desliza las tarjetas (o toca las pestañas en la 2).</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>1 · Carrusel con mes arriba</h2><p>El mes queda fuera del carrusel, arriba a la izquierda (cambia todas las tarjetas a la vez). Cuatro tarjetas: Les queda, Por gastar, Deudas y Metas; cada una con su barra y un «Ver ›» que lleva a su pestaña.</p><div class="tel" id="U"></div></div>
+    <div class="col"><h2>2 · Pestañas y pila</h2><p>Las tarjetas están apiladas (se ve la de atrás asomando). Arriba, pestañas con el nombre de cada una que se sincronizan al deslizar: se sabe qué hay sin tener que adivinar.</p><div class="tel" id="D"></div></div>
+    <div class="col"><h2>3 · Acciones que cambian</h2><p>Las píldoras de abajo cambian según la tarjeta: en <b>Les queda</b>, Ingreso / Gasto; en <b>Por gastar</b>, Gasto / Presupuesto; en <b>Deudas</b>, Pagar / Ver plan; en <b>Metas</b>, Aportar / Nueva meta.</p><div class="tel" id="T"></div></div>
+  </div>
+</div>
+<script>
+const I = {
+  luna: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  mas: '<path d="M5 12h14"/><path d="M12 5v14"/>', menos: '<path d="M5 12h14"/>', deuda: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+  carrito: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  abajo: '<path d="m6 9 6 6 6-6"/>', der: '<path d="m9 18 6-6-6-6"/>', meta: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>', pagar: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const enc = `<div class="enc"><div class="yo"><span class="av">JV</span><span><small>Hola, Jaime</small><b>Jaime &amp; María ›</b></span></div><div class="ics"><span>${ic('cal')}</span><span>${ic('luna')}</span><span>${ic('ajustes')}</span></div></div>`;
+const mes = `<button class="mes">${ic('cal')} Ene 2027 <small>· Sueldo 30 Dic</small><span class="fl">${ic('abajo')}</span></button>`;
+const m = v => `<p class="monto num"><sup>$</sup>${v}</p>`;
+
+const TARJETAS = [
+  { k: 'Les queda', cls: 'negro', html: `<span class="t gris">Les queda en enero <span class="ver">Movimientos ${ic('der')}</span></span>${m('1.692.243')}<div class="bar"><i style="width:10%"></i></div><div class="pie"><span class="gris">Gastaron el 10 % de lo que entró</span><span><span class="verde">+$1,89 M</span> · <span class="rojo">−$195 mil</span></span></div>`,
+    acc: [['mas', 'Ingreso'], ['menos', 'Gasto'], ['deuda', 'Deudas'], ['carrito', 'Listas']] },
+  { k: 'Por gastar', cls: 'claro', html: `<span class="t mut">Por gastar del plan <span class="ver">Presupuesto ${ic('der')}</span></span>${m('9.213.200')}<div class="bar"><i style="width:2%;background:var(--ink)"></i></div><div class="pie"><span class="mut">13 días · ámbar en 2 categorías</span><span><b>$708 mil</b> <span class="mut">/día</span></span></div>`,
+    acc: [['menos', 'Gasto'], ['calc', 'Presupuesto'], ['carrito', 'Listas'], ['mas', 'Ingreso']] },
+  { k: 'Deudas', cls: 'morado', html: `<span class="t" style="opacity:.85">Deudas pendientes <span class="ver">Plan ${ic('der')}</span></span>${m('3.750.000')}<div class="bar"><i style="width:35%"></i></div><div class="pie"><span style="opacity:.85">2 tarjetas · 35 % pagado</span><span>Próximo pago · día 5</span></div>`,
+    acc: [['pagar', 'Pagar'], ['deuda', 'Ver plan'], ['mas', 'Ingreso'], ['menos', 'Gasto']] },
+  { k: 'Metas', cls: 'verdeosc', html: `<span class="t" style="opacity:.85">Ahorrado en metas <span class="ver">Metas ${ic('der')}</span></span>${m('6.250.000')}<div class="bar"><i style="width:48%"></i></div><div class="pie"><span style="opacity:.85">3 metas · 48 % del total</span><span>Emergencias al 80 %</span></div>`,
+    acc: [['meta', 'Aportar'], ['mas', 'Nueva meta'], ['menos', 'Gasto'], ['carrito', 'Listas']] },
+];
+const pills = (acc, fade) => `<div class="pills4 ${fade ? 'fade' : ''}">${acc.map(([i, t]) => `<button>${ic(i)}${t}</button>`).join('')}</div>`;
+const puntos = (n, on) => `<div class="puntos">${Array.from({ length: n }, (_, i) => `<i class="${i === on ? 'on' : ''}"></i>`).join('')}</div>`;
+const indice = el => Math.round(el.scrollLeft / (el.firstElementChild.offsetWidth + 10));
+
+// 1 · Carrusel con mes arriba
+document.getElementById('U').innerHTML = `${enc}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${mes}<span class="mut" style="font-size:12px">1 / 4</span></div>
+  <div class="rail" id="railU">${TARJETAS.map(t => `<div class="tj ${t.cls}">${t.html}</div>`).join('')}</div>${puntos(4, 0)}${pills(TARJETAS[0].acc)}`;
+const railU = document.getElementById('railU');
+railU.addEventListener('scroll', () => {
+  const i = indice(railU);
+  railU.nextElementSibling.querySelectorAll('i').forEach((p, k) => p.classList.toggle('on', k === i));
+  railU.previousElementSibling.lastElementChild.textContent = `${i + 1} / 4`;
+});
+
+// 2 · Pestañas y pila
+let iD = 0;
+function pintarD() {
+  const el = document.getElementById('D');
+  el.innerHTML = `${enc}${mes}<div class="tabs">${TARJETAS.map((t, i) => `<button class="${i === iD ? 'on' : ''}" onclick="iD=${i};pintarD()">${t.k}</button>`).join('')}</div>
+    <div class="pila" id="pila">${TARJETAS.map((t, i) => { const d = (i - iD + TARJETAS.length) % TARJETAS.length;
+      const tr = d === 0 ? 'translateY(0) scale(1)' : `translateY(${Math.min(d, 2) * 12}px) scale(${1 - Math.min(d, 2) * .05})`;
+      return `<div class="tj ${t.cls}" style="transform:${tr};z-index:${10 - d};opacity:${d > 2 ? 0 : 1}">${t.html}</div>`; }).join('')}</div>${pills(TARJETAS[0].acc)}`;
+  const pila = document.getElementById('pila');
+  let x0 = null;
+  pila.onpointerdown = e => { x0 = e.clientX; };
+  pila.onpointerup = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 30) { iD = (iD + (dx < 0 ? 1 : -1) + TARJETAS.length) % TARJETAS.length; pintarD(); } };
+}
+pintarD();
+
+// 3 · Acciones que cambian
+document.getElementById('T').innerHTML = `${enc}<div class="rail" id="railT">${TARJETAS.map((t, i) => `<div class="tj ${t.cls}">${i === 0 ? `<div style="margin:-4px 0 8px"><button class="mes" style="background:rgb(255 255 255 / .1);color:#f5f5f5">${ic('cal')} Ene 2027 <small style="color:#a1a1a8">· Sueldo 30 Dic</small><span class="fl" style="background:rgb(255 255 255 / .1)">${ic('abajo')}</span></button></div>` : ''}${t.html}</div>`).join('')}</div>${puntos(4, 0)}<div id="accT">${pills(TARJETAS[0].acc)}</div>`;
+const railT = document.getElementById('railT');
+let ultimoT = 0;
+railT.addEventListener('scroll', () => {
+  const i = indice(railT);
+  railT.nextElementSibling.querySelectorAll('i').forEach((p, k) => p.classList.toggle('on', k === i));
+  if (i !== ultimoT) { ultimoT = i; document.getElementById('accT').innerHTML = pills(TARJETAS[i].acc, true); }
+});
+
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

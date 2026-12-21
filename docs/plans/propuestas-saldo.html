@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inicio · 3 propuestas para la tarjeta del saldo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos-text: #0b7a3b; --neg-text: #c4262b; --negro: #0a0a0b;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos-text: #34d27a; --neg-text: #ff6b70; --negro: #161618;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1400px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 860px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 390px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 14px 16px 22px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Encabezado (igual en las tres) */
+  .enc { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 12px; }
+  .enc .yo { display: flex; align-items: center; gap: 10px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .enc small { display: block; font-size: 11px; color: var(--muted); }
+  .enc b { font-size: 15px; font-weight: 700; }
+  .enc .ics { display: flex; gap: 2px; }
+  .enc .ics span { width: 40px; height: 40px; display: grid; place-items: center; }
+
+  /* Mini tarjetas de abajo (contexto) */
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .mini { background: var(--surface); border-radius: 20px; padding: 12px; box-shadow: var(--sombra); font-size: 12px; }
+  .mini b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .mini p { display: flex; justify-content: space-between; color: var(--muted); padding: 2px 0; }
+  .mini p span:last-child { color: var(--ink); font-weight: 700; }
+
+  .negro { background: var(--negro); color: #f5f5f5; }
+  .periodo { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 12px; border-radius: 999px; background: rgb(255 255 255 / .1); font-size: 13px; font-weight: 700; border: 0; color: inherit; font-family: inherit; }
+  .periodo small { font-weight: 500; color: #a1a1a8; }
+  .periodo .fl { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .1); }
+  .periodo svg { width: 14px; height: 14px; }
+  .monto { font-size: 46px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
+  .monto sup { font-size: .42em; vertical-align: top; position: relative; top: .32em; margin-right: 3px; letter-spacing: 0; }
+  .gris { color: #a1a1a8; }
+  .verde { color: #34d27a; } .rojo { color: #ff6b70; }
+
+  /* A · Tarjeta bancaria */
+  .a-card { border-radius: 28px; padding: 18px; position: relative; overflow: hidden; box-shadow: 0 18px 36px -20px rgb(0 0 0 / .55); }
+  .a-card::before { content: ""; position: absolute; right: -60px; top: -80px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .07); box-shadow: 0 0 0 30px rgb(255 255 255 / .02), 0 0 0 60px rgb(255 255 255 / .015); }
+  .a-top { display: flex; justify-content: space-between; align-items: center; position: relative; }
+  .a-top .chip-sueldo { font-size: 11px; font-weight: 700; color: #a1a1a8; }
+  .a-lbl { margin-top: 18px; font-size: 13px; position: relative; }
+  .a-prog { height: 6px; border-radius: 6px; background: rgb(255 255 255 / .12); margin-top: 14px; overflow: hidden; position: relative; }
+  .a-prog i { display: block; height: 100%; border-radius: 6px; background: #f5f5f5; }
+  .a-ley { display: flex; justify-content: space-between; font-size: 12px; margin-top: 8px; position: relative; }
+  .acc-redondas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+  .acc-redondas button { border: 0; background: transparent; font: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .acc-redondas span { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--sombra); }
+  .acc-redondas button:first-child span { background: var(--ink); color: var(--on-ink); }
+  .acc-redondas svg { width: 22px; height: 22px; }
+
+  /* B · Dividida */
+  .b-card { border-radius: 28px; overflow: hidden; box-shadow: 0 18px 36px -20px rgb(0 0 0 / .5); }
+  .b-arriba { padding: 16px 18px 18px; }
+  .b-arriba .fila { display: flex; justify-content: space-between; align-items: center; }
+  .b-abajo { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(255 255 255 / .08); background: rgb(255 255 255 / .05); }
+  .b-abajo div { padding: 12px 18px; }
+  .b-abajo div + div { border-left: 1px solid rgb(255 255 255 / .08); }
+  .b-abajo small { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #a1a1a8; font-weight: 600; }
+  .b-abajo small svg { width: 12px; height: 12px; }
+  .b-abajo b { font-size: 17px; font-weight: 700; }
+  .acc-tiras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .acc-tiras button { height: 64px; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--sombra); font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+
+  /* C · Centrado con barra de acciones */
+  .c-card { border-radius: 28px; padding: 14px 16px 16px; text-align: center; box-shadow: 0 18px 36px -20px rgb(0 0 0 / .5); }
+  .c-sel { display: flex; justify-content: center; align-items: center; gap: 4px; }
+  .c-sel button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: #a1a1a8; display: grid; place-items: center; cursor: pointer; }
+  .c-sel b { font-size: 14px; }
+  .c-anillo { position: relative; width: 210px; height: 112px; margin: 10px auto 0; }
+  .c-anillo svg { width: 210px; height: 112px; }
+  .c-anillo .dentro { position: absolute; left: 0; right: 0; bottom: 0; }
+  .c-anillo .dentro small { display: block; font-size: 12px; color: #a1a1a8; }
+  .c-anillo .monto { font-size: 36px; }
+  .c-nota { font-size: 12px; margin-top: 6px; }
+  .c-barra { display: flex; margin-top: 14px; background: rgb(255 255 255 / .08); border-radius: 999px; padding: 4px; }
+  .c-barra button { flex: 1; height: 42px; border: 0; border-radius: 999px; background: transparent; color: #f5f5f5; font: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+  .c-barra button:first-child { background: #f5f5f5; color: #0a0a0b; }
+  .c-barra svg { width: 15px; height: 15px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Inicio · 3 propuestas para la tarjeta del saldo</h1>
+  <p class="intro">Con tus números de enero (les quedan $1.692.243, gastaron el 10 % de lo que entró). Las tres resuelven lo raro de hoy: la tarjeta no toca los bordes y los botones siempre caben.</p>
+  <div class="barra"><button id="tema">Ver en oscuro</button></div>
+  <div class="cols">
+    <div class="col"><h2>A · Tarjeta bancaria</h2><p>La tarjeta parece una tarjeta de banco: el mes como chip arriba, el saldo grande y una barra de cuánto se ha gastado de lo que entró. Los botones salen de la tarjeta: 4 círculos con su nombre debajo (el primero en negro).</p><div class="tel" id="A"></div></div>
+    <div class="col"><h2>B · Dividida</h2><p>Arriba el saldo; abajo, dentro de la misma tarjeta, una franja con <b>Entró</b> y <b>Salió</b>. Los botones son 4 baldosas grises debajo, del mismo ancho, con el ícono arriba.</p><div class="tel" id="B"></div></div>
+    <div class="col"><h2>C · Centrado con medio anillo</h2><p>Todo centrado: el mes con flechas, el saldo dentro de un medio anillo que se llena con lo gastado, y las 4 acciones en una sola barra tipo píldora al pie de la tarjeta.</p><div class="tel" id="C"></div></div>
+  </div>
+</div>
+<script>
+const I = {
+  luna: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+  cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  mas: '<path d="M5 12h14"/><path d="M12 5v14"/>', menos: '<path d="M5 12h14"/>', deuda: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+  carrito: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  izq: '<path d="m15 18-6-6 6-6"/>', der: '<path d="m9 18 6-6-6-6"/>', abajo: '<path d="m6 9 6 6 6-6"/>', entra: '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>', sale: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>', info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const enc = `<div class="enc"><div class="yo"><span class="av">JV</span><span><small>Hola, Jaime</small><b>Jaime &amp; María ›</b></span></div><div class="ics"><span>${ic('cal')}</span><span>${ic('luna')}</span><span>${ic('ajustes')}</span></div></div>`;
+const minis = `<div class="minis"><div class="mini"><b>Este mes</b><p><span>Entró</span><span style="color:var(--pos-text)">+$1,89 M</span></p><p><span>Salió</span><span style="color:var(--neg-text)">−$195 mil</span></p><p><span>Por gastar</span><span>$9,21 M</span></p></div><div class="mini"><b>Actividad</b><p><span>Ocio en restaur…</span><span>−$50 mil</span></p><p><span>Compra en Ara</span><span>−$54 mil</span></p><p><span>Primas Semes…</span><span style="color:var(--pos-text)">+$1,89 M</span></p></div></div>`;
+const monto = `<p class="monto num"><sup>$</sup>1.692.243</p>`;
+const periodo = `<button class="periodo">${ic('cal')} Ene 2027 <small>· Sueldo 30 Dic</small><span class="fl">${ic('abajo')}</span></button>`;
+
+const A = `${enc}
+  <div class="a-card negro">
+    <div class="a-top">${periodo}</div>
+    <p class="a-lbl gris">Les queda en enero</p>${monto}
+    <div class="a-prog"><i style="width:10%"></i></div>
+    <div class="a-ley"><span class="gris">Gastaron el <b style="color:#f5f5f5">10 %</b> de lo que entró</span><span class="gris">$1,89 M</span></div>
+  </div>
+  <div class="acc-redondas">
+    <button><span>${ic('mas')}</span>Ingreso</button><button><span>${ic('menos')}</span>Gasto</button><button><span>${ic('deuda')}</span>Deudas</button><button><span>${ic('carrito')}</span>Listas</button>
+  </div>${minis}`;
+
+const B = `${enc}
+  <div class="b-card negro">
+    <div class="b-arriba">
+      <div class="fila">${periodo}<span class="gris" style="display:grid;place-items:center">${ic('info')}</span></div>
+      <p class="gris" style="font-size:13px;margin-top:16px">Les queda en enero</p>${monto}
+      <p class="gris" style="font-size:12px;margin-top:4px">Gastaron el 10 % de lo que entró</p>
+    </div>
+    <div class="b-abajo">
+      <div><small>${ic('entra')} Entró</small><b class="verde num">+$1,89 M</b></div>
+      <div><small>${ic('sale')} Salió</small><b class="rojo num">−$195 mil</b></div>
+    </div>
+  </div>
+  <div class="acc-tiras"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button></div>
+  ${minis.replace('<p><span>Entró</span><span style="color:var(--pos-text)">+$1,89 M</span></p><p><span>Salió</span><span style="color:var(--neg-text)">−$195 mil</span></p>', '<p><span>Por día</span><span>$708 mil</span></p><p><span>Fuera del plan</span><span style="color:var(--neg-text)">−$50 mil</span></p>')}`;
+
+const C = `${enc}
+  <div class="c-card negro">
+    <div class="c-sel"><button>${ic('izq')}</button><b>Enero 2027</b><span class="gris" style="font-size:12px">· Sueldo 30 Dic</span><button>${ic('der')}</button></div>
+    <div class="c-anillo">
+      <svg viewBox="0 0 210 112"><path d="M15 105 A90 90 0 0 1 195 105" fill="none" stroke="rgb(255 255 255 / .12)" stroke-width="12" stroke-linecap="round"/><path d="M15 105 A90 90 0 0 1 195 105" fill="none" stroke="#f5f5f5" stroke-width="12" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="${283 * 0.9}"/></svg>
+      <div class="dentro"><small>Les queda en enero</small><p class="monto num"><sup>$</sup>1.692.243</p></div>
+    </div>
+    <p class="c-nota gris">Gastaron el <b style="color:#f5f5f5">10 %</b> de lo que entró · <span class="verde">+$1,89 M</span> · <span class="rojo">−$195 mil</span></p>
+    <div class="c-barra"><button>${ic('mas')}Ingreso</button><button>${ic('menos')}Gasto</button><button>${ic('deuda')}Deudas</button><button>${ic('carrito')}Listas</button></div>
+  </div>${minis}`;
+
+document.getElementById('A').innerHTML = A;
+document.getElementById('B').innerHTML = B;
+document.getElementById('C').innerHTML = C;
+document.getElementById('tema').onclick = e => {
+  const o = document.body.classList.toggle('oscuro');
+  document.querySelectorAll('.tel').forEach(t => t.classList.toggle('oscuro', o));
+  e.target.textContent = o ? 'Ver en claro' : 'Ver en oscuro';
+};
+</script>
+</body>
+</html>

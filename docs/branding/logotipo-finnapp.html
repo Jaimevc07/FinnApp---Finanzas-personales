@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FinnApp · Logotipo y versiones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0A0A0B; --ink-2: #3A3A3F; --muted: #6B6B72; --surface: #F4F4F5; --surface-2: #E9E9EC; --line: #E7E7EA; --neg: #C4262B; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Manrope, system-ui, sans-serif; color: var(--ink); background: #d9d9dd; -webkit-font-smoothing: antialiased; }
+  .hoja { width: 210mm; height: 297mm; margin: 0 auto 10mm; background: #fff; padding: 16mm 16mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+  @media print { body { background: #fff; } .hoja { margin: 0; } }
+  .folio { position: absolute; bottom: 9mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between; font-size: 8.5pt; font-weight: 600; color: var(--muted); }
+  .kicker { font-size: 8.5pt; font-weight: 800; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  h2 { font-size: 22pt; letter-spacing: -.03em; margin-top: 2mm; line-height: 1.1; }
+  .bajada { font-size: 10pt; color: var(--ink-2); line-height: 1.55; margin-top: 3mm; max-width: 150mm; }
+  h3 { font-size: 10.5pt; font-weight: 800; margin: 7mm 0 3mm; }
+
+  /* Lockup (mismas proporciones que components/ui/marca.tsx) */
+  .tinta { --fg: #0A0A0B; --suave: #6B6B72; --inv: #FFFFFF; color: var(--fg); }
+  .clara { --fg: #FFFFFF; --suave: rgb(255 255 255 / .62); --inv: #0A0A0B; color: var(--fg); }
+  svg.s { fill: currentColor; display: block; }
+  .lk { display: inline-flex; align-items: center; white-space: nowrap; line-height: 1; letter-spacing: -.04em; }
+  .tile { width: 1.22em; height: 1.22em; border-radius: .277em; background: var(--fg); color: var(--inv); display: grid; place-items: center; flex-shrink: 0; }
+  .lk .tile { margin-right: .3em; }
+  .tile svg { width: .86em; height: .86em; }
+  .pal { font-weight: 800; letter-spacing: -.04em; white-space: nowrap; line-height: 1; }
+  .pal i { font-style: normal; color: var(--suave); }
+  .conlema { display: inline-flex; flex-direction: column; gap: .22em; }
+  .lema { font-size: .3em; font-weight: 600; letter-spacing: -.005em; color: var(--suave); }
+  .vert { display: inline-flex; flex-direction: column; align-items: center; text-align: center; line-height: 1; }
+  .vert .tile { width: 1.9em; height: 1.9em; border-radius: .43em; margin-bottom: .45em; }
+  .vert .tile svg { width: 1.34em; height: 1.34em; }
+  .vert .lema { margin-top: .5em; font-size: .36em; }
+
+  /* Cajas */
+  .rej { display: grid; gap: 4mm; }
+  .caja { border-radius: 5mm; background: var(--surface); padding: 5mm; display: flex; flex-direction: column; }
+  .caja.blanca { background: #fff; box-shadow: inset 0 0 0 .3mm var(--line); }
+  .caja.negra { background: #0A0A0B; }
+  .caja.foto { background:
+      radial-gradient(60% 70% at 78% 28%, rgb(255 214 160 / .85), transparent 70%),
+      radial-gradient(50% 60% at 20% 80%, rgb(70 52 40 / .95), transparent 70%),
+      radial-gradient(40% 50% at 55% 60%, rgb(150 110 80 / .8), transparent 70%),
+      linear-gradient(135deg, #3b2f28, #8a6a52 55%, #c9a27e); }
+  .lienzo { flex: 1; display: grid; place-items: center; min-height: 30mm; padding: 3mm 0; }
+  .pie { font-size: 8.5pt; line-height: 1.45; color: var(--ink-2); margin-top: 2mm; }
+  .pie b { color: var(--ink); }
+  .negra .pie, .foto .pie { color: rgb(255 255 255 / .82); } .negra .pie b, .foto .pie b { color: #fff; }
+  .uso { display: block; margin-top: 1.5mm; font-size: 8pt; color: var(--muted); }
+  .negra .uso, .foto .uso { color: rgb(255 255 255 / .62); }
+
+  /* Portada */
+  .portada { justify-content: space-between; background: #0A0A0B; color: #fff; }
+  .portada .kicker { color: rgb(255 255 255 / .55); }
+
+  /* Protección */
+  .proteccion { position: relative; display: inline-block; padding: var(--x); outline: .35mm dashed #9B9AA1; background: repeating-linear-gradient(45deg, rgb(196 38 43 / .07) 0 4px, transparent 4px 8px); }
+  .proteccion > .lk { background: #fff; outline: .25mm solid rgb(10 10 11 / .2); }
+  .proteccion .m { position: absolute; width: var(--x); height: var(--x); border-radius: 50%; background: var(--neg); opacity: .8; }
+  .m1 { top: 0; left: 0; } .m2 { top: 0; right: 0; } .m3 { bottom: 0; left: 0; } .m4 { bottom: 0; right: 0; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th { text-align: left; font-size: 7.8pt; font-weight: 800; color: var(--muted); padding: 0 3mm 2mm 0; border-bottom: .3mm solid var(--line); }
+  td { padding: 2.4mm 3mm 2.4mm 0; border-bottom: .3mm solid var(--line); vertical-align: middle; line-height: 1.4; }
+  td.ver { white-space: nowrap; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 7.8pt; background: var(--surface); padding: .3mm 1.2mm; border-radius: 1mm; color: var(--ink-2); }
+
+  .compacta td { padding-top: 1.7mm; padding-bottom: 1.7mm; }
+  .compacta h3 { margin-top: 5mm; }
+  .notas { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .nota { background: var(--surface); border-radius: 4mm; padding: 4.5mm 5mm; font-size: 9pt; line-height: 1.5; color: var(--ink-2); }
+  .nota b { display: block; color: var(--ink); font-size: 9.8pt; margin-bottom: 1mm; }
+
+  .mal { grid-template-columns: repeat(4, 1fr); }
+  .mal .caja { padding: 4mm; }
+  .mal .lienzo { min-height: 22mm; }
+  .mal .pie { display: flex; gap: 1.5mm; }
+  .mal .pie::before { content: "✕"; color: var(--neg); font-weight: 800; }
+  .mal .pie b { color: var(--neg); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="f" viewBox="0 0 64 64">
+    <rect x="13" y="9" width="12.5" height="46" rx="6.25"/>
+    <rect x="13" y="9" width="35" height="12.5" rx="6.25"/>
+    <rect x="13" y="27.5" width="24" height="12.5" rx="6.25"/>
+    <circle cx="46.5" cy="48.5" r="6.75"/>
+  </symbol>
+</defs></svg>
+
+<!-- ============ 1 · Portada ============ -->
+<section class="hoja portada clara">
+  <div class="kicker">Manual de marca · Parte 1</div>
+  <div>
+    <span class="lk" style="font-size:44pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="conlema"><span class="pal">Finn<i>App</i></span><span class="lema">Finanzas personales y negocios</span></span></span>
+    <h2 style="font-size:30pt;margin-top:22mm">Logotipo y versiones</h2>
+    <p class="bajada" style="color:rgb(255 255 255 / .75)">Propuesta elegida: <b style="color:#fff">1 · Bloque</b>. La F con moneda siempre va dentro de su cuadro (el mismo del ícono de la app) y al lado la palabra: "Finn" en ExtraBold y "App" en el mismo peso, en gris.
+      Aquí están las versiones, los colores, las reglas, los casos de uso y las notas para aplicarlo.</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:9pt;font-weight:600;color:rgb(255 255 255 / .55)"><span>FinnApp · Diciembre 2026</span><span>v1</span></div>
+</section>
+
+<!-- ============ 2 · Versiones ============ -->
+<section class="hoja tinta">
+  <div class="kicker">01 · Versiones</div>
+  <h2>Cinco formas, un mismo logo</h2>
+  <p class="bajada">Todas salen de las mismas dos piezas: el cuadro con la F y la palabra. Se escoge según el espacio, nunca según el gusto.</p>
+
+  <div class="rej" style="grid-template-columns:1fr;margin-top:7mm">
+    <div class="caja blanca">
+      <div class="lienzo" style="min-height:48mm"><span class="lk" style="font-size:40pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="conlema"><span class="pal">Finn<i>App</i></span><span class="lema">Finanzas personales y negocios</span></span></span></div>
+      <div class="pie"><b>A · Horizontal con lema (principal).</b> La primera opción siempre que haya ancho.<span class="uso">Casos de uso: página de inicio, tienda de apps, presentación, firma de correo, documentos y PDF.</span></div>
+    </div>
+  </div>
+  <div class="rej" style="grid-template-columns:1fr 1fr;margin-top:4mm">
+    <div class="caja blanca">
+      <div class="lienzo"><span class="lk" style="font-size:24pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div>
+      <div class="pie"><b>B · Horizontal.</b> Cuando el lema no cabe o ya está cerca.<span class="uso">Casos de uso: barra lateral de la app, encabezado de correos, recibo, pie de página.</span></div>
+    </div>
+    <div class="caja blanca">
+      <div class="lienzo"><span class="vert" style="font-size:20pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span><span class="lema">Finanzas personales y negocios</span></span></div>
+      <div class="pie"><b>C · Vertical.</b> Para espacios cuadrados o centrados.<span class="uso">Casos de uso: pantalla de inicio de sesión, invitaciones, pantalla de carga, tarjeta de presentación, publicaciones cuadradas.</span></div>
+    </div>
+    <div class="caja blanca">
+      <div class="lienzo"><span class="tile" style="font-size:44pt"><svg class="s"><use href="#f"/></svg></span></div>
+      <div class="pie"><b>D · Solo símbolo (= ícono de la app).</b> Cuando el nombre ya se ve en otro lado o no hay espacio.<span class="uso">Casos de uso: ícono del celular, favicon, foto de perfil en redes, notificaciones, recibo y tiquete de pedido.</span></div>
+    </div>
+    <div class="caja blanca">
+      <div class="lienzo"><span class="pal" style="font-size:28pt">Finn<i>App</i></span></div>
+      <div class="pie"><b>E · Solo texto.</b> Donde no se puede poner una imagen, o el símbolo ya está al lado.<span class="uso">Casos de uso: asunto y texto de correos, Excel exportado, mensajes de invitación por WhatsApp, títulos de la pestaña del navegador.</span></div>
+    </div>
+  </div>
+  <div class="folio"><span>FinnApp · Logotipo y versiones</span><span>2</span></div>
+</section>
+
+<!-- ============ 3 · Color ============ -->
+<section class="hoja tinta">
+  <div class="kicker">02 · Color</div>
+  <h2>Solo negro o blanco</h2>
+  <p class="bajada">El logo no tiene color propio: así nunca choca con el tono de cada pestaña ni con el verde y el rojo del dinero. En fondos oscuros todo se invierte: el cuadro se vuelve blanco y la F negra.</p>
+  <div class="rej" style="grid-template-columns:1fr 1fr;margin-top:7mm">
+    <div class="caja blanca"><div class="lienzo" style="min-height:44mm"><span class="lk" style="font-size:26pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><b>Negro sobre blanco.</b> Versión por defecto. Cuadro y "Finn" en <code>#0A0A0B</code>, "App" en <code>#6B6B72</code>.</div></div>
+    <div class="caja negra clara"><div class="lienzo" style="min-height:44mm"><span class="lk" style="font-size:26pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><b>Blanco sobre negro (modo oscuro).</b> Cuadro y "Finn" en <code style="background:#26262a;color:#ddd">#FFFFFF</code>, F en negro, "App" blanco al 62 %.</div></div>
+    <div class="caja"><div class="lienzo" style="min-height:44mm"><span class="lk" style="font-size:26pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><b>Sobre gris de tarjeta.</b> En <code>#F4F4F5</code> (surface) se usa igual que sobre blanco.</div></div>
+    <div class="caja foto clara"><div class="lienzo" style="min-height:44mm"><span class="lk" style="font-size:26pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i style="color:rgb(255 255 255 / .78)">App</i></span></span></div><div class="pie"><b>Sobre foto.</b> Versión blanca, en la zona más oscura y quieta de la foto. "App" sube al 78 % para no perderse. Si la foto es clara, versión negra.</div></div>
+  </div>
+
+  <h3>Valores</h3>
+  <table>
+    <tr><th>Pieza</th><th>Claro</th><th>Oscuro</th><th>Token en la app</th></tr>
+    <tr><td>Cuadro y "Finn"</td><td><code>#0A0A0B</code></td><td><code>#F5F5F5</code></td><td><code>ink</code></td></tr>
+    <tr><td>F con moneda (dentro del cuadro)</td><td><code>#FFFFFF</code></td><td><code>#0A0A0B</code></td><td><code>on-ink</code></td></tr>
+    <tr><td>"App" y lema</td><td><code>#6B6B72</code></td><td><code>#9B9AA1</code></td><td><code>muted</code></td></tr>
+  </table>
+  <div class="folio"><span>FinnApp · Logotipo y versiones</span><span>3</span></div>
+</section>
+
+<!-- ============ 4 · Reglas ============ -->
+<section class="hoja tinta">
+  <div class="kicker">03 · Reglas</div>
+  <h2>Aire, tamaño y proporciones</h2>
+
+  <h3>Zona de protección</h3>
+  <div class="rej" style="grid-template-columns:1.3fr 1fr">
+    <div class="caja blanca"><div class="lienzo" style="min-height:52mm">
+      <span class="proteccion" style="--x:7.6mm"><span class="m m1"></span><span class="m m2"></span><span class="m m3"></span><span class="m m4"></span>
+        <span class="lk" style="font-size:30pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></span>
+    </div></div>
+    <div class="caja" style="justify-content:center"><div class="pie" style="font-size:9.5pt;margin:0"><b>x = el diámetro de la moneda</b> dentro del cuadro. Alrededor del logo queda, como mínimo, una moneda de aire por cada lado: ni texto, ni bordes de pantalla, ni otros logos entran ahí.<br><br>Es una medida que viaja con el logo: a cualquier tamaño se mide con la misma moneda.</div></div>
+  </div>
+
+  <h3>Tamaño mínimo</h3>
+  <div class="rej" style="grid-template-columns:repeat(3,1fr)">
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:16px"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><b>Horizontal:</b> 88 px de ancho en pantalla · 24 mm impreso.</div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="vert" style="font-size:14px"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><b>Vertical:</b> 64 px de ancho · 18 mm impreso (sin lema por debajo de 120 px).</div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="tile" style="font-size:13px"><svg class="s"><use href="#f"/></svg></span></div><div class="pie"><b>Símbolo:</b> 16 px (favicon) · 6 mm impreso. Por debajo de 24 px la F ocupa el 80 % del cuadro.</div></div>
+  </div>
+
+  <h3>Proporciones (en función de la altura de la letra, h)</h3>
+  <table>
+    <tr><th>Medida</th><th>Valor</th><th>Nota</th></tr>
+    <tr><td>Lado del cuadro</td><td>1,22 h</td><td>Cuadrado perfecto</td></tr>
+    <tr><td>Radio del cuadro</td><td>22,7 % del lado</td><td>116 / 512, igual que el ícono de la app</td></tr>
+    <tr><td>Símbolo dentro del cuadro</td><td>lienzo de 64 al 62,5 % del lado</td><td>La F queda centrada ópticamente con la moneda</td></tr>
+    <tr><td>Separación cuadro – palabra</td><td>0,3 h</td><td>En la app: 10 px con cuadro de 40 px</td></tr>
+    <tr><td>Palabra</td><td>Manrope 800, tracking −4 %</td><td>"Finn" en tinta, "App" en gris</td></tr>
+    <tr><td>Lema</td><td>Manrope 600 al 30 % de h</td><td>Alineado a la izquierda con la palabra (vertical: centrado)</td></tr>
+  </table>
+  <div class="folio"><span>FinnApp · Logotipo y versiones</span><span>4</span></div>
+</section>
+
+<!-- ============ 5 · Casos de uso ============ -->
+<section class="hoja tinta compacta">
+  <div class="kicker">04 · Casos de uso</div>
+  <h2>Dónde va cada versión</h2>
+  <p class="bajada">La lista de lugares donde aparece la marca, con la versión, el tamaño y dónde vive en el código.</p>
+
+  <h3>En la app</h3>
+  <table>
+    <tr><th>Lugar</th><th>Versión</th><th>Tamaño</th><th>En el código</th></tr>
+    <tr><td>Barra lateral (escritorio)</td><td class="ver">B · Horizontal</td><td>cuadro 40 px · palabra 22 px</td><td><code>&lt;Logotipo /&gt;</code> en <code>navegacion.tsx</code></td></tr>
+    <tr><td>Inicio de sesión</td><td class="ver">C · Vertical con lema</td><td>cuadro 64 px · palabra 30 px</td><td><code>login.tsx</code></td></tr>
+    <tr><td>Contraseña nueva, invitaciones</td><td class="ver">D · Símbolo + título</td><td>cuadro 64 px</td><td><code>&lt;Marca tamano="lg" /&gt;</code> · <code>clave</code>, <code>invitacion</code>, <code>unirse</code></td></tr>
+    <tr><td>Elegir cuaderno</td><td class="ver">D · Símbolo en círculo</td><td>44 px</td><td><code>&lt;Marca tamano="circulo" /&gt;</code> (si aún no carga el avatar)</td></tr>
+    <tr><td>Recibo de un movimiento</td><td class="ver">D + E</td><td>cuadro 32 px</td><td><code>recibo.tsx</code></td></tr>
+    <tr><td>Tiquete de pedido (negocio)</td><td class="ver">D · Símbolo</td><td>cuadro 32 px</td><td><code>negocio/hoja-pedido.tsx</code></td></tr>
+    <tr><td>Ícono del celular (PWA)</td><td class="ver">D · Ícono</td><td>192, 512 y maskable</td><td><code>app/pwa/[tamano]</code> · <code>lib/icono.tsx</code></td></tr>
+    <tr><td>Favicon y apple-touch-icon</td><td class="ver">D · Ícono</td><td>64 y 180 px</td><td><code>app/icon.tsx</code> · <code>app/apple-icon.tsx</code></td></tr>
+    <tr><td>Notificaciones</td><td class="ver">D · Ícono</td><td>192 px</td><td><code>public/sw.js</code></td></tr>
+    <tr><td>Título de la pestaña, manifiesto</td><td class="ver">E · Texto</td><td>—</td><td><code>app/layout.tsx</code> · <code>app/manifest.ts</code></td></tr>
+  </table>
+
+  <h3>Fuera de la app</h3>
+  <table>
+    <tr><th>Lugar</th><th>Versión</th><th>Nota</th></tr>
+    <tr><td>Correos de Supabase (confirmar, recuperar)</td><td class="ver">B · Horizontal</td><td>El ícono va como PNG (<code>/pwa/192</code>): Gmail no muestra SVG. <code>supabase/plantillas-correo/</code></td></tr>
+    <tr><td>Mensajes de invitación (WhatsApp, correo)</td><td class="ver">E · Texto</td><td>"te invitó a FinnApp"</td></tr>
+    <tr><td>Excel exportado</td><td class="ver">E · Texto</td><td>"Plantilla de FinnApp"</td></tr>
+    <tr><td>Foto de perfil en redes</td><td class="ver">D · Símbolo</td><td>Cuadro a sangre: la red redondea</td></tr>
+    <tr><td>Página de inicio, tienda de apps</td><td class="ver">A · Horizontal con lema</td><td>Se define en el punto 6 (marketing)</td></tr>
+    <tr><td>Tarjeta de presentación</td><td class="ver">C · Vertical</td><td>Al frente vertical; atrás solo símbolo</td></tr>
+    <tr><td>Imagen para compartir (Open Graph) y pantalla de carga</td><td class="ver">A / C</td><td>Se define en el punto 5</td></tr>
+  </table>
+  <div class="folio"><span>FinnApp · Logotipo y versiones</span><span>5</span></div>
+</section>
+
+<!-- ============ 6 · Notas y usos incorrectos ============ -->
+<section class="hoja tinta">
+  <div class="kicker">05 · Notas</div>
+  <h2>Lo que hay que saber</h2>
+  <div class="notas" style="margin-top:6mm">
+    <div class="nota"><b>El logo es el ícono</b>El cuadro negro con la F es exactamente el ícono que la gente ve en su celular. Por eso el símbolo nunca sale sin su cuadro: así el logo y la app se reconocen como la misma cosa.</div>
+    <div class="nota"><b>"App" cambia de tono, no de peso</b>"Finn" y "App" van en el mismo ExtraBold; "App" en gris. Se lee como una sola palabra y el nombre propio, Finn, es el que manda.</div>
+    <div class="nota"><b>La moneda no se colorea</b>En la app el verde significa "entra" y el rojo "sale". Una moneda dorada o verde le quitaría significado a esos colores.</div>
+    <div class="nota"><b>Compite con la tarjeta negra</b>En Inicio ya hay una tarjeta negra protagonista. El logo no va en las pestañas principales del celular: solo en la barra lateral de escritorio y en pantallas sin datos (inicio de sesión, invitaciones).</div>
+    <div class="nota"><b>Archivos fuente</b><code>logo-finnapp.svg</code> (símbolo, <code>currentColor</code>) y <code>logo-finnapp-icono.svg</code> (ícono 512). En código: <code>components/ui/marca.tsx</code> con <code>Simbolo</code>, <code>Marca</code>, <code>Palabra</code> y <code>Logotipo</code>.</div>
+    <div class="nota"><b>La palabra usa la fuente</b>En la app y el correo "FinnApp" se escribe con Manrope (no es imagen). Para impresos y piezas de marketing se exporta con las letras en curvas.</div>
+  </div>
+
+  <h3 style="margin-top:9mm">Usos incorrectos</h3>
+  <div class="rej mal">
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt;transform:scaleX(1.45)"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> estirar ni aplastar.</span></div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt;transform:rotate(-14deg)"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> girar.</span></div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt"><span class="tile"><svg class="s" viewBox="0 0 64 64"><rect x="13" y="9" width="12.5" height="46" rx="6.25"/><rect x="13" y="9" width="35" height="12.5" rx="6.25"/><rect x="13" y="27.5" width="24" height="12.5" rx="6.25"/><circle cx="46.5" cy="48.5" r="6.75" fill="#E5A100"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> pintar la moneda.</span></div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt;--fg:#7C3AED;--suave:#DB2777;color:#7C3AED"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> usar colores ni el tono de una pestaña.</span></div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt;filter:drop-shadow(0 3px 4px rgb(0 0 0 / .45))"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> agregar sombras, brillos ni degradados.</span></div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span style="font-family:Georgia,serif;font-weight:700;letter-spacing:0">Finn<span style="color:#6B6B72">App</span></span></span></div><div class="pie"><span><b>No</b> cambiar la tipografía.</span></div></div>
+    <div class="caja blanca"><div class="lienzo"><span class="lk" style="font-size:15pt"><svg class="s" style="width:.86em;height:.86em;margin-right:.3em"><use href="#f"/></svg><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> sacar la F de su cuadro.</span></div></div>
+    <div class="caja" style="background:linear-gradient(135deg,#f4e6d3,#fff5e8 60%,#e9d4b8)"><div class="lienzo clara"><span class="lk" style="font-size:15pt"><span class="tile"><svg class="s"><use href="#f"/></svg></span><span class="pal">Finn<i>App</i></span></span></div><div class="pie"><span><b>No</b> poner la versión blanca sobre fotos claras.</span></div></div>
+  </div>
+  <div class="folio"><span>FinnApp · Logotipo y versiones</span><span>6</span></div>
+</section>
+</body>
+</html>

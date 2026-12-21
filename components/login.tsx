@@ -8,7 +8,7 @@ import { supabaseNavegador } from '@/lib/supabase/cliente';
 import { BotonPrimario, BotonSecundario } from './ui/botones';
 import { Campo, Entrada } from './ui/campos';
 import { Esqueleto } from './ui/estructura';
-import { Marca } from './ui/marca';
+import { LEMA, Marca, Palabra } from './ui/marca';
 
 type Config = { registroAbierto: boolean; google: boolean };
 
@@ -115,16 +115,16 @@ export function FormularioLogin() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
       <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-3xl bg-ink shadow-fin">
-          <Marca className="size-9" claro />
-        </span>
-        <h1 className="mt-5 text-[24px] font-bold tracking-tight">{registro ? 'Crea tu cuenta' : modo === 'recuperar' ? 'Recupera tu contraseña' : 'Finanzas Hogar'}</h1>
+        <Marca tamano="lg" className="shadow-fin" />
+        {registro || modo === 'recuperar'
+          ? <h1 className="mt-5 text-[24px] font-bold tracking-tight">{registro ? 'Crea tu cuenta' : 'Recupera tu contraseña'}</h1>
+          : <h1 className="mt-5 text-[30px] leading-none"><Palabra /><span className="mt-2 block text-[13px] font-semibold tracking-normal text-muted">{LEMA}</span></h1>}
         <p className="mt-1 max-w-[320px] text-[14px] text-muted">
           {registro
             ? 'Es la primera vez: crea tu cuenta. Luego creas tus cuadernos e invitas a quien quieras.'
             : modo === 'recuperar'
               ? 'Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.'
-              : 'Inicia sesión para ver y registrar las finanzas del hogar.'}
+              : 'Inicia sesión para ver y registrar tus finanzas.'}
         </p>
       </div>
 

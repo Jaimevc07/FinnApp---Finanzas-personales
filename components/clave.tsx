@@ -36,7 +36,7 @@ export function PonerClave() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[420px] flex-col justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
       <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-3xl bg-ink shadow-fin"><Marca className="size-9" claro /></span>
+        <Marca tamano="lg" className="shadow-fin" />
         <h1 className="mt-5 text-[24px] font-bold tracking-tight">Contraseña nueva</h1>
         <p className="mt-1 max-w-[320px] text-[14px] text-muted">
           Escribe la contraseña con la que vas a entrar de ahora en adelante.

@@ -102,7 +102,7 @@ export function AceptarInvitacion({ token }: { token: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-4 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
       <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-3xl bg-ink shadow-fin"><Marca className="size-9" claro /></span>
+        <Marca tamano="lg" className="shadow-fin" />
         {info ? (
           <>
             <p className="mt-5 text-[13px] text-muted">{info.invitado_por ? `${primerNombre(info.invitado_por)} te invitó a` : 'Te invitaron a'}</p>

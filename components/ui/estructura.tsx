@@ -1,23 +1,35 @@
 // Estructura de pantalla: encabezado, tarjetas y estados vacíos.
-import type { LucideIcon } from 'lucide-react';
+import { Settings, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cx } from './botones';
+import { BotonTema } from '../boton-tema';
+import { BotonCircular, cx } from './botones';
 
 /** Encabezado de cada vista: botón izquierdo, título + subtítulo y botones a la derecha.
- *  Con `centrado`, el título va en el medio y sin subtítulo (como las apps de billetera). */
+ *  Con `centrado`, el título va en el medio y sin subtítulo (como las apps de billetera); en el celular lleva a la
+ *  derecha el tema y Ajustes, como Inicio (en escritorio están en la barra lateral). */
 export function EncabezadoPantalla({
-  titulo, subtitulo, izquierda, derecha, className, centrado, enTarjeta,
+  titulo, subtitulo, izquierda, derecha, className, centrado, enTarjeta, sinAtajos,
 }: {
   titulo: string; subtitulo?: ReactNode; izquierda?: ReactNode; derecha?: ReactNode; className?: string; centrado?: boolean;
   /** Dentro de una tarjeta (la zona oscura de Inicio): sin el margen del área segura, lo pone la tarjeta */
   enTarjeta?: boolean;
+  /** Sin el tema ni el botón de Ajustes (la propia pantalla de Ajustes) */
+  sinAtajos?: boolean;
 }) {
   if (centrado) {
     return (
       <header className={cx('grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-1', enTarjeta ? 'pt-0' : 'pt-[max(env(safe-area-inset-top),12px)] lg:pt-8', className)}>
         <div className="flex min-w-0 items-center">{izquierda}</div>
         <h1 className="max-w-[52vw] truncate text-center text-[17px] font-bold tracking-tight lg:text-[20px]">{titulo}</h1>
-        <div className="flex min-w-0 items-center justify-end">{derecha}</div>
+        <div className="flex min-w-0 items-center justify-end">
+          {derecha}
+          {!sinAtajos && (
+            <span className="-mr-2 flex items-center lg:hidden">
+              <BotonTema fantasma />
+              <BotonCircular fantasma etiqueta="Ajustes" href="/ajustes"><Settings /></BotonCircular>
+            </span>
+          )}
+        </div>
       </header>
     );
   }
@@ -35,12 +47,22 @@ export function EncabezadoPantalla({
 
 /** Contenedor estándar: gris plano sobre el fondo. */
 export function Tarjeta({
-  titulo, subtitulo, accion, children, className, sinPadding, ancha,
+  titulo, subtitulo, accion, children, className, sinPadding, ancha, plana,
 }: {
   titulo?: ReactNode; subtitulo?: ReactNode; accion?: ReactNode; children: ReactNode; className?: string; sinPadding?: boolean;
   /** En el celular casi toca los bordes de la pantalla y su relleno es menor (listas largas como el presupuesto) */
   ancha?: boolean;
+  /** Sin marco, fondo ni título: el contenido va dentro de otro contenedor que ya los pone (filas de Ajustes). Se conserva la acción. */
+  plana?: boolean;
 }) {
+  if (plana) {
+    return (
+      <div className={cx('min-w-0', className)}>
+        {children}
+        {accion && <div className="mt-3 flex">{accion}</div>}
+      </div>
+    );
+  }
   return (
     <section className={cx('min-w-0 rounded-3xl bg-surface shadow-card', !sinPadding && (ancha ? 'px-3 pt-4 pb-3 sm:p-5 lg:p-6' : 'p-5 lg:p-6'), ancha && '-mx-3 sm:mx-0', className)}>
       {(titulo || accion) && (

@@ -1,42 +1,8 @@
-// Piezas del tablero estilo "billetera" (las baldosas de acción son BotonHeroe en heroe.tsx): mini-tarjetas
-// de resumen, panel inferior y bolsillos (metas, categorías, listas). Grises planas sobre el fondo; el panel y las hojas en `panel`.
+// Piezas del tablero estilo "billetera": panel inferior y bolsillos (metas, categorías, listas). Grises planas sobre el fondo; el panel y las hojas en `panel`.
 import Link from 'next/link';
 import { Plus, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from './botones';
-
-/** Mini-tarjeta gris con título y filas etiqueta/valor (como "Earnings" y "Activity"). */
-export function TarjetaMini({ titulo, children, href, etiqueta, className }: {
-  titulo: string; children: ReactNode; href?: string; etiqueta?: string; className?: string;
-}) {
-  const clase = cx('foco flex min-h-[116px] min-w-0 flex-col rounded-[20px] bg-surface p-3.5 shadow-card transition', href && 'hover:bg-surface-2 active:scale-[0.98]', className);
-  const contenido = (
-    <>
-      <span className="mb-2 block text-[14px] font-bold tracking-tight text-ink">{titulo}</span>
-      <span className="flex flex-col gap-1">{children}</span>
-    </>
-  );
-  return href
-    ? <Link href={href} className={clase} aria-label={etiqueta}>{contenido}</Link>
-    : <section className={clase} aria-label={etiqueta ?? titulo}>{contenido}</section>;
-}
-
-const TONO_VALOR = { pos: 'text-pos-text', neg: 'text-neg-text', ink: 'text-ink' } as const;
-
-/** Fila de una mini-tarjeta: etiqueta gris (con tile de ícono opcional) y el valor en negrita. */
-export function FilaMini({ etiqueta, valor, tono = 'ink', icono }: {
-  etiqueta: ReactNode; valor: ReactNode; tono?: keyof typeof TONO_VALOR; icono?: ReactNode;
-}) {
-  return (
-    <span className="flex min-w-0 items-center justify-between gap-2 text-[12.5px] leading-6">
-      <span className="flex min-w-0 items-center gap-1.5 font-medium text-muted">
-        {icono}
-        <span className="truncate">{etiqueta}</span>
-      </span>
-      <span className={cx('shrink-0 font-bold tabular-nums', TONO_VALOR[tono])}>{valor}</span>
-    </span>
-  );
-}
 
 /** Panel blanco con las esquinas de arriba redondeadas que se monta sobre lo de arriba (la tarjeta del mes).
  *  En móvil llega hasta los bordes de la pantalla; en escritorio es solo una columna (sin fondo). */

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FinnApp · Elegir mes · 3 propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFFFF; --surface: #F4F4F5; --surface-2: #E9E9EC; --surface-3: #DCDCE0; --panel: #FFFFFF; --line: #E7E7EA;
+    --ink: #0A0A0B; --ink-2: #3A3A3F; --muted: #6B6B72;
+    --pos: #0E9F4E; --pos-text: #0B7A3B; --pos-soft: #E3F6EA; --neg: #DC2F34; --neg-text: #C4262B; --neg-soft: #FDE8E8;
+    --shadow-card: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 3px rgb(10 10 11 / .06);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #e4e4e7; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .pagina { max-width: 1320px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { font-size: 28px; letter-spacing: -.025em; }
+  .intro { color: #4a4a50; margin-top: 8px; max-width: 940px; line-height: 1.55; font-size: 14.5px; }
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 32px; align-items: start; }
+  .prop .num { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .prop h2 { font-size: 19px; letter-spacing: -.02em; }
+  .prop p.desc { font-size: 13px; color: #4a4a50; line-height: 1.5; margin: 6px 0 14px; min-height: 96px; }
+  .pros { margin-top: 14px; background: #fff; border-radius: 20px; padding: 14px 16px; font-size: 12.5px; line-height: 1.5; }
+  .pros li { list-style: none; padding-left: 18px; position: relative; margin-top: 5px; }
+  .pros li:first-child { margin-top: 0; }
+  .pros li::before { position: absolute; left: 0; font-weight: 800; }
+  .pros .si::before { content: "+"; color: #0B7A3B; }
+  .pros .no::before { content: "−"; color: #C4262B; }
+
+  .tel { width: 390px; max-width: 100%; background: #8d8d92; border-radius: 40px; box-shadow: 0 0 0 10px #0A0A0B, 0 30px 60px -30px rgb(0 0 0 / .5); margin: 10px auto 0; height: 800px; overflow: hidden; position: relative; }
+  .tel .fondo { position: absolute; inset: 0; padding: 60px 20px; color: rgb(255 255 255 / .6); font-weight: 700; font-size: 17px; text-align: center; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--panel); border-radius: 32px 32px 0 0; padding: 10px 18px 26px; }
+  .asa { width: 40px; height: 5px; border-radius: 3px; background: var(--surface-2); margin: 0 auto 12px; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .cab h3 { font-size: 22px; letter-spacing: -.025em; }
+  .cab p { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .x { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; flex-shrink: 0; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* Pastillas de año */
+  .anios { display: flex; gap: 6px; margin-top: 16px; }
+  .anios span { height: 38px; padding: 0 16px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; color: var(--ink-2); display: inline-flex; align-items: center; }
+  .anios span.on { background: var(--ink); color: #fff; }
+
+  /* P1 · línea de tiempo con barras */
+  .linea { display: flex; gap: 2px; margin: 18px -18px 0; padding: 0 18px; overflow: hidden; }
+  .col { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; }
+  .col .zona { height: 150px; width: 100%; position: relative; }
+  .col .zona::after { content: ""; position: absolute; left: 0; right: 0; top: 96px; height: 1px; background: var(--line); }
+  .col .b { position: absolute; left: 13px; right: 13px; border-radius: 4px 4px 0 0; background: var(--surface-3); }
+  .col .b.arriba { bottom: 54px; }
+  .col .b.abajo { top: 96px; border-radius: 0 0 4px 4px; background: #F2B8BA; }
+  .col.sel .b.arriba { background: var(--ink); }
+  .col.sel .b.abajo { background: var(--neg); }
+  .col .m { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 6px; height: 30px; width: 40px; border-radius: 999px; display: grid; place-items: center; }
+  .col.sel .m { background: var(--ink); color: #fff; }
+  .col .hoy { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 9.5px; font-weight: 800; color: var(--ink); }
+  .col .anio { font-size: 9.5px; color: var(--muted); font-weight: 700; height: 12px; }
+  .resumen { margin-top: 16px; background: #0A0A0B; color: #fff; border-radius: 24px; padding: 16px 18px; }
+  .resumen .t { font-size: 12.5px; color: rgb(255 255 255 / .6); display: flex; justify-content: space-between; }
+  .resumen .v { font-size: 34px; font-weight: 600; letter-spacing: -.045em; margin-top: 4px; display: flex; align-items: flex-start; }
+  .resumen .v sup { font-size: .42em; margin-top: .16em; margin-right: 2px; }
+  .resumen .v.neg { color: #FF6B70; } .resumen .v.pos { color: #34D27A; }
+  .resumen .d { font-size: 12px; color: rgb(255 255 255 / .6); margin-top: 2px; }
+  .resumen .btn { margin-top: 12px; height: 44px; border-radius: 999px; background: #fff; color: #0A0A0B; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+  /* P2 · lista */
+  .grupo { margin-top: 14px; }
+  .grupo .g { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 0 6px 8px; display: flex; justify-content: space-between; }
+  .lista { background: var(--surface); border-radius: 22px; overflow: hidden; }
+  .fila { display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 54px; }
+  .fila + .fila { border-top: 1px solid var(--line); }
+  .fila .mes { width: 40px; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .fila .s { flex: 1; font-size: 12px; color: var(--muted); }
+  .fila .s b { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800; background: var(--ink); color: #fff; border-radius: 999px; padding: 2px 7px; vertical-align: 1px; }
+  .fila .val { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; text-align: right; white-space: nowrap; }
+  .fila .val.neg { color: var(--neg-text); }
+  .fila .val small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .fila.sel { background: var(--ink); color: #fff; border-radius: 18px; margin: 3px; }
+  .fila.sel + .fila { border-top-color: transparent; }
+  .fila.sel .s { color: rgb(255 255 255 / .62); }
+  .fila.sel .val.neg { color: #FF6B70; }
+  .fila.sel .val small { color: rgb(255 255 255 / .55); }
+  .fila .check { width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #0A0A0B; display: grid; place-items: center; }
+  .fila .check svg.i { width: 13px; height: 13px; stroke-width: 3; }
+  .fila.fuera { color: var(--muted); }
+  .scroll { height: 470px; overflow: hidden; position: relative; }
+  .scroll::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50px; background: linear-gradient(transparent, #fff); }
+
+  /* P3 · rejilla limpia */
+  .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .celda { min-height: 80px; border-radius: 20px; background: var(--surface); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 12px 14px; position: relative; }
+  .celda b { font-size: 16px; letter-spacing: -.015em; }
+  .celda small { font-size: 11px; color: var(--muted); }
+  .celda .v { font-size: 12.5px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
+  .celda .v.neg { color: var(--neg-text); }
+  .celda .punto { position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .celda.sel { background: var(--ink); color: #fff; }
+  .celda.sel small { color: rgb(255 255 255 / .6); }
+  .celda.sel .v.neg { color: #FF6B70; }
+  .celda.sel .punto { background: #fff; }
+  .leyenda { display: flex; gap: 14px; margin-top: 14px; font-size: 11.5px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+  .leyenda i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); margin-right: 5px; vertical-align: 1px; }
+
+  .eleccion { margin-top: 40px; background: var(--ink); color: #f5f5f5; border-radius: 28px; padding: 24px 28px; font-size: 14px; line-height: 1.6; }
+  .eleccion b { color: #fff; }
+  @media (max-width: 1260px) { .props { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .props { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="flecha" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</defs></svg>
+
+<div class="pagina">
+  <h1>Elegir mes · 3 propuestas</h1>
+  <p class="intro">
+    Hoy es una rejilla de cajas grises con el mes elegido en violeta y montos en rojo o negro: se ve cargada y el violeta ya no va con el resto.
+    Las tres usan los mismos datos que ya tiene la hoja: el mes, el día del sueldo que lo cubre, lo que <b>sobra o falta</b> (lo que entra menos lo que sale),
+    cuál es el mes en curso y los meses fuera del plan. El mes elegido va en <b>negro</b>, como en la barra y las pastillas; el rojo solo cuando falta plata, siempre con su "−".
+  </p>
+
+  <div class="props">
+    <!-- ================= P1 ================= -->
+    <section class="prop">
+      <div class="num">Propuesta 1</div>
+      <h2>Línea de tiempo · el año en barras</h2>
+      <p class="desc">Todos los meses del plan en una franja que se desliza de lado, cada uno con una barra de lo que sobra (hacia arriba) o falta (hacia abajo, en rojo).
+        Tocar un mes lo marca y abajo aparece su resumen en la tarjeta negra con «Ver este mes». De un vistazo se ven los meses difíciles del año.</p>
+      <div class="tel">
+        <div class="fondo">Movimientos</div>
+        <div class="hoja">
+          <div class="asa"></div>
+          <div class="cab"><div><h3>Elegir mes</h3><p>Barras: lo que sobra o falta cada mes.</p></div><span class="x"><svg class="i"><use href="#x"/></svg></span></div>
+          <div class="linea">
+            <!-- alturas de ejemplo: sobra arriba, falta abajo -->
+            <div class="col"><div class="anio">2026</div><div class="zona"><span class="b arriba" style="height:30px"></span></div><span class="m">Dic</span></div>
+            <div class="col sel"><div class="anio">2027</div><div class="zona"><span class="hoy">HOY</span><span class="b arriba" style="height:70px"></span></div><span class="m">Ene</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b arriba" style="height:6px"></span></div><span class="m">Feb</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b abajo" style="height:30px"></span></div><span class="m">Mar</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b abajo" style="height:33px"></span></div><span class="m">Abr</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b arriba" style="height:20px"></span></div><span class="m">May</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b abajo" style="height:52px"></span></div><span class="m">Jun</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b arriba" style="height:22px"></span></div><span class="m">Jul</span></div>
+            <div class="col"><div class="anio"></div><div class="zona"><span class="b abajo" style="height:35px"></span></div><span class="m">Ago</span></div>
+          </div>
+          <div class="resumen">
+            <div class="t"><span>Ene 2027 · Mes en curso</span><span>Sueldo 30 dic</span></div>
+            <div class="v pos"><sup>+$</sup>1.620.000</div>
+            <div class="d">Sobra: entra $7,3 M y sale $5,7 M</div>
+            <div class="btn">Ver este mes <svg class="i" style="width:16px;height:16px"><use href="#flecha"/></svg></div>
+          </div>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:10px">Desliza para ver más meses · Jun es el más apretado (−$4,86 M).</p>
+        </div>
+      </div>
+      <ul class="pros">
+        <li class="si">Muestra el año completo de un vistazo: dónde sobra y dónde falta.</li>
+        <li class="si">Sin flechas de año: los meses siguen de corrido (dic 2026 → ene 2027).</li>
+        <li class="si">El resumen explica de dónde sale el número antes de cambiar.</li>
+        <li class="no">Dos toques para cambiar de mes (elegir y «Ver este mes»).</li>
+        <li class="no">Con 24+ meses hay que deslizar bastante.</li>
+      </ul>
+    </section>
+
+    <!-- ================= P2 ================= -->
+    <section class="prop">
+      <div class="num">Propuesta 2</div>
+      <h2>Lista · un mes por fila</h2>
+      <p class="desc">Los meses en filas, agrupados por año con lo que sobra en el año. Cada fila: el mes, "Sueldo 30 dic", y a la derecha lo que sobra o falta.
+        El elegido va en negro con su ✓ y la hoja abre ya desplazada hasta él. Un toque y cambia.</p>
+      <div class="tel">
+        <div class="fondo">Movimientos</div>
+        <div class="hoja">
+          <div class="asa"></div>
+          <div class="cab"><div><h3>Elegir mes</h3><p>A la derecha, lo que sobra o falta cada mes.</p></div><span class="x"><svg class="i"><use href="#x"/></svg></span></div>
+          <div class="scroll">
+            <div class="grupo">
+              <div class="g"><span>2026</span><span>+$796 mil</span></div>
+              <div class="lista">
+                <div class="fila"><span class="mes">Nov</span><span class="s">Sueldo 30 oct</span><span class="val">+$100 mil</span></div>
+                <div class="fila"><span class="mes">Dic</span><span class="s">Sueldo 30 nov</span><span class="val">+$696 mil</span></div>
+              </div>
+            </div>
+            <div class="grupo">
+              <div class="g"><span>2027</span><span style="color:var(--neg-text)">−$14,1 M</span></div>
+              <div class="lista">
+                <div class="fila sel"><span class="mes">Ene</span><span class="s">Sueldo 30 dic <b style="background:#fff;color:#0A0A0B">HOY</b></span><span class="val">+$1,62 M</span><span class="check"><svg class="i"><use href="#check"/></svg></span></div>
+                <div class="fila"><span class="mes">Feb</span><span class="s">Sueldo 30 ene</span><span class="val">+$74 mil</span></div>
+                <div class="fila"><span class="mes">Mar</span><span class="s">Sueldo 28 feb</span><span class="val neg">−$1,31 M</span></div>
+                <div class="fila"><span class="mes">Abr</span><span class="s">Sueldo 30 mar</span><span class="val neg">−$1,46 M</span></div>
+                <div class="fila"><span class="mes">May</span><span class="s">Sueldo 30 abr</span><span class="val">+$436 mil</span></div>
+                <div class="fila"><span class="mes">Jun</span><span class="s">Sueldo 30 may</span><span class="val neg">−$4,86 M</span></div>
+                <div class="fila"><span class="mes">Jul</span><span class="s">Sueldo 30 jun + prima</span><span class="val">+$486 mil</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="pros">
+        <li class="si">La más fácil de leer: un mes, un renglón, el número alineado a la derecha.</li>
+        <li class="si">Cabe el texto largo ("Sueldo 30 jun + prima") sin partirse.</li>
+        <li class="si">El total por año dice si el año cierra con o sin plata.</li>
+        <li class="si">Mismo estilo de lista que Ajustes, Cuadernos y Movimientos.</li>
+        <li class="no">No se ve el año entero sin desplazarse.</li>
+      </ul>
+    </section>
+
+    <!-- ================= P3 ================= -->
+    <section class="prop">
+      <div class="num">Propuesta 3</div>
+      <h2>Rejilla limpia · la de hoy, en blanco y negro</h2>
+      <p class="desc">Se queda la rejilla de 3 × 4 que ya conoces, más limpia: los años en pastillas (en vez de flechas), el elegido en negro, el mes en curso con un punto,
+        el texto alineado a la izquierda y el monto debajo. Los meses fuera del plan quedan punteados.</p>
+      <div class="tel">
+        <div class="fondo">Movimientos</div>
+        <div class="hoja">
+          <div class="asa"></div>
+          <div class="cab"><div><h3>Elegir mes</h3><p>Cada mes se cubre con el sueldo del anterior.</p></div><span class="x"><svg class="i"><use href="#x"/></svg></span></div>
+          <div class="anios"><span>2026</span><span class="on">2027</span><span>2028</span></div>
+          <div class="rejilla">
+            <div class="celda sel"><span class="punto"></span><b>Ene</b><small>Sueldo 30 dic</small><span class="v">+$1,62 M</span></div>
+            <div class="celda"><b>Feb</b><small>Sueldo 30 ene</small><span class="v">+$74 mil</span></div>
+            <div class="celda"><b>Mar</b><small>Sueldo 28 feb</small><span class="v neg">−$1,31 M</span></div>
+            <div class="celda"><b>Abr</b><small>Sueldo 30 mar</small><span class="v neg">−$1,46 M</span></div>
+            <div class="celda"><b>May</b><small>Sueldo 30 abr</small><span class="v">+$436 mil</span></div>
+            <div class="celda"><b>Jun</b><small>Sueldo 30 may</small><span class="v neg">−$4,86 M</span></div>
+            <div class="celda"><b>Jul</b><small>Sueldo 30 jun + prima</small><span class="v">+$486 mil</span></div>
+            <div class="celda"><b>Ago</b><small>Sueldo 30 jul</small><span class="v neg">−$1,56 M</span></div>
+            <div class="celda"><b>Sep</b><small>Sueldo 30 ago</small><span class="v neg">−$1,56 M</span></div>
+            <div class="celda"><b>Oct</b><small>Sueldo 30 sep</small><span class="v neg">−$1,56 M</span></div>
+            <div class="celda"><b>Nov</b><small>Sueldo 30 oct</small><span class="v neg">−$864 mil</span></div>
+            <div class="celda"><b>Dic</b><small>Sueldo 30 nov</small><span class="v">+$696 mil</span></div>
+          </div>
+          <div class="leyenda"><span><i></i>Mes en curso</span><span>Abajo: lo que sobra o falta (entra − sale)</span></div>
+        </div>
+      </div>
+      <ul class="pros">
+        <li class="si">El cambio más corto: misma forma, nadie se pierde.</li>
+        <li class="si">El año entero en una pantalla.</li>
+        <li class="si">Las pastillas de año saltan directo, sin flechas.</li>
+        <li class="no">Sigue siendo una cuadrícula de 12 números: cuesta comparar.</li>
+        <li class="no">Los textos largos ("+ prima") se parten en dos líneas.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="eleccion">
+    <b>Mi recomendación: la 2 (Lista).</b> Elegir mes es una tarea de un toque y la lista es la más clara: el número alineado, el texto completo y el total del año.
+    Si te gusta la idea de ver el año en barras, se puede poner esa franja de la 1 encima de la lista como mapa (tocar una barra baja a ese mes). Dime cuál y la implemento.
+  </div>
+</div>
+</body>
+</html>

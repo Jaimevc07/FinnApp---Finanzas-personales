@@ -9,7 +9,7 @@ import { Interruptor } from './ui/interruptor';
 import { INFO_AVISOS, TIPOS_AVISO, type TipoAviso } from '@/lib/avisos';
 import { activarPush, desactivarPush, estadoPush, guardarTipos, probarPush, tiposGuardados, type EstadoPush } from '@/lib/push-cliente';
 
-export function TarjetaNotificaciones() {
+export function TarjetaNotificaciones({ plana }: { plana?: boolean } = {}) {
   const { estado, esNegocio, avisar } = useDatos();
   const cuadernoId = estado.cuaderno?.id;
   const visibles = TIPOS_AVISO.filter(t => (esNegocio ? !INFO_AVISOS[t].soloHogar : !INFO_AVISOS[t].soloNegocio));
@@ -38,7 +38,7 @@ export function TarjetaNotificaciones() {
   }
 
   return (
-    <Tarjeta titulo="Notificaciones" subtitulo="Avisos en este dispositivo, aunque la app esté cerrada">
+    <Tarjeta plana={plana} titulo="Notificaciones" subtitulo="Avisos en este dispositivo, aunque la app esté cerrada">
       {est === null ? (
         <div className="h-24 animate-pulse rounded-2xl bg-surface-2" />
       ) : est === 'instalar-iphone' ? (

@@ -23,11 +23,13 @@ const estadoDe = (f: PlanVsReal): Estado =>
   f.real > f.plan || Math.round(f.fueraDelPlan) > 0 ? 'mal' : f.plan > 0 && f.real / f.plan >= 0.85 && f.real < f.plan ? 'ojo' : 'ok';
 const BARRA: Record<Estado, string> = { ok: 'bg-ink', ojo: 'bg-warn', mal: 'bg-neg' };
 
-export function ComoVaElMes({ r, mes }: { r: Resultado; mes: string }) {
+export function ComoVaElMes({ r, mes, plegadoPorDefecto }: { r: Resultado; mes: string; /** Sin preferencia guardada, empieza plegado (Movimientos) */ plegadoPorDefecto?: boolean }) {
   const { estado, periodoId } = useDatos();
   const id = useId();
-  const [plegado, setPlegado] = useState(false);
-  useEffect(() => { try { setPlegado(localStorage.getItem(CLAVE_PLEGADO) === '1'); } catch { /* */ } }, []);
+  const [plegado, setPlegado] = useState(!!plegadoPorDefecto);
+  useEffect(() => {
+    try { const v = localStorage.getItem(CLAVE_PLEGADO); if (v !== null) setPlegado(v === '1'); } catch { /* */ }
+  }, []);
   const alternar = () => setPlegado(p => {
     try { localStorage.setItem(CLAVE_PLEGADO, p ? '0' : '1'); } catch { /* */ }
     return !p;
@@ -42,15 +44,25 @@ export function ComoVaElMes({ r, mes }: { r: Resultado; mes: string }) {
   const enCurso = hoy.startsWith(periodoId);
   const [a, m] = periodoId.split('-').map(Number);
   const dias = enCurso ? new Date(a, m, 0).getDate() - Number(hoy.slice(8, 10)) + 1 : 0;
-  const resumen = `${Math.round(pct * 100)} % gastado · quedan ${copCorto(r.pendiente)}${demas > 0 ? ` · −${copCorto(demas)} de más` : ''}`;
-
   // Anillo: 40 de radio en una caja de 100
   const C = 2 * Math.PI * 40;
+  const resumen = `${Math.round(pct * 100)} % gastado · quedan ${copCorto(r.pendiente)}${demas > 0 ? ` · −${copCorto(demas)} de más` : ''}`;
 
   return (
-    <section className="-mx-3 rounded-3xl bg-surface px-3 pt-3 pb-3 shadow-card sm:mx-0 sm:p-5 lg:p-6" aria-label={`Cómo va ${mes}`}>
+    <section className="rounded-3xl bg-surface p-3 shadow-card sm:p-5 lg:p-6" aria-label={`Cómo va ${mes}`}>
       <button type="button" onClick={alternar} aria-expanded={!plegado} aria-controls={id}
         className="foco flex w-full items-center gap-3 rounded-2xl px-1 py-1 text-left">
+        {/* Plegado: anillo pequeño con el % gastado */}
+        {plegado && filas.length > 0 && (
+          <span className="relative grid size-10 shrink-0 place-items-center" aria-hidden>
+            <svg viewBox="0 0 100 100" className="absolute inset-0 size-10 -rotate-90">
+              <circle cx="50" cy="50" r="40" fill="none" strokeWidth="12" className="stroke-surface-2" />
+              <circle cx="50" cy="50" r="40" fill="none" strokeWidth="12" strokeLinecap="round" className={demas > 0 ? 'stroke-neg' : 'stroke-ink'}
+                strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, pct))} />
+            </svg>
+            <span className="text-[9.5px] font-extrabold tabular-nums">{Math.round(pct * 100)}%</span>
+          </span>
+        )}
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-extrabold tracking-tight">Cómo va {mes}</span>
           <span className="block truncate text-[12px] text-muted">{filas.length ? resumen : 'Sin presupuesto ni movimientos este mes'}</span>
