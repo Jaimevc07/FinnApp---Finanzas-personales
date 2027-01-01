@@ -21,7 +21,7 @@ import { TecladoMonto } from '@/components/ui/teclado';
 import { silenciados, silenciar } from '@/lib/pagos';
 import { calcularMetas, esFlexible, mesesConValor, movimientosDe, planDeudas, planVsReal, realPorCategoria, recibidoPorRubro, rubroVisible, valorCelda, type ItemPlanReal } from '@/lib/calculos';
 import { EstadoCategoria, EstadoPago, GastosExtra } from '@/components/plan-vs-real';
-import { conSigno, cop, copCorto, delta, fechaCorta, hoyISO, numero, pct } from '@/lib/formato';
+import { conSigno, cop, copCorto, delta, fechaCorta, hoyISO, cifra, numero, pct } from '@/lib/formato';
 import { iconoCategoria, iconoRubro } from '@/lib/iconos';
 import { detectarComercio } from '@/lib/comercios';
 import { LogoComercio } from '@/components/ui/logo-comercio';
@@ -614,7 +614,7 @@ function FilaAgenda({ rubro, periodoId, onMas, detalle, onCambio, pago, tipo, ca
   const [a, m] = periodoId.split('-').map(Number);
   const dia = rubro.dia_pago ? Math.min(rubro.dia_pago, new Date(a, m, 0).getDate()) : null;
   const faltan = dia && hoy.startsWith(periodoId) ? dia - Number(hoy.slice(8, 10)) : null;
-  const comercio = detectarComercio(rubro.nombre);
+  const comercio = rubro.icono ? null : detectarComercio(rubro.nombre);
   const parcial = !!pago && pago.real > 0 && !listo;
   const verbo = ingreso ? 'Llega' : 'Vence';
 
@@ -1614,7 +1614,7 @@ function TablaCompleta() {
       <th scope="row" className="sticky left-0 z-10 bg-inherit px-4 py-2.5 text-left text-[13px] font-semibold whitespace-nowrap">{etiqueta}</th>
       {valores.map((v, i) => (
         <td key={i} className={cx('px-2 py-2.5 text-right text-[13px] font-semibold whitespace-nowrap tabular-nums', v < 0 && 'text-neg-text')}>
-          {signo ? delta(v) : numero(v)}
+          {signo ? delta(v) : cifra(v)}
         </td>
       ))}
     </tr>
@@ -1687,7 +1687,7 @@ function CeldaTabla({ rubro, periodoId }: { rubro: Rubro; periodoId: string }) {
   if (celda?.auto) {
     return (
       <span title="Automático: saldo USD × TRM menos lo ya pagado" className="flex h-9 items-center justify-end gap-1 px-2 font-semibold whitespace-nowrap text-accent-strong tabular-nums">
-        <Sparkles className="size-3" />{numero(valorCelda(estado, rubro, periodoId))}
+        <Sparkles className="size-3" />{cifra(valorCelda(estado, rubro, periodoId))}
       </span>
     );
   }

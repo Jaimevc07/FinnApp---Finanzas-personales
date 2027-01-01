@@ -8,12 +8,14 @@ import {
 import { ejecutar, insertar, todas, una } from './db';
 import { registrar } from './repo';
 import { quien } from './sesion';
+import { iconoValido } from '../icono-valido';
 
 type Fila = Record<string, unknown>;
 const texto = (v: unknown, max = 160) => String(v ?? '').trim().slice(0, max);
 /** Pesos enteros, nunca negativos (tope: 2.000 millones, lo que cabe en la columna). */
 const pesos = (v: unknown) => Math.min(2_000_000_000, Math.max(0, Math.round(Number(v) || 0)));
-const icono = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : null);
+/** Clave del catálogo o emoji elegido (lib/icono-valido.ts) */
+const icono = iconoValido;
 const esDia = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 /* ---------- Productos ---------- */

@@ -13,7 +13,7 @@ import { EncabezadoPantalla } from '@/components/ui/estructura';
 import { AvisoMesFuera } from '@/components/aviso-mes';
 import { planVsReal, recibidoPorRubro } from '@/lib/calculos';
 import { etiquetaMes, mesesFueraDelPlan } from '@/lib/meses';
-import { cop, copCorto, numero } from '@/lib/formato';
+import { cop, copCorto, cifra } from '@/lib/formato';
 
 export default function Movimientos() {
   return (
@@ -62,7 +62,7 @@ function VistaMovimientos() {
               <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-surface text-ink" aria-hidden><ArrowLeftRight className="size-[15px]" /></span>
             </p>
             <p className={cx('mt-1.5 truncate text-[clamp(38px,11vw,48px)] leading-[1.05] font-semibold tracking-[-0.045em]', balance < 0 ? 'text-neg-text' : 'text-ink')}>
-              {balance < 0 && '−'}<span className="relative top-[0.32em] mr-[3px] align-top text-[0.42em] tracking-normal">$</span>{numero(Math.abs(balance))}
+              {balance < 0 && '−'}<span className="relative top-[0.32em] mr-[3px] align-top text-[0.42em] tracking-normal">$</span>{cifra(Math.abs(balance))}
             </p>
             <span className="mt-3 block h-[5px] overflow-hidden rounded-full bg-surface-2" role="img"
               aria-label={`Salió el ${Math.round(salioDeLoQueEntro * 100)} % de lo que entró`}>
@@ -84,7 +84,7 @@ function VistaMovimientos() {
             </div>
             {!esNegocio && fila && (
               <div className="mt-3.5 border-t border-line pt-3 text-[12px] text-muted"
-                aria-label={`Si siguen el plan, al cierre de ${mes} les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${numero(Math.abs(quedaria))} pesos`}>
+                aria-label={`Si siguen el plan, al cierre de ${mes} les ${quedaria < 0 ? 'faltarían' : 'quedarían'} ${cifra(Math.abs(quedaria))} pesos`}>
                 <p>
                   Al cierre, si siguen el plan:{' '}
                   <b className={cx('font-bold', Math.round(quedaria) < 0 ? 'text-neg-text' : 'text-ink')}>

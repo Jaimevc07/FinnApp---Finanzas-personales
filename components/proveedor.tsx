@@ -5,6 +5,7 @@ import { periodoInicial, serie, type ResumenPeriodo } from '@/lib/calculos';
 import { cuadernoElegido, olvidarCuaderno } from '@/lib/cuaderno-cliente';
 import { quienFue } from '@/lib/miembros';
 import { supabaseNavegador } from '@/lib/supabase/cliente';
+import { fijarOculto } from '@/lib/formato';
 import {
   claveCelda, type Categoria, type Config, type DatosRubro, type Estado, type ItemLista, type Lista, type Meta,
   type ModoRestablecer, type Movimiento, type Permiso, type Producto, type Seccion, type TipoMovimiento,
@@ -98,6 +99,9 @@ type Ctx = {
   recibo: { abierto: boolean; id: number | null };
   verRecibo: (id: number) => void;
   cerrarRecibo: () => void;
+  /** Ojito: oculta los montos en toda la app (se recuerda en este dispositivo) */
+  oculto: boolean;
+  alternarOculto: () => void;
 };
 
 const Contexto = createContext<Ctx | null>(null);
@@ -146,6 +150,14 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
   const [periodoId, setPeriodoCrudo] = useState('');
   const [registro, setRegistro] = useState<Registro>({ abierto: false, movimiento: null, tipo: 'egreso' });
   const [recibo, setRecibo] = useState<{ abierto: boolean; id: number | null }>({ abierto: false, id: null });
+  const [oculto, setOculto] = useState(false);
+  useEffect(() => { if (leerLocal('fh-oculto') === '1') setOculto(true); }, []);
+  const alternarOculto = useCallback(() => setOculto(o => {
+    guardarLocal('fh-oculto', o ? '0' : '1');
+    return !o;
+  }), []);
+  // Antes de que rendericen los hijos: cop(), copCorto() y cifra() tapan los montos
+  fijarOculto(oculto);
   // El id se conserva al cerrar, para que la hoja muestre el recibo mientras anima su salida
   const verRecibo = useCallback((id: number) => setRecibo({ abierto: true, id }), []);
   const cerrarRecibo = useCallback(() => setRecibo(r => ({ ...r, abierto: false })), []);
@@ -357,7 +369,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     else diferir(`celda:${rubroId}:${pid}`, () => pedir('PUT', 'celdas', body));
   }, [bloqueado, diferir, pedir, setEstado]);
 
-  const valor = useMemo<Omit<Ctx, 'estado' | 'conexion' | 'aviso' | 'avisoAccion' | 'periodoId' | 'filas' | 'fila' | 'registro' | 'recibo' | 'verRecibo' | 'cerrarRecibo' | 'puedeEditar' | 'esPropietario' | 'esNegocio' | 'refrescar' | 'refrescando'>>(() => ({
+  const valor = useMemo<Omit<Ctx, 'estado' | 'conexion' | 'aviso' | 'avisoAccion' | 'periodoId' | 'filas' | 'fila' | 'registro' | 'recibo' | 'verRecibo' | 'cerrarRecibo' | 'puedeEditar' | 'esPropietario' | 'esNegocio' | 'refrescar' | 'refrescando' | 'oculto' | 'alternarOculto'>>(() => ({
     avisar,
     pedir,
     ponerEstado: e => setEstado(e),
@@ -436,7 +448,7 @@ export function ProveedorFinanzas({ children }: { children: React.ReactNode }) {
     <Contexto.Provider value={{
       ...valor, estado, conexion, aviso, avisoAccion, periodoId, filas, fila, registro, recibo, verRecibo, cerrarRecibo, puedeEditar, esPropietario: permiso === 'propietario',
       esNegocio: estado?.cuaderno?.tipo === 'negocio',
-      refrescar, refrescando,
+      refrescar, refrescando, oculto, alternarOculto,
     }}>
       <ProveedorSoloLectura value={!!estado && !puedeEditar}>{children}</ProveedorSoloLectura>
     </Contexto.Provider>

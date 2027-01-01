@@ -3,7 +3,7 @@
 // para ver el cambio. El pago se marca a mano; la app no cobra nada por sí sola.
 import { Banknote, Check, CreditCard, Smartphone, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { cop, numero } from '@/lib/formato';
+import { cop, cifra } from '@/lib/formato';
 import { cambio, pagadoPedido, porCobrar, tituloPedido, totalPedido } from '@/lib/pedidos';
 import { MEDIOS_NEGOCIO } from '@/lib/tipos';
 import { useFinanzas } from '../proveedor';
@@ -72,7 +72,7 @@ export function HojaCobro() {
           <div className="rounded-3xl bg-surface-2 p-5 text-center">
             <p className="text-[13px] font-medium text-muted">Falta por cobrar</p>
             <p className="mt-1 text-[40px] leading-none font-extrabold tracking-[-0.03em]">
-              <span className="mr-1 align-top text-[0.55em] leading-[1.3]">$</span>{numero(falta)}
+              <span className="mr-1 align-top text-[0.55em] leading-[1.3]">$</span>{cifra(falta)}
             </p>
             <p className="mt-2 text-[12px] text-muted">
               Total {cop(total)}{pagado > 0 && <> · ya pagó <b className="font-semibold text-pos-text">{cop(pagado)}</b></>}

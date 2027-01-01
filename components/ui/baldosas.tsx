@@ -6,10 +6,12 @@ import { cx } from './botones';
 
 /** Panel blanco con las esquinas de arriba redondeadas que se monta sobre lo de arriba (la tarjeta del mes).
  *  En móvil llega hasta los bordes de la pantalla; en escritorio es solo una columna (sin fondo). */
-export function PanelInferior({ titulo, accion, children, className, montado = true }: {
+export function PanelInferior({ titulo, accion, children, className, montado = true, plano = false }: {
   titulo?: ReactNode; accion?: ReactNode; children: ReactNode; className?: string;
   /** Sube sobre el bloque anterior (para tapar la tarjeta asomada) */
   montado?: boolean;
+  /** Sin sombra ni borde superior: se funde con el fondo (Inicio, sin tarjeta que tapar) */
+  plano?: boolean;
 }) {
   return (
     <section className={cx(
@@ -17,6 +19,7 @@ export function PanelInferior({ titulo, accion, children, className, montado = t
       'relative -mx-4 -mb-[calc(84px+env(safe-area-inset-bottom))] min-h-[320px] rounded-t-[32px] bg-panel px-4 pt-5 pb-[calc(108px+env(safe-area-inset-bottom))] shadow-panel',
       'lg:mx-0 lg:mb-0 lg:min-h-0 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none',
       montado && '-mt-12 lg:mt-0',
+      plano && 'bg-transparent! shadow-none!',
       className,
     )}>
       {(titulo || accion) && (

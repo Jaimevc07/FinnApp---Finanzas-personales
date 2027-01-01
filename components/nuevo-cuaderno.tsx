@@ -5,7 +5,7 @@
 import { CalendarDays, Check, ChevronLeft, House, Infinity as Infinito, LayoutGrid, Sparkles, SquareDashed, Store, Wand2, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { PALETA } from '@/lib/colores';
-import { claveIcono, GRUPOS_ICONOS, opcionIcono } from '@/lib/iconos';
+import { claveIcono, GRUPOS_ICONOS, nombreIcono, resolverIcono } from '@/lib/iconos';
 import { etiquetaMes, mesActual, mesAnterior, mesSiguiente } from '@/lib/meses';
 import semilla from '@/lib/semilla.json';
 import type { TipoCuaderno } from '@/lib/tipos';
@@ -69,8 +69,8 @@ export function AsistenteNuevoCuaderno({ abierta, onCerrar, onCreado, indice }: 
   const pasos: Paso[] = ['tipo', 'nombre', 'icono', ...(negocio ? [] : ['inicio' as const, ...(inicio === 'ejemplo' ? [] : ['meses' as const])]), 'listo'];
   const actual = pasos[Math.min(paso, pasos.length - 1)];
   const color = PALETA[indice % PALETA.length];
-  const opcion = opcionIcono(claveIcono(icono, nombre, negocio ? 'store' : 'book-open'));
-  const Icono = opcion?.icono ?? Sparkles;
+  const claveActual = claveIcono(icono, nombre, negocio ? 'store' : 'book-open');
+  const Icono = resolverIcono(icono, nombre, negocio ? 'store' : 'book-open');
   const hasta = meses > 0 ? sumarMeses(desde, meses - 1) : null;
   const rangoEjemplo = `${semilla.periodos[0].etiqueta} – ${semilla.periodos.at(-1)!.etiqueta}`;
 
@@ -169,11 +169,11 @@ export function AsistenteNuevoCuaderno({ abierta, onCerrar, onCreado, indice }: 
                   <div className="mt-6 flex items-center gap-4">
                     <span className="tapa-color relative grid size-20 shrink-0 place-items-center rounded-3xl shadow-card"
                       style={{ '--c': `var(--cat-${color}-text)` } as CSSProperties}>
-                      <Icono key={opcion?.clave} className="size-9 animate-[girar-tema_320ms_ease-out]" />
+                      <Icono key={claveActual} className="size-9 animate-[girar-tema_320ms_ease-out]" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[18px] font-bold tracking-tight">{nombre.trim()}</p>
-                      <p className="text-[13px] text-muted">{icono ? opcion?.nombre : `Automático · ${opcion?.nombre ?? 'Libro'}`}</p>
+                      <p className="text-[13px] text-muted">{icono ? nombreIcono(claveActual) : `Automático · ${nombreIcono(claveActual)}`}</p>
                       {icono && (
                         <button type="button" onClick={() => setIcono(null)} className="foco mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-1 text-[12px] font-semibold text-accent-strong">
                           <Wand2 className="size-3.5" /> Volver al automático

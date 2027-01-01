@@ -1,49 +1,47 @@
-// Logo de un comercio o suscripción: la imagen propia (public/comercios/), el logo libre (Simple Icons, CC0) en
-// blanco sobre su color de marca, o un monograma ("A" de Ara) cuando no hay ninguno de los dos. El color de marca solo identifica el comercio: nunca dice
-// si la plata entra o sale (eso lo dicen el signo y el verde o rojo del monto).
-import type { Comercio } from '@/lib/comercios';
-import { LOGOS } from '@/lib/logos-marcas';
+// Comercio o suscripción de un movimiento, dibujado como emoji de iPhone (desde 2027-01 la app usa emojis en vez de
+// logos): el que sugiere su nombre (Spotify 🎧, iCloud ☁️, Tigo 📱) o el de su grupo (supermercado 🛒, droguería 💊…).
+// Sobre un círculo neutro: lo que entra o sale lo dicen el signo y el verde o rojo del monto.
+import type { Comercio, GrupoComercio } from '@/lib/comercios';
+import { emojiPorNombre } from '@/lib/iconos';
 import { cx } from './botones';
+import { EmojiApple } from './emoji';
 
 const TAMANOS = {
   /** Mini-tarjetas (18 px) */
-  xs: { caja: 'size-[18px] rounded-md', logo: 'size-[11px]', letra: 'text-[8px]' },
+  xs: { caja: 'size-[18px] rounded-md', emoji: 'size-[13px]' },
   /** Pastillas y filas compactas (28 px) */
-  sm: { caja: 'size-7 rounded-[9px]', logo: 'size-4', letra: 'text-[11px]' },
+  sm: { caja: 'size-7 rounded-[9px]', emoji: 'size-[18px]' },
   /** Filas de movimientos (44 px, igual que el tile de ícono) */
-  md: { caja: 'size-11 rounded-2xl', logo: 'size-[22px]', letra: 'text-[15px]' },
+  md: { caja: 'size-11 rounded-2xl', emoji: 'size-6' },
   /** Vista previa del registro (56 px) */
-  lg: { caja: 'size-14 rounded-[18px]', logo: 'size-7', letra: 'text-[19px]' },
+  lg: { caja: 'size-14 rounded-[18px]', emoji: 'size-8' },
 } as const;
 
-/** Blanco o casi negro según lo claro del fondo (para los logos sin color de letra propio). */
-function tintaSobre(hex: string): string {
-  const n = parseInt(hex.replace('#', ''), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return l > 0.62 ? '#111113' : '#ffffff';
-}
+const POR_GRUPO: Record<GrupoComercio, string> = {
+  supermercado: '🛒', tienda: '🛍️', drogueria: '💊', domicilio: '🛵', transporte: '🚕', combustible: '⛽',
+  suscripcion: '📺', servicio: '🧾',
+};
+
+/** Suscripciones y servicios conocidos: su emoji exacto */
+const POR_ID: Record<string, string> = {
+  netflix: '🍿', 'youtube-music': '🎵', youtube: '📺', spotify: '🎧', disney: '🏰', max: '📺', 'prime-video': '📺',
+  paramount: '⛰️', crunchyroll: '🍥', deezer: '🎧', 'apple-music': '🎵', 'apple-tv': '📺', icloud: '☁️', apple: '🍎',
+  'google-one': '☁️', gemini: '🤖', google: '🔎', claude: '🤖', chatgpt: '🤖', perplexity: '🤖', 'microsoft-365': '💻',
+  canva: '🎨', notion: '📝', duolingo: '🦉', xbox: '🎮', playstation: '🎮', twitch: '🎮', 'smart-fit': '🏋️', bodytech: '🏋️',
+  directv: '📡', claro: '📱', movistar: '📱', tigo: '📱', wom: '📱', etb: '🌐', enel: '💡', epm: '💡', vanti: '🔥',
+  acueducto: '💧', 'air-e': '💡', celsia: '💡', emcali: '💡',
+};
+
+/** Tiendas, supermercados y demás: el emoji del grupo. Suscripciones y servicios: el de su nombre (Spotify 🎧, Tigo 📱). */
+export const emojiComercio = (c: Comercio) => POR_ID[c.id] ??
+  ((c.grupo === 'suscripcion' || c.grupo === 'servicio' ? emojiPorNombre(c.nombre) : null) ?? POR_GRUPO[c.grupo] ?? '🏪');
 
 export function LogoComercio({ comercio, tamano = 'md', className }: { comercio: Comercio; tamano?: keyof typeof TAMANOS; className?: string }) {
   const t = TAMANOS[tamano];
-  const logo = comercio.logo ? LOGOS[comercio.logo] : undefined;
-  const tinta = comercio.tinta ?? tintaSobre(comercio.color);
   return (
-    <span
-      role="img"
-      aria-label={comercio.nombre}
-      title={comercio.nombre}
-      className={cx('grid shrink-0 place-items-center overflow-hidden shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]', t.caja, className)}
-      style={{ background: comercio.color, color: tinta }}
-    >
-      {comercio.imagen ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/comercios/${comercio.imagen}`} alt="" className="size-full object-contain" loading="lazy" decoding="async" />
-      ) : logo ? (
-        <svg viewBox="0 0 24 24" className={t.logo} fill="currentColor" aria-hidden><path d={logo.path} /></svg>
-      ) : (
-        <span className={cx('font-extrabold leading-none tracking-tight', t.letra)} aria-hidden>{comercio.sigla ?? comercio.nombre[0]}</span>
-      )}
+    <span role="img" aria-label={comercio.nombre} title={comercio.nombre}
+      className={cx('grid shrink-0 place-items-center bg-surface-2', t.caja, className)}>
+      <EmojiApple emoji={emojiComercio(comercio)} className={t.emoji} />
     </span>
   );
 }

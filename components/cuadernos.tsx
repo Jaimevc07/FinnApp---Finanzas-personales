@@ -3,7 +3,7 @@
 // recibidas y crear un cuaderno nuevo. Al elegir uno se entra a la app con sus datos.
 // Diseño: docs/plans/propuestas-cuadernos.html (propuesta 2 · Lista): el último que abriste en la tarjeta
 // negra con "Continuar" y los demás en una lista agrupada en Hogar y Negocios.
-import { ArrowRight, BookOpen, ChevronRight, CircleAlert, LogOut, Mail, Plus, Store } from 'lucide-react';
+import { ArrowRight, ChevronRight, CircleAlert, LogOut, Mail, Plus, Store } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { cuadernoElegido, elegirCuaderno, olvidarCuaderno } from '@/lib/cuaderno-cliente';
@@ -174,7 +174,7 @@ export function PreVistaCuadernos() {
 type PropsCuaderno = { c: ResumenCuaderno; abriendo: boolean; deshabilitado: boolean; onEntrar: () => void };
 
 /** Sin ícono elegido: libro (adivinar por el nombre confunde, p. ej. "María" → mar) */
-const iconoCuaderno = (c: ResumenCuaderno) => (c.icono ? resolverIcono(c.icono, c.nombre, 'book-open') : c.tipo === 'negocio' ? Store : BookOpen);
+const iconoCuaderno = (c: ResumenCuaderno) => resolverIcono(c.icono, c.nombre, c.tipo === 'negocio' ? 'store' : 'book-open');
 const deQuien = (c: ResumenCuaderno) => (c.permiso === 'propietario' ? 'Tuyo' : `Compartido · ${PERMISOS[c.permiso].titulo}`);
 const cuantos = (c: ResumenCuaderno) => (c.personas.length === 1 ? 'Solo tú' : `${c.personas.length} personas`);
 

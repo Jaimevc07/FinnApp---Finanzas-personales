@@ -13,6 +13,7 @@ import {
   type Actividad, type Categoria, type Config, type DatosRubro, type Estado, type ItemLista, type Lista, type Meta,
   type Miembro, type ModoRestablecer, type Movimiento, type Periodo, type Rubro, type TipoActividad,
 } from '../tipos';
+import { iconoValido } from '../icono-valido';
 
 type Fila = Record<string, unknown>;
 const texto = (v: unknown, max = 160) => String(v ?? '').trim().slice(0, max);
@@ -27,7 +28,8 @@ const diasCobroDe = (v: unknown) => (v === 'lun-vie' || v === 'lun-sab' ? v : 't
 const porDiaDe = (v: unknown) => { const n = Number(v); return v !== null && v !== '' && n > 0 ? n : null; };
 const montoONulo = (v: unknown) => (v === null || v === undefined || v === '' ? null : Math.max(0, Number(v) || 0));
 /** Clave de ícono (p. ej. "piggy-bank"); cualquier otra cosa queda en nulo = automático. */
-const icono = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : null);
+/** Clave del catálogo o emoji elegido (lib/icono-valido.ts) */
+const icono = iconoValido;
 const siguienteOrden = async (tabla: string) => (await una<{ m: number }>(`SELECT COALESCE(MAX(orden), -1) + 1 AS m FROM ${tabla}`))!.m;
 const UPSERT_VALOR = 'ON CONFLICT (rubro_id, periodo_id) DO UPDATE SET valor = excluded.valor, auto = excluded.auto';
 

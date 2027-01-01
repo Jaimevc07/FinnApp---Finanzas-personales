@@ -142,7 +142,7 @@ export function ParaHoy() {
       <ul className="flex flex-col gap-1.5">
         {lista.map(p => {
           const est = estadoPago(p);
-          const comercio = detectarComercio(p.rubro.nombre);
+          const comercio = p.rubro.icono ? null : detectarComercio(p.rubro.nombre);
           const tono = p.ingreso ? 'bg-surface' : (p.faltan ?? 0) < 0 ? 'bg-neg-soft' : p.faltan === 0 ? 'bg-warn-soft' : 'bg-surface';
           return (
             <li key={p.rubro.id} className={cx('flex items-center gap-3 rounded-2xl p-2.5 pl-3', tono)}>

@@ -1,16 +1,17 @@
 'use client';
 // Recordatorio de pagos en Inicio (se cierra cuando quieras y vuelve si otro pago se acerca) y la hoja con el
 // calendario del mes: qué día se paga cada gasto fijo, qué ya se pagó y qué llega de ingresos.
-import { Bell, BellOff, BellRing, CalendarDays, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Bell, BellOff, CalendarDays, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useDatos } from './proveedor';
 import { BotonCircular, BotonPrimario, cx } from './ui/botones';
 import { Vacio } from './ui/estructura';
 import { Hoja } from './ui/hoja';
+import { EmojiApple } from './ui/emoji';
 import { LogoComercio } from './ui/logo-comercio';
 import { detectarComercio } from '@/lib/comercios';
 import { conSigno, copCorto, hoyISO } from '@/lib/formato';
-import { iconoRubro } from '@/lib/iconos';
+import { emojiRubro, iconoRubro } from '@/lib/iconos';
 import { etiquetaMes, mesActual } from '@/lib/meses';
 import { avisoCerrado, cerrarAviso, estadoPago, pagosDelMes, porRecordar, silenciados, silenciar, type PagoDelMes } from '@/lib/pagos';
 
@@ -39,31 +40,40 @@ const TONO = { pos: 'text-pos-text', neg: 'text-neg-text', warn: 'text-warn-text
 
 /** Aviso en Inicio: los pagos que vencen en 5 días o menos, o que ya vencieron sin registrarse. */
 export function AvisoPagos({ onAbrir }: { onAbrir: () => void }) {
+  const { estado } = useDatos();
   const { pendientes } = usePagosHoy();
   const firma = pendientes.map(p => `${p.rubro.id}:${p.fecha}:${Math.sign(p.faltan ?? 0)}`).join('|');
   if (!pendientes.length || avisoCerrado(firma)) return null;
   const vencidos = pendientes.filter(p => (p.faltan ?? 0) < 0).length;
   const total = pendientes.reduce((s, p) => s + p.valor, 0);
   const primero = pendientes[0];
-  const titulo = vencidos
-    ? `${vencidos === 1 ? 'Un pago venció' : `${vencidos} pagos vencieron`} sin registrarse`
-    : pendientes.length === 1 ? `${primero.rubro.nombre}: ${estadoPago(primero).texto.toLowerCase()}` : `${pendientes.length} pagos se acercan`;
-  const detalle = pendientes.slice(0, 2).map(p => `${p.rubro.nombre} · ${estadoPago(p).texto.toLowerCase()}`).join(' · ')
-    + (pendientes.length > 2 ? ` y ${pendientes.length - 2} más` : '');
+  const proximos = pendientes.length - vencidos;
+  // Frase corta con palabras: "1 pago vencido y 2 esta semana", "Internet vence en 2 días", "3 pagos se acercan"
+  const frase = vencidos
+    ? <><b className="font-extrabold">{vencidos === 1 ? '1 pago vencido' : `${vencidos} pagos vencidos`}</b>{proximos > 0 && ` y ${proximos} por venir`}</>
+    : pendientes.length === 1
+      ? <><b className="font-extrabold">{primero.rubro.nombre}</b> {estadoPago(primero).texto.toLowerCase()}</>
+      : <><b className="font-extrabold">{pendientes.length} pagos</b> se acercan</>;
+  const caras = pendientes.slice(0, 3);
   return (
-    <div role="status" className="relative flex items-center gap-1 rounded-[20px] bg-surface shadow-card">
+    <div role="status" className="flex h-[52px] items-center gap-1 rounded-full bg-surface pr-1 shadow-card">
       <button type="button" onClick={onAbrir}
-        className="foco flex min-h-[68px] min-w-0 flex-1 items-center gap-3 rounded-[20px] py-3 pl-3.5 text-left transition active:scale-[0.99]">
-        <span className={cx('grid size-10 shrink-0 place-items-center rounded-full', vencidos ? 'bg-neg-soft text-neg-text' : 'bg-warn-soft text-warn-text')}>
-          <BellRing className="size-5" />
+        aria-label={`${vencidos ? `${vencidos} vencidos. ` : ''}${pendientes.map(p => `${p.rubro.nombre}: ${estadoPago(p).texto}`).join('. ')}. Total ${copCorto(total)}. Abrir el calendario de pagos`}
+        className="foco flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-full pl-4 text-left transition active:scale-[0.99]">
+        {/* Punto de estado: rojo si algo venció, ámbar si solo se acerca (con su halo suave) */}
+        <span aria-hidden className={cx('size-2.5 shrink-0 rounded-full', vencidos ? 'bg-neg shadow-[0_0_0_4px_var(--neg-soft)]' : 'bg-warn shadow-[0_0_0_4px_var(--warn-soft)]')} />
+        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
+          {frase} · <span className="text-neg-text tabular-nums">−{copCorto(total)}</span>
         </span>
-        <span className="min-w-0 flex-1">
-          <span className={cx('block truncate text-[14px] font-bold', vencidos > 0 && 'text-neg-text')}>{titulo}</span>
-          <span className="block truncate text-[12px] text-muted">{pendientes.length === 1 ? `${copCorto(total)} · toca para ver el calendario` : detalle}</span>
+        <span className="flex shrink-0" aria-hidden>
+          {caras.map(p => (
+            <span key={`${p.rubro.id}-${p.fecha}`} className="-ml-2 grid size-[30px] place-items-center rounded-full bg-panel ring-2 ring-surface first:ml-0">
+              <EmojiApple emoji={emojiRubro(p.rubro, estado.categorias.find(c => c.id === p.rubro.categoria_id))} className="size-[18px]" />
+            </span>
+          ))}
         </span>
-        <span className="shrink-0 text-[13px] font-bold whitespace-nowrap tabular-nums text-neg-text">−{copCorto(total)}</span>
       </button>
-      <BotonCircular fantasma etiqueta="Cerrar el aviso" onClick={() => cerrarAviso(firma)} className="mr-1 text-muted [&_svg]:size-[18px]!">
+      <BotonCircular fantasma etiqueta="Cerrar el aviso" onClick={() => cerrarAviso(firma)} className="text-muted [&_svg]:size-4!">
         <X />
       </BotonCircular>
     </div>
@@ -171,7 +181,7 @@ export function HojaCalendarioPagos({ abierta, onCerrar }: { abierta: boolean; o
 function FilaPago({ p, puedeRegistrar, onRegistrar }: { p: PagoDelMes; puedeRegistrar: boolean; onRegistrar: () => void }) {
   const { estado } = useDatos();
   const est = estadoPago(p);
-  const comercio = detectarComercio(p.rubro.nombre);
+  const comercio = p.rubro.icono ? null : detectarComercio(p.rubro.nombre);
   const Icono = iconoRubro(p.rubro, estado.categorias.find(c => c.id === p.rubro.categoria_id));
   return (
     <li className="flex items-center gap-1">

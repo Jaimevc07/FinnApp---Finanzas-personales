@@ -1,7 +1,7 @@
 // Piezas para mostrar dinero y progreso.
 import { ArrowDownLeft, ArrowUpRight, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { conSigno, cop, numero } from '@/lib/formato';
+import { conSigno, cop, cifra } from '@/lib/formato';
 import type { Comercio } from '@/lib/comercios';
 import { LogoComercio } from './logo-comercio';
 import { cx } from './botones';
@@ -22,7 +22,7 @@ export function MontoHeroe({
       >
         {negativo && <span aria-hidden>{'−'}</span>}
         <span className="mr-1 align-top text-[0.6em] leading-[1.25]">$</span>
-        {numero(valor)}
+        {cifra(valor)}
         <span className="sr-only">{negativo ? ' negativo' : ''}</span>
       </p>
       {detalle && <div className="mt-2 text-[13px] text-muted">{detalle}</div>}

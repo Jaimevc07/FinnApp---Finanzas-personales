@@ -7,11 +7,19 @@ const SP = ' ';
 const WJ = '⁠';
 const PESOS = `$${SP}`;
 
+/** Ojito de Inicio: con los valores ocultos, todo monto que pasa por aquí sale como "$ ••••".
+ *  Lo fija el proveedor en cada render (antes que los hijos) y se recuerda en el dispositivo. */
+let oculto = false;
+const TAPADO = '••••';
+export const fijarOculto = (v: boolean) => { oculto = v; };
+export const valoresOcultos = () => oculto;
+
 const fmtCop = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 const fmtDec = (d: number) => new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: d });
 
 /** $ 7.765.770  ·  −$ 45.000 */
 export function cop(v: number): string {
+  if (oculto) return PESOS + TAPADO;
   const n = Math.round(v || 0);
   return (n < 0 ? MENOS + WJ : '') + PESOS + fmtCop.format(Math.abs(n));
 }
@@ -21,8 +29,14 @@ export function numero(v: number): string {
   return fmtCop.format(Math.round(Math.abs(v || 0)));
 }
 
+/** Número para mostrar (héroes y cifras grandes): respeta el ojito. Los campos de texto usan `numero`. */
+export function cifra(v: number): string {
+  return oculto ? TAPADO : numero(v);
+}
+
 /** $9,75 M  ·  $750 mil  ·  $900 */
 export function copCorto(v: number): string {
+  if (oculto) return `$${TAPADO}`;
   const n = Math.abs(v || 0);
   const signo = v < 0 ? MENOS + WJ : '';
   if (n >= 1e6) return `${signo}$${fmtDec(n >= 1e7 ? 1 : 2).format(n / 1e6)}${SP}M`;
@@ -32,11 +46,13 @@ export function copCorto(v: number): string {
 
 /** +$ 120.000 para ingresos, −$ 45.000 para egresos */
 export function conSigno(v: number, tipo: 'ingreso' | 'egreso'): string {
+  if (oculto) return (tipo === 'ingreso' ? '+' : MENOS) + WJ + PESOS + TAPADO;
   return (tipo === 'ingreso' ? '+' : MENOS) + WJ + PESOS + numero(v);
 }
 
 /** Signo según el valor: +$ 1.000 / −$ 1.000 */
 export function delta(v: number): string {
+  if (oculto) return PESOS + TAPADO;
   if (Math.round(v) === 0) return `${PESOS}0`;
   return (v > 0 ? '+' : MENOS) + WJ + PESOS + numero(v);
 }

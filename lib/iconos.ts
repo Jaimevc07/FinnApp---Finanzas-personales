@@ -1,99 +1,115 @@
-// Catálogo de íconos que el usuario puede elegir para categorías, metas, listas, deudas y eventos.
-// Se guarda la clave (nombre de lucide en kebab-case). Si no hay ícono elegido, se sugiere por el nombre.
-import {
-  Apple, Baby, Banknote, Bed, Beef, Beer, Bike, Bitcoin, BookOpen, Bone, Briefcase, Building, Building2, Bus, Cake,
-  Calendar, CalendarDays, Camera, Candy, Car, CarTaxiFront, Carrot, Cat, ChartLine, Church, CircleParking, Clapperboard,
-  ClipboardList, Coffee, Coins, Cookie, CreditCard, Croissant, CupSoda, Dog, Drama, Droplets, Drumstick, Dumbbell, Egg,
-  Film, Fish, Flame, Flower2, Footprints, Fuel, Gamepad2, Gem, Gift, Glasses, Globe, GraduationCap, HandCoins, HandHeart,
-  Handshake, Headphones, Heart, HeartPulse, Hospital, Hotel, House, IceCreamCone, Key, Lamp, Landmark, Laptop, ListChecks,
-  Luggage, Map, Martini, Medal, Milk, Motorbike, Mountain, Music, Package, Paintbrush, PartyPopper, PawPrint, PiggyBank,
-  Pill, Pizza, Plane, Popcorn, Receipt, Salad, Sandwich, Scale, School, Scissors, ShieldCheck, Ship, Shirt, ShoppingBasket,
-  ShoppingCart, Smartphone, Smile, Sofa, Sparkles, SprayCan, Sprout, Star, Stethoscope, Store, Syringe, Tag, Target, Tent,
-  Ticket, TrainFront, TreePalm, TrendingUp, Trophy, Tv, Umbrella, Users, Utensils, Vault, Volleyball, Wallet,
-  WashingMachine, Watch, Wheat, Wifi, Wine, Wrench, Zap, type LucideIcon,
-} from 'lucide-react';
+// Catálogo de íconos que el usuario puede elegir para categorías, rubros, metas, listas, deudas y eventos.
+// Desde 2027-01 todos se dibujan como emoji de iPhone (components/ui/emoji.tsx). Se guarda la clave del catálogo
+// (kebab-case, la de siempre) o el emoji que el usuario escribió. Si no hay ninguno, se sugiere por el nombre.
+import type { LucideIcon } from 'lucide-react';
+import { iconoEmoji } from '@/components/ui/emoji';
+import { esEmoji } from './icono-valido';
 
-export type OpcionIcono = { clave: string; nombre: string; icono: LucideIcon };
+export type OpcionIcono = { clave: string; nombre: string; emoji: string; icono: LucideIcon };
 
-const o = (clave: string, nombre: string, icono: LucideIcon): OpcionIcono => ({ clave, nombre, icono });
+/** El mismo catálogo en emoji: así el ícono que eligió el usuario también manda cuando se muestra como emoji. */
+const EMOJIS: Record<string, string> = {
+  'piggy-bank': '🐷', wallet: '👛', coins: '🪙', banknote: '💵', 'hand-coins': '💸', 'credit-card': '💳', landmark: '🏦',
+  vault: '🔐', 'trending-up': '📈', 'chart-line': '📊', bitcoin: '🪙', receipt: '🧾', target: '🎯', trophy: '🏆', gem: '💎',
+  umbrella: '☂️', 'shield-check': '🛡️', scale: '⚖️', tag: '🏷️', 'calendar-days': '🗓️', sprout: '🌱', package: '📦',
+  house: '🏠', 'building-2': '🏢', key: '🔑', bed: '🛏️', sofa: '🛋️', lamp: '💡', zap: '⚡', droplets: '💧', flame: '🔥',
+  wifi: '🌐', tv: '📺', wrench: '🔧', 'washing-machine': '🧺', 'spray-can': '🧴',
+  'shopping-cart': '🛒', 'shopping-basket': '🧺', utensils: '🍽️', coffee: '☕', pizza: '🍕', salad: '🥗', sandwich: '🥪',
+  beef: '🥩', drumstick: '🍗', fish: '🐟', egg: '🥚', milk: '🥛', wheat: '🌾', carrot: '🥕', apple: '🍎', croissant: '🥐',
+  cake: '🎂', cookie: '🍪', candy: '🍬', 'ice-cream-cone': '🍦', 'cup-soda': '🥤', beer: '🍺', wine: '🍷', martini: '🍸',
+  car: '🚗', motorbike: '🏍️', bike: '🚲', fuel: '⛽', 'circle-parking': '🅿️', 'car-taxi-front': '🚕', bus: '🚌',
+  'train-front': '🚆', plane: '✈️', luggage: '🧳', hotel: '🏨', ship: '🛳️', 'tree-palm': '🌴', mountain: '⛰️', tent: '⛺',
+  globe: '🌎', map: '🗺️', 'heart-pulse': '🩺', stethoscope: '🩺', hospital: '🏥', pill: '💊', syringe: '💉', glasses: '👓',
+  dumbbell: '🏋️', scissors: '✂️', sparkles: '✨', shirt: '👕', footprints: '👟', watch: '⌚', users: '👨‍👩‍👧', baby: '👶',
+  heart: '❤️', 'hand-heart': '🤲', smile: '😊', gift: '🎁', 'party-popper': '🎉', church: '⛪', 'flower-2': '🌸', dog: '🐶',
+  cat: '🐱', 'paw-print': '🐾', bone: '🦴', 'graduation-cap': '🎓', school: '🏫', 'book-open': '📖', briefcase: '💼',
+  handshake: '🤝', store: '🏪', building: '🏢', laptop: '💻', smartphone: '📱', headphones: '🎧', camera: '📷',
+  paintbrush: '🎨', 'list-checks': '📝', 'clipboard-list': '📋', calendar: '📅', 'gamepad-2': '🎮', music: '🎵', film: '🎬',
+  clapperboard: '🎬', popcorn: '🍿', ticket: '🎟️', drama: '🎭', volleyball: '🏐', medal: '🏅', star: '⭐',
+};
+
+const o = (clave: string, nombre: string): OpcionIcono => {
+  const emoji = EMOJIS[clave] ?? '📦';
+  return { clave, nombre, emoji, icono: iconoEmoji(emoji) };
+};
 
 export const GRUPOS_ICONOS: { titulo: string; opciones: OpcionIcono[] }[] = [
   {
     titulo: 'Dinero y metas',
     opciones: [
-      o('piggy-bank', 'Alcancía', PiggyBank), o('wallet', 'Billetera', Wallet), o('coins', 'Monedas', Coins),
-      o('banknote', 'Billete', Banknote), o('hand-coins', 'Préstamo', HandCoins), o('credit-card', 'Tarjeta', CreditCard),
-      o('landmark', 'Banco', Landmark), o('vault', 'Caja fuerte', Vault), o('trending-up', 'Inversión', TrendingUp),
-      o('chart-line', 'Rendimiento', ChartLine), o('bitcoin', 'Cripto', Bitcoin), o('receipt', 'Factura', Receipt),
-      o('target', 'Meta', Target), o('trophy', 'Logro', Trophy), o('gem', 'Lujo', Gem), o('umbrella', 'Emergencias', Umbrella),
-      o('shield-check', 'Seguro', ShieldCheck), o('scale', 'Impuestos', Scale), o('tag', 'Etiqueta', Tag),
-      o('calendar-days', 'Mensual', CalendarDays), o('sprout', 'Crecer', Sprout), o('package', 'Otros', Package),
+      o('piggy-bank', 'Alcancía'), o('wallet', 'Billetera'), o('coins', 'Monedas'),
+      o('banknote', 'Billete'), o('hand-coins', 'Préstamo'), o('credit-card', 'Tarjeta'),
+      o('landmark', 'Banco'), o('vault', 'Caja fuerte'), o('trending-up', 'Inversión'),
+      o('chart-line', 'Rendimiento'), o('bitcoin', 'Cripto'), o('receipt', 'Factura'),
+      o('target', 'Meta'), o('trophy', 'Logro'), o('gem', 'Lujo'), o('umbrella', 'Emergencias'),
+      o('shield-check', 'Seguro'), o('scale', 'Impuestos'), o('tag', 'Etiqueta'),
+      o('calendar-days', 'Mensual'), o('sprout', 'Crecer'), o('package', 'Otros'),
     ],
   },
   {
     titulo: 'Hogar',
     opciones: [
-      o('house', 'Casa', House), o('building-2', 'Apartamento', Building2), o('key', 'Arriendo', Key), o('bed', 'Cama', Bed),
-      o('sofa', 'Muebles', Sofa), o('lamp', 'Decoración', Lamp), o('zap', 'Luz', Zap), o('droplets', 'Agua', Droplets),
-      o('flame', 'Gas', Flame), o('wifi', 'Internet', Wifi), o('tv', 'Televisión', Tv), o('wrench', 'Arreglos', Wrench),
-      o('washing-machine', 'Lavandería', WashingMachine), o('spray-can', 'Aseo', SprayCan),
+      o('house', 'Casa'), o('building-2', 'Apartamento'), o('key', 'Arriendo'), o('bed', 'Cama'),
+      o('sofa', 'Muebles'), o('lamp', 'Decoración'), o('zap', 'Luz'), o('droplets', 'Agua'),
+      o('flame', 'Gas'), o('wifi', 'Internet'), o('tv', 'Televisión'), o('wrench', 'Arreglos'),
+      o('washing-machine', 'Lavandería'), o('spray-can', 'Aseo'),
     ],
   },
   {
     titulo: 'Comida y mercado',
     opciones: [
-      o('shopping-cart', 'Mercado', ShoppingCart), o('shopping-basket', 'Canasta', ShoppingBasket), o('utensils', 'Restaurante', Utensils),
-      o('coffee', 'Café', Coffee), o('pizza', 'Domicilios', Pizza), o('salad', 'Verduras', Salad), o('sandwich', 'Almuerzo', Sandwich),
-      o('beef', 'Carne', Beef), o('drumstick', 'Pollo', Drumstick), o('fish', 'Pescado', Fish), o('egg', 'Huevos', Egg),
-      o('milk', 'Lácteos', Milk), o('wheat', 'Despensa', Wheat), o('carrot', 'Fruver', Carrot), o('apple', 'Frutas', Apple),
-      o('croissant', 'Panadería', Croissant), o('cake', 'Tortas', Cake), o('cookie', 'Mecato', Cookie), o('candy', 'Dulces', Candy),
-      o('ice-cream-cone', 'Helado', IceCreamCone), o('cup-soda', 'Bebidas', CupSoda), o('beer', 'Cerveza', Beer),
-      o('wine', 'Vino', Wine), o('martini', 'Cócteles', Martini),
+      o('shopping-cart', 'Mercado'), o('shopping-basket', 'Canasta'), o('utensils', 'Restaurante'),
+      o('coffee', 'Café'), o('pizza', 'Domicilios'), o('salad', 'Verduras'), o('sandwich', 'Almuerzo'),
+      o('beef', 'Carne'), o('drumstick', 'Pollo'), o('fish', 'Pescado'), o('egg', 'Huevos'),
+      o('milk', 'Lácteos'), o('wheat', 'Despensa'), o('carrot', 'Fruver'), o('apple', 'Frutas'),
+      o('croissant', 'Panadería'), o('cake', 'Tortas'), o('cookie', 'Mecato'), o('candy', 'Dulces'),
+      o('ice-cream-cone', 'Helado'), o('cup-soda', 'Bebidas'), o('beer', 'Cerveza'),
+      o('wine', 'Vino'), o('martini', 'Cócteles'),
     ],
   },
   {
     titulo: 'Transporte y viajes',
     opciones: [
-      o('car', 'Carro', Car), o('motorbike', 'Moto', Motorbike), o('bike', 'Bicicleta', Bike), o('fuel', 'Gasolina', Fuel),
-      o('circle-parking', 'Parqueadero', CircleParking), o('car-taxi-front', 'Taxi', CarTaxiFront), o('bus', 'Bus', Bus),
-      o('train-front', 'Metro', TrainFront), o('plane', 'Avión', Plane), o('luggage', 'Maleta', Luggage), o('hotel', 'Hotel', Hotel),
-      o('ship', 'Crucero', Ship), o('tree-palm', 'Playa', TreePalm), o('mountain', 'Montaña', Mountain), o('tent', 'Camping', Tent),
-      o('globe', 'Exterior', Globe), o('map', 'Paseo', Map),
+      o('car', 'Carro'), o('motorbike', 'Moto'), o('bike', 'Bicicleta'), o('fuel', 'Gasolina'),
+      o('circle-parking', 'Parqueadero'), o('car-taxi-front', 'Taxi'), o('bus', 'Bus'),
+      o('train-front', 'Metro'), o('plane', 'Avión'), o('luggage', 'Maleta'), o('hotel', 'Hotel'),
+      o('ship', 'Crucero'), o('tree-palm', 'Playa'), o('mountain', 'Montaña'), o('tent', 'Camping'),
+      o('globe', 'Exterior'), o('map', 'Paseo'),
     ],
   },
   {
     titulo: 'Salud y cuidado',
     opciones: [
-      o('heart-pulse', 'Salud', HeartPulse), o('stethoscope', 'Médico', Stethoscope), o('hospital', 'Clínica', Hospital),
-      o('pill', 'Droguería', Pill), o('syringe', 'Vacunas', Syringe), o('glasses', 'Óptica', Glasses), o('dumbbell', 'Gimnasio', Dumbbell),
-      o('scissors', 'Peluquería', Scissors), o('sparkles', 'Belleza', Sparkles), o('shirt', 'Ropa', Shirt), o('footprints', 'Zapatos', Footprints),
-      o('watch', 'Accesorios', Watch),
+      o('heart-pulse', 'Salud'), o('stethoscope', 'Médico'), o('hospital', 'Clínica'),
+      o('pill', 'Droguería'), o('syringe', 'Vacunas'), o('glasses', 'Óptica'), o('dumbbell', 'Gimnasio'),
+      o('scissors', 'Peluquería'), o('sparkles', 'Belleza'), o('shirt', 'Ropa'), o('footprints', 'Zapatos'),
+      o('watch', 'Accesorios'),
     ],
   },
   {
     titulo: 'Familia y mascotas',
     opciones: [
-      o('users', 'Familia', Users), o('baby', 'Bebé', Baby), o('heart', 'Pareja', Heart), o('hand-heart', 'Donaciones', HandHeart),
-      o('smile', 'Niños', Smile), o('gift', 'Regalos', Gift), o('party-popper', 'Celebración', PartyPopper), o('church', 'Boda', Church),
-      o('flower-2', 'Flores', Flower2), o('dog', 'Perro', Dog), o('cat', 'Gato', Cat), o('paw-print', 'Mascotas', PawPrint), o('bone', 'Veterinaria', Bone),
+      o('users', 'Familia'), o('baby', 'Bebé'), o('heart', 'Pareja'), o('hand-heart', 'Donaciones'),
+      o('smile', 'Niños'), o('gift', 'Regalos'), o('party-popper', 'Celebración'), o('church', 'Boda'),
+      o('flower-2', 'Flores'), o('dog', 'Perro'), o('cat', 'Gato'), o('paw-print', 'Mascotas'), o('bone', 'Veterinaria'),
     ],
   },
   {
     titulo: 'Estudio y trabajo',
     opciones: [
-      o('graduation-cap', 'Estudios', GraduationCap), o('school', 'Colegio', School), o('book-open', 'Libros', BookOpen),
-      o('briefcase', 'Sueldo', Briefcase), o('handshake', 'Negocio', Handshake), o('store', 'Emprendimiento', Store),
-      o('building', 'Oficina', Building), o('laptop', 'Computador', Laptop), o('smartphone', 'Celular', Smartphone),
-      o('headphones', 'Audífonos', Headphones), o('camera', 'Cámara', Camera), o('paintbrush', 'Arte', Paintbrush),
-      o('list-checks', 'Lista', ListChecks), o('clipboard-list', 'Pendientes', ClipboardList), o('calendar', 'Agenda', Calendar),
+      o('graduation-cap', 'Estudios'), o('school', 'Colegio'), o('book-open', 'Libros'),
+      o('briefcase', 'Sueldo'), o('handshake', 'Negocio'), o('store', 'Emprendimiento'),
+      o('building', 'Oficina'), o('laptop', 'Computador'), o('smartphone', 'Celular'),
+      o('headphones', 'Audífonos'), o('camera', 'Cámara'), o('paintbrush', 'Arte'),
+      o('list-checks', 'Lista'), o('clipboard-list', 'Pendientes'), o('calendar', 'Agenda'),
     ],
   },
   {
     titulo: 'Ocio',
     opciones: [
-      o('gamepad-2', 'Videojuegos', Gamepad2), o('music', 'Música', Music), o('film', 'Películas', Film), o('clapperboard', 'Streaming', Clapperboard),
-      o('popcorn', 'Cine', Popcorn), o('ticket', 'Entradas', Ticket), o('drama', 'Teatro', Drama), o('volleyball', 'Deporte', Volleyball),
-      o('medal', 'Competencia', Medal), o('star', 'Favorito', Star),
+      o('gamepad-2', 'Videojuegos'), o('music', 'Música'), o('film', 'Películas'), o('clapperboard', 'Streaming'),
+      o('popcorn', 'Cine'), o('ticket', 'Entradas'), o('drama', 'Teatro'), o('volleyball', 'Deporte'),
+      o('medal', 'Competencia'), o('star', 'Favorito'),
     ],
   },
 ];
@@ -198,14 +214,48 @@ export function sugerirIcono(nombre: string): string | null {
   return null;
 }
 
-/** Ícono a mostrar: el elegido; si no, el del nombre exacto; si no, uno sugerido por palabras; si no, el de respaldo. */
-export function claveIcono(elegido: string | null | undefined, nombre: string, respaldo: string): string {
-  if (elegido && POR_CLAVE[elegido]) return elegido;
-  return POR_NOMBRE[nombre] ?? sugerirIcono(nombre) ?? respaldo;
+/** Nombres que piden un emoji más preciso que el ícono del catálogo (marcas y servicios comunes). */
+const EMOJI_POR_NOMBRE: [RegExp, string][] = [
+  [/icloud|google one|dropbox|nube/, '☁️'],
+  [/tigo|claro|movistar|\bwom\b|celular|plan de datos|tel[eé]fono/, '📱'],
+  [/netflix|youtube|disney|prime video|hbo|\bmax\b/, '📺'],
+  [/spotify|deezer|apple music/, '🎧'],
+  [/arriendo|alquiler|\bcasa\b|vivienda/, '🏠'],
+  [/\bluz\b|energ[ií]a/, '💡'],
+  [/sueldo|salario|n[oó]mina/, '💰'],
+  [/\bprima/, '🎁'],
+  [/cr[eé]dito|pr[eé]stamo|\bcuota\b/, '💸'],
+  [/tarjeta|\btc\b/, '💳'],
+];
+
+/** Emoji sugerido solo por el nombre (también para los comercios sin ícono propio). */
+export function emojiPorNombre(nombre: string): string | null {
+  const n = nombre.toLowerCase();
+  for (const [re, emoji] of EMOJI_POR_NOMBRE) if (re.test(n)) return emoji;
+  const clave = sugerirIcono(nombre);
+  return clave ? EMOJIS[clave] ?? null : null;
 }
 
+/** ¿Lo guardado es un ícono que se puede mostrar? (clave del catálogo o emoji escrito por el usuario) */
+const valido = (v: string | null | undefined): v is string => !!v && (!!POR_CLAVE[v] || esEmoji(v));
+
+/** Emoji de una clave del catálogo, o el emoji mismo si lo escribió el usuario. */
+export const emojiDe = (claveOEmoji: string): string => EMOJIS[claveOEmoji] ?? (esEmoji(claveOEmoji) ? claveOEmoji : '📦');
+
+/** Ícono a mostrar (clave o emoji): el elegido; si no, el del nombre exacto; si no, uno sugerido por palabras; si no, el de respaldo. */
+export function claveIcono(elegido: string | null | undefined, nombre: string, respaldo: string): string {
+  if (valido(elegido)) return elegido;
+  if (POR_NOMBRE[nombre]) return POR_NOMBRE[nombre];
+  const n = nombre.toLowerCase();
+  for (const [re, emoji] of EMOJI_POR_NOMBRE) if (re.test(n)) return emoji;
+  return sugerirIcono(nombre) ?? respaldo;
+}
+
+/** Nombre legible de lo que se muestra ("Arriendo", o el emoji si lo escribió el usuario). */
+export const nombreIcono = (claveOEmoji: string): string => POR_CLAVE[claveOEmoji]?.nombre ?? claveOEmoji;
+
 export function resolverIcono(elegido: string | null | undefined, nombre: string, respaldo: string): LucideIcon {
-  return POR_CLAVE[claveIcono(elegido, nombre, respaldo)]?.icono ?? Package;
+  return iconoEmoji(emojiDe(claveIcono(elegido, nombre, respaldo)));
 }
 
 type ConIcono = { icono: string | null; nombre: string };
@@ -214,12 +264,15 @@ export const iconoCategoria = (c: ConIcono) => resolverIcono(c.icono, c.nombre, 
 export const iconoMeta = (m: ConIcono) => resolverIcono(m.icono, m.nombre, 'target');
 export const iconoLista = (l: ConIcono) => resolverIcono(l.icono, l.nombre, 'list-checks');
 
-/** Deudas, viajes y eventos: el ícono del rubro, o el de su categoría. */
+/** Emoji de un rubro: el elegido; si no, uno por su nombre; si no, el de su categoría. */
+export function emojiRubro(r: ConIcono, categoria?: ConIcono): string {
+  if (valido(r.icono)) return emojiDe(r.icono);
+  return emojiPorNombre(r.nombre) ?? (categoria ? emojiDe(claveIcono(categoria.icono, categoria.nombre, 'package')) : '📦');
+}
+
+/** Deudas, viajes, eventos y rubros del presupuesto: el emoji del rubro, o el de su categoría. */
 export function iconoRubro(r: ConIcono, categoria?: ConIcono): LucideIcon {
-  if (r.icono && POR_CLAVE[r.icono]) return POR_CLAVE[r.icono].icono;
-  const sugerido = sugerirIcono(r.nombre);
-  if (sugerido) return POR_CLAVE[sugerido].icono;
-  return categoria ? iconoCategoria(categoria) : Package;
+  return iconoEmoji(emojiRubro(r, categoria));
 }
 
 /** Ícono de una categoría por su nombre (movimientos y productos de las listas). */

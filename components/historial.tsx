@@ -12,7 +12,7 @@ import { LogoComercio } from './ui/logo-comercio';
 import { pagoDeMovimiento } from '@/lib/calculos';
 import { comercioDeMovimiento } from '@/lib/comercios';
 import { conSigno, cop, copCorto, fechaCorta, fechaLarga } from '@/lib/formato';
-import { iconoDe } from '@/lib/iconos';
+import { iconoDe, iconoRubro } from '@/lib/iconos';
 import { etiquetaMes } from '@/lib/meses';
 import { iniciales, miembroDe, quienFue } from '@/lib/miembros';
 import { etiquetaMedio, type Movimiento } from '@/lib/tipos';
@@ -159,8 +159,10 @@ export function HistorialMovimientos({ movs }: { movs: Movimiento[] }) {
 export function FilaHistorial({ m, onClick, conFecha }: { m: Movimiento; onClick: () => void; /** En listas sin días (Inicio): la fecha va en el detalle */ conFecha?: boolean }) {
   const { estado, esNegocio } = useDatos();
   const ingreso = m.tipo === 'ingreso';
-  const comercio = comercioDeMovimiento(m);
-  const Icono = ingreso ? null : iconoDe(m.categoria, estado.categorias);
+  // El emoji del rubro (el que eligió el usuario gana sobre el del comercio); si no hay rubro, el de la categoría
+  const rubro = m.rubro_id != null ? estado.rubros.find(r => r.id === m.rubro_id) : undefined;
+  const comercio = rubro?.icono ? null : comercioDeMovimiento(m);
+  const Icono = rubro ? iconoRubro(rubro, estado.categorias.find(c => c.id === rubro.categoria_id)) : iconoDe(m.categoria, estado.categorias);
   const quien = miembroDe(estado, m.creado_por);
   const tarjeta = estado.rubros.find(r => r.id === m.tarjeta_id)?.nombre;
   const Medio = ICONO_MEDIO[m.medio] ?? Wallet;
@@ -174,9 +176,9 @@ export function FilaHistorial({ m, onClick, conFecha }: { m: Movimiento; onClick
         className="foco -mx-1 flex min-h-[62px] w-[calc(100%+0.5rem)] items-center gap-3 rounded-xl px-1 py-2.5 text-left transition hover:bg-surface-2">
         <span className="relative shrink-0">
           {/* Logo redondo del comercio, o el ícono en un círculo blanco (sin color de categoría: el color es solo del logo) */}
-          {comercio ? <LogoComercio comercio={comercio} className="size-[42px]! rounded-full!" /> : (
+          {comercio ? <LogoComercio comercio={comercio} className="size-[42px]! rounded-full! bg-panel! shadow-card" /> : (
             <span className={cx('grid size-[42px] place-items-center rounded-full bg-panel shadow-card', ingreso ? 'text-pos-text' : 'text-ink-2')}>
-              {Icono ? <Icono className="size-[19px]" strokeWidth={1.9} /> : <ArrowDownLeft className="size-[19px]" strokeWidth={2.2} />}
+              {Icono ? <Icono className="size-[22px]" /> : <ArrowDownLeft className="size-[19px]" strokeWidth={2.2} />}
             </span>
           )}
           {quien && (

@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Info, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { numero } from '@/lib/formato';
+import { cifra } from '@/lib/formato';
 import type { ColorCategoria } from '@/lib/colores';
 import { cx } from './botones';
 
@@ -29,7 +29,7 @@ export function CifraHeroe({ valor, de, negativo, className, etiqueta, sinMoneda
       <span className={cx('whitespace-nowrap font-semibold leading-[1.02] tracking-[-0.045em]', compacta ? 'text-[clamp(36px,11vw,48px)] lg:text-[48px]' : 'text-[clamp(42px,14vw,60px)] lg:text-[60px]', neg ? 'text-neg-text' : 'text-ink')}>
         {neg && <span aria-hidden>−</span>}
         {!sinMoneda && <span className="relative top-[0.32em] mr-[3px] align-top text-[0.42em] tracking-normal">$</span>}
-        {numero(valor)}
+        {cifra(valor)}
       </span>
       {de && <span className="text-[17px] font-semibold tracking-tight text-muted lg:text-[19px]">{de}</span>}
     </p>

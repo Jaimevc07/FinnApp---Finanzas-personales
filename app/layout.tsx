@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import { RegistrarSW } from '@/components/registrar-sw';
 import { SesionDesdeEnlace } from '@/components/sesion-desde-enlace';
 import './globals.css';
 import { scriptTono } from '@/lib/tono';
 
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
+// Tipografía de toda la app: Geist (desde 2027-01; antes Manrope)
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: 'FinnApp · Finanzas personales y negocios', template: '%s · FinnApp' },
@@ -31,7 +32,7 @@ const temaInicial = `try{var t=localStorage.getItem('fh-tema'),r=document.docume
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-CO" className={manrope.variable} suppressHydrationWarning>
+    <html lang="es-CO" className={geist.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaInicial + scriptTono }} />
       </head>

@@ -10,10 +10,12 @@ import { contrasenaDe, nombreDe } from './miembros';
 import { extenderPlanIndefinido, guardarConfig, leerEstado, registrar } from './repo';
 import { cobroDe, esMes, etiquetaMes, mesActual, mesSiguiente } from '../meses';
 import { comoMiembro, ErrorAcceso, exigirPermiso, olvidarMiembros, quien, type CuadernoActual, type Quien } from './sesion';
+import { iconoValido } from '../icono-valido';
 
 type Fila = Record<string, unknown>;
 const PERMISO_TEXTO: Record<Permiso, string> = { propietario: 'propietario', editor: 'puede editar', lector: 'solo ver' };
-const icono = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : null);
+/** Clave del catálogo o emoji elegido (lib/icono-valido.ts) */
+const icono = iconoValido;
 const nombreCuaderno = (v: unknown) => {
   const n = String(v ?? '').trim().slice(0, 60);
   if (!n) throw new Error('Escribe el nombre del cuaderno');

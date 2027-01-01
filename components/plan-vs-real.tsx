@@ -6,7 +6,7 @@ import { useDatos } from './proveedor';
 import { cx } from './ui/botones';
 import { Insignia } from './ui/datos';
 import { esFlexible, planVsReal, type ItemPlanReal, type PlanVsReal } from '@/lib/calculos';
-import { cop, fechaCorta, numero } from '@/lib/formato';
+import { cop, fechaCorta, cifra } from '@/lib/formato';
 
 type Resultado = ReturnType<typeof planVsReal>;
 
@@ -97,7 +97,7 @@ export function GastadoVsPresupuesto({ mes, plan, gastado, caja }: { mes: string
     <div className="w-full text-center" role="group" aria-label={`Gastado en ${mes}: ${cop(gastado)} de ${cop(plan)} presupuestados`}>
       <p className="text-[13px] font-medium text-muted">Gastado en {mes}</p>
       <p className="mt-1 text-[40px] font-bold leading-none tracking-tight lg:text-[48px]">
-        <span className="mr-1 align-top text-[0.6em] leading-[1.25]">$</span>{numero(gastado)}
+        <span className="mr-1 align-top text-[0.6em] leading-[1.25]">$</span>{cifra(gastado)}
       </p>
       <p className="mt-2 text-[13px] text-muted">de <b className="font-semibold text-ink">{cop(plan)}</b> presupuestado</p>
       <div className="mx-auto mt-3 flex h-2 max-w-[300px] gap-0.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>

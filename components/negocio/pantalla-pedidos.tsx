@@ -12,7 +12,7 @@ import { BotonCircular, BotonPrimario, cx } from '@/components/ui/botones';
 import { EncabezadoPantalla, Esqueleto, Tarjeta, Vacio } from '@/components/ui/estructura';
 import { AccionesHeroe, BarraDato, BotonHeroe, ChipDato, CifraHeroe, EtiquetaHeroe, FilaChips, TarjetaDato, partirMonto } from '@/components/ui/heroe';
 import { Segmentado } from '@/components/ui/segmentado';
-import { cop, copCorto, fechaLarga, numero } from '@/lib/formato';
+import { cop, copCorto, fechaLarga, cifra } from '@/lib/formato';
 import { cuando, iniciales, miembroDe, primerNombre } from '@/lib/miembros';
 import { estadoPedido, porCobrar, resumenItems, totalPedido } from '@/lib/pedidos';
 import { etiquetaMedio, type Pedido, type RespuestaPedidos } from '@/lib/tipos';
@@ -86,7 +86,7 @@ export function PantallaPedidos() {
         {/* Lo vendido hoy */}
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
           <section className="relative flex flex-col gap-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:shadow-card"
-            aria-label={`Vendido hoy: ${numero(cobradoHoy)} pesos. ${activosHoy.length} pedidos hoy y ${numero(totalPorCobrar)} pesos por cobrar`}>
+            aria-label={`Vendido hoy: ${cifra(cobradoHoy)} pesos. ${activosHoy.length} pedidos hoy y ${cifra(totalPorCobrar)} pesos por cobrar`}>
             <div className="flex flex-col gap-3">
               <EtiquetaHeroe icono={Store}>Vendido hoy</EtiquetaHeroe>
               {pedidos ? <CifraHeroe valor={cobradoHoy} /> : <Esqueleto className="h-[58px] w-2/3" />}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fijos del mes · 5 propuestas de lista estilo iPhone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --panel: #fff; --line: #e7e7ea; --hair: rgb(60 60 67 / .18);
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --faint: #a1a1a8; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --neg: #dc2f34; --neg-text: #c4262b;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #1c1c1e; --surface-2: #2c2c2e; --panel: #0b0b0c; --line: #26262a; --hair: rgb(84 84 88 / .6);
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --faint: #6b6b72; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --neg: #ff5c61; --neg-text: #ff6b70;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .06);
+  }
+  body { font-family: Geist, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1600px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 900px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 370px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 78px; }
+  .tel { border-radius: 40px; padding: 18px 16px 22px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); overflow: hidden; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mut { color: var(--muted); } .pos { color: var(--pos-text); } .neg { color: var(--neg-text); }
+  svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .titulo { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0 4px 14px; }
+  .em { display: block; }
+  .chev { color: var(--faint); width: 13px; height: 13px; }
+
+  /* Cabecera de grupo común (iOS: texto de nota en mayúsculas, gris) */
+  .gcab { display: flex; justify-content: space-between; align-items: baseline; padding: 0 16px 7px; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .gcab b { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .gpie { padding: 7px 16px 0; font-size: 12px; color: var(--muted); }
+  .grupo + .grupo { margin-top: 24px; }
+
+  /* A · Ajustes de iPhone */
+  .A .lista { background: var(--surface); border-radius: 16px; overflow: hidden; }
+  .A .f { display: flex; align-items: center; gap: 12px; padding-left: 14px; min-height: 52px; }
+  .A .f .em { width: 22px; height: 22px; }
+  .A .f .cuerpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 11px 14px 11px 0; align-self: stretch; }
+  .A .f + .f .cuerpo { box-shadow: inset 0 .5px 0 var(--hair); }
+  .A .tx { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .A .v { font-size: 15px; color: var(--muted); font-weight: 500; }
+
+  /* B · Tile pequeño como Ajustes, con subtítulo */
+  .B .lista { background: var(--surface); border-radius: 18px; overflow: hidden; }
+  .B .f { display: flex; align-items: center; gap: 12px; padding-left: 14px; min-height: 60px; }
+  .B .tile { width: 30px; height: 30px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; flex-shrink: 0; }
+  .B .tile .em { width: 18px; height: 18px; }
+  .B .cuerpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px 10px 0; align-self: stretch; }
+  .B .f + .f .cuerpo { box-shadow: inset 0 .5px 0 var(--hair); }
+  .B .tx { flex: 1; min-width: 0; }
+  .B .tx b { display: block; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .B .tx small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .B .tx small .ok { color: var(--pos-text); font-weight: 600; }
+  .B .v { font-size: 15px; font-weight: 600; }
+
+  /* C · Tarjetas separadas (pila con huecos) */
+  .C .pila { display: flex; flex-direction: column; gap: 6px; }
+  .C .f { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border-radius: 14px; }
+  .C .pila .f:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+  .C .pila .f:last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+  .C .em { width: 20px; height: 20px; opacity: .9; }
+  .C .tx { flex: 1; min-width: 0; }
+  .C .tx b { display: block; font-size: 15px; font-weight: 500; }
+  .C .tx small { display: block; font-size: 12.5px; color: var(--muted); }
+  .C .v { font-size: 15px; font-weight: 600; }
+
+  /* D · Lista plana sin fondo (iOS "plain") */
+  .D .f { display: flex; align-items: center; gap: 14px; min-height: 58px; padding-left: 4px; }
+  .D .em { width: 20px; height: 20px; filter: saturate(.55); opacity: .85; }
+  .D .cuerpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 4px 10px 0; align-self: stretch; box-shadow: inset 0 -.5px 0 var(--hair); }
+  .D .f:last-child .cuerpo { box-shadow: none; }
+  .D .tx { flex: 1; min-width: 0; }
+  .D .tx b { display: block; font-size: 15px; font-weight: 500; }
+  .D .tx small { display: block; font-size: 12.5px; color: var(--muted); }
+  .D .v { font-size: 15px; font-weight: 600; }
+  .D .gcab { padding: 0 4px 4px; }
+
+  /* E · Emojis en gris, se colorean al estar pagados */
+  .E .lista { background: var(--surface); border-radius: 18px; overflow: hidden; }
+  .E .f { display: flex; align-items: center; gap: 12px; padding-left: 16px; min-height: 58px; }
+  .E .em { width: 20px; height: 20px; filter: grayscale(1); opacity: .55; }
+  .E .f.pagado .em { filter: none; opacity: 1; }
+  .E .cuerpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 0; align-self: stretch; }
+  .E .f + .f .cuerpo { box-shadow: inset 0 .5px 0 var(--hair); }
+  .E .tx { flex: 1; min-width: 0; }
+  .E .tx b { display: block; font-size: 15px; font-weight: 500; }
+  .E .tx small { display: block; font-size: 12.5px; color: var(--muted); }
+  .E .v { font-size: 15px; font-weight: 600; text-align: right; }
+  .E .v small { display: block; font-size: 11.5px; font-weight: 600; color: var(--pos-text); }
+  .E .f.pagado .v span { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Fijos del mes · lista estilo iPhone · 5 propuestas</h1>
+  <p class="intro">Todas usan la separación de iPhone: <b>hilo de 0,5 px que empieza donde empieza el texto</b> (no debajo del emoji) y grupos con
+    cabecera en mayúsculas grises. Los emojis bajan de 44 px en círculo blanco a 18–22 px. Cambia entre claro y oscuro: en oscuro se ve aún más "iOS".</p>
+  <div class="barra"><button onclick="document.body.classList.toggle('oscuro')">Cambiar claro / oscuro</button></div>
+  <div class="cols" id="cols"></div>
+</div>
+
+<script>
+  const E = c => `<img class="em" src="https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/${c}.png" alt="">`;
+  const CH = `<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>`;
+  const OK = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;display:inline;vertical-align:-1px"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const sale = [
+    ['1f393', 'Maestría', 'Vivienda y Educación · Día 10', '−$1.800.000', false],
+    ['1f3e0', 'Arriendo / Casa', 'Vivienda y Educación · Día 5', '−$700.000', false],
+    ['1f4b8', 'Cuota Crédito Libre Inversión', 'Obligaciones Fijas', '−$260.000', false],
+    ['1f310', 'Internet Familia', 'Vivienda y Educación', '−$120.000', true],
+    ['1f4f1', 'Tigo María', 'Vivienda y Educación', '−$120.000', true],
+  ];
+  const entra = [
+    ['1f4b0', 'Sueldo María', 'Ingresos Fijos · Día 30', '+$3.600.000', false],
+    ['1f4b0', 'Sueldo Jaime', 'Ingresos Fijos · Día 30', '+$2.700.000', false],
+  ];
+  const sub = (x) => x[4] ? `<span class="ok">${OK} Pagado</span> · ${x[2]}` : x[2];
+  const val = (x) => `<span class="v num ${x[3].startsWith('+') ? 'pos' : ''}">${x[3]}</span>`;
+  const cab = (t, n, total, pos) => `<div class="gcab"><span>${t} · ${n}</span><b class="num ${pos ? 'pos' : ''}">${total}</b></div>`;
+
+  const P = [
+    { k: 'A', t: 'A · Ajustes de iPhone', d: 'Lo más fiel a iOS: filas de 52 px, una sola línea (nombre a la izquierda, monto en gris a la derecha) y chevron. Emoji suelto de 22 px. Radio 16 px. Muy limpio, pero sin la categoría ni el "Pagado" (se ven al tocar).',
+      fila: x => `<div class="f">${E(x[0])}<div class="cuerpo"><span class="tx">${x[1]}</span><span class="v num">${x[3]}</span>${CH}</div></div>` },
+    { k: 'B', t: 'B · Tile pequeño con subtítulo', d: 'Como las filas de Ajustes con ícono: el emoji en un cuadrito de 30 px (radio 8, como los íconos de iOS), nombre y debajo la categoría o "✓ Pagado". Hilo desde el texto. El monto en negro. Es la más cercana a lo que tienes, pero con aire iPhone.',
+      fila: x => `<div class="f"><span class="tile">${E(x[0])}</span><div class="cuerpo"><span class="tx"><b>${x[1]}</b><small>${sub(x)}</small></span>${val(x)}</div></div>` },
+    { k: 'C', t: 'C · Tarjetas separadas', d: 'Cada gasto es su propia tarjetita con 6 px de aire entre ellas, y la primera y la última con esquinas más redondas (como las notificaciones apiladas de iOS). Emoji suelto de 20 px.',
+      fila: x => `<div class="f">${E(x[0])}<span class="tx"><b>${x[1]}</b><small>${sub(x).replace('class="ok"','class="ok pos"')}</small></span>${val(x)}</div>`, pila: true },
+    { k: 'D', t: 'D · Lista plana, sin fondo', d: 'Sin tarjeta: las filas van sobre el fondo de la app con el hilo de iOS entre ellas (como Contactos o Música). Emojis algo desaturados para que no compitan con los montos. Muy liviana.',
+      fila: x => `<div class="f">${E(x[0])}<div class="cuerpo"><span class="tx"><b>${x[1]}</b><small>${sub(x).replace('class="ok"','class="ok pos"')}</small></span>${val(x)}</div></div>`, plana: true },
+    { k: 'E', t: 'E · Emojis en gris que se colorean al pagar', d: 'Igual que B pero sin cuadrito y con el emoji en gris suave; cuando el gasto ya se pagó, el emoji toma color, el monto se tacha en gris y dice "✓ Pagado". De un vistazo se ve qué falta.',
+      fila: x => `<div class="f ${x[4] ? 'pagado' : ''}">${E(x[0])}<div class="cuerpo"><span class="tx"><b>${x[1]}</b><small>${x[2]}</small></span><span class="v num ${x[3].startsWith('+') ? 'pos' : ''}"><span>${x[3]}</span>${x[4] ? '<small>✓ Pagado</small>' : ''}</span></div></div>` },
+  ];
+
+  document.getElementById('cols').innerHTML = P.map(p => {
+    const envolver = (filas) => p.pila ? `<div class="pila">${filas}</div>` : p.plana ? filas : `<div class="lista">${filas}</div>`;
+    return `<div class="col"><h2>${p.t}</h2><p>${p.d}</p><div class="tel ${p.k}">
+      <div class="titulo">Fijos del mes</div>
+      <div class="grupo">${cab('↗ Salen cada mes', 12, '−$3.214.000')}${envolver(sale.map(p.fila).join(''))}<div class="gpie">Ver 7 más</div></div>
+      <div class="grupo">${cab('↙ Entran cada mes', 2, '+$6.300.000', true)}${envolver(entra.map(p.fila).join(''))}</div>
+    </div></div>`;
+  }).join('');
+</script>
+</body>
+</html>

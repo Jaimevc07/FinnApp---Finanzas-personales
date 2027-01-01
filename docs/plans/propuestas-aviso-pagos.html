@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inicio · 5 propuestas para el aviso de pagos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff; --surface: #f4f4f5; --surface-2: #e9e9ec; --surface-3: #dcdce0; --panel: #fff; --line: #e7e7ea;
+    --ink: #0a0a0b; --ink-2: #3a3a3f; --muted: #6b6b72; --on-ink: #fff;
+    --pos: #0e9f4e; --pos-text: #0b7a3b; --pos-soft: #e3f6ea; --neg: #dc2f34; --neg-text: #c4262b; --neg-soft: #fde8e8;
+    --warn: #e5a100; --warn-text: #8a5a00; --warn-soft: #fff4d6;
+    --sombra: 0 0 0 1px rgb(10 10 11 / .04), 0 1px 2px rgb(10 10 11 / .06), 0 6px 16px -8px rgb(10 10 11 / .12);
+  }
+  .oscuro {
+    --bg: #000; --surface: #141416; --surface-2: #1f1f22; --surface-3: #2a2a2e; --panel: #0b0b0c; --line: #26262a;
+    --ink: #f5f5f5; --ink-2: #d4d4d8; --muted: #9b9aa1; --on-ink: #0a0a0b;
+    --pos: #2bc46b; --pos-text: #34d27a; --pos-soft: #0f2418; --neg: #ff5c61; --neg-text: #ff6b70; --neg-soft: #2e1213;
+    --warn: #f5b82e; --warn-text: #f5b82e; --warn-soft: #2b220c;
+    --sombra: inset 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -8px rgb(0 0 0 / .8);
+  }
+  body { font-family: Manrope, system-ui, sans-serif; background: #d9d9dc; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
+  body.oscuro { background: #26262a; color: #f5f5f5; }
+  .pagina { max-width: 1500px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; }
+  .intro { opacity: .75; margin-top: 6px; max-width: 860px; line-height: 1.5; font-size: 14px; }
+  .barra { margin: 20px 0 28px; }
+  .barra button { font: inherit; font-weight: 700; font-size: 13px; border: 0; padding: 10px 16px; border-radius: 999px; cursor: pointer; background: #0a0a0b; color: #fff; }
+  body.oscuro .barra button { background: #f5f5f5; color: #0a0a0b; }
+  .cols { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { width: 370px; }
+  .col > h2 { font-size: 17px; margin-bottom: 4px; }
+  .col > p { font-size: 13px; opacity: .75; margin-bottom: 14px; line-height: 1.45; min-height: 74px; }
+  .tel { border-radius: 40px; padding: 14px 16px 22px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); overflow: hidden; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mut { color: var(--muted); } .pos { color: var(--pos-text); } .neg { color: var(--neg-text); }
+  .em { width: 22px; height: 22px; display: block; }
+  .em.g { width: 26px; height: 26px; }
+
+  /* Lo que ya quedó: encabezado + resumen sin tarjeta */
+  .enc { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 10px; }
+  .enc .yo { display: flex; align-items: center; gap: 10px; }
+  .av { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .enc small { display: block; font-size: 11px; color: var(--muted); }
+  .enc b { font-size: 15px; font-weight: 600; }
+  .enc .ics { display: flex; color: var(--ink); }
+  .enc .ics span { width: 36px; height: 36px; display: grid; place-items: center; position: relative; }
+  .enc .ics i { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--neg); box-shadow: 0 0 0 2px var(--bg); }
+  .chipmes { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--surface); box-shadow: var(--sombra); }
+  .chipmes svg { width: 14px; height: 14px; }
+  .chipmes small { font-weight: 500; color: var(--muted); }
+  .res { padding: 16px 4px 0; }
+  .res .et { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .monto { font-size: 52px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; margin-top: 2px; }
+  .monto sup { font-size: .42em; vertical-align: top; position: relative; top: .32em; margin-right: 3px; letter-spacing: 0; }
+  .pista { height: 6px; border-radius: 99px; background: var(--surface-2); margin-top: 14px; overflow: hidden; }
+  .pista b { display: block; height: 100%; width: 63%; background: var(--ink); border-radius: 99px; }
+  .pie { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .pie b { font-weight: 700; }
+  .zona { margin-top: 22px; }
+  .resto { margin-top: 18px; opacity: .45; }
+  .resto .t { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .resto .ph { height: 64px; border-radius: 22px; background: var(--surface); }
+
+  .x { width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; flex-shrink: 0; }
+  .x svg { width: 16px; height: 16px; }
+  .micro { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--ink); color: var(--on-ink); border: 0; font-family: inherit; }
+  .btn.suave { background: var(--surface-2); color: var(--ink); }
+
+  /* A · Lista de próximos pagos */
+  .a { background: var(--surface); border-radius: 22px; box-shadow: var(--sombra); overflow: hidden; }
+  .a .cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 4px 16px; }
+  .a .cab b { font-size: 15px; font-weight: 700; }
+  .a .f { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .a .f:first-of-type { border-top: 0; }
+  .a .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; flex-shrink: 0; }
+  .a .tx { flex: 1; min-width: 0; }
+  .a .tx b { display: block; font-size: 14px; font-weight: 600; }
+  .a .tx small { font-size: 12px; font-weight: 600; }
+  .a .v { font-size: 14px; font-weight: 700; }
+  .a .mas { display: block; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); padding: 10px; border-top: 1px solid var(--line); }
+
+  /* B · Franja de una línea */
+  .b { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 6px 0 14px; border-radius: 999px; background: var(--surface); box-shadow: var(--sombra); }
+  .b .pt { width: 10px; height: 10px; border-radius: 50%; background: var(--neg); flex-shrink: 0; box-shadow: 0 0 0 4px var(--neg-soft); }
+  .b .tx { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b .tx b { font-weight: 800; }
+  .b .caras { display: flex; }
+  .b .caras span { width: 30px; height: 30px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; margin-left: -8px; box-shadow: 0 0 0 2px var(--surface); }
+  .b .caras .em { width: 18px; height: 18px; }
+
+  /* C · Mini-tarjetas que se deslizan */
+  .c-cab { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
+  .c-cab b { font-size: 17px; font-weight: 700; }
+  .c-cab span { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .c-fila { display: flex; gap: 10px; overflow: hidden; margin-right: -16px; }
+  .c { width: 148px; flex-shrink: 0; border-radius: 22px; background: var(--surface); box-shadow: var(--sombra); padding: 14px; display: flex; flex-direction: column; }
+  .c .arr { display: flex; justify-content: space-between; align-items: flex-start; }
+  .c .ic { width: 42px; height: 42px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; }
+  .c .eti { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 99px; }
+  .c .eti.rojo { background: var(--neg-soft); color: var(--neg-text); }
+  .c .eti.amb { background: var(--warn-soft); color: var(--warn-text); }
+  .c .eti.gris { background: var(--surface-2); color: var(--ink-2); }
+  .c .n { font-size: 14px; font-weight: 700; margin-top: 12px; }
+  .c .val { font-size: 20px; font-weight: 600; letter-spacing: -.03em; margin-top: 2px; }
+  .c .btn { margin-top: 12px; height: 36px; }
+
+  /* D · Semana en días */
+  .d { background: var(--surface); border-radius: 24px; box-shadow: var(--sombra); padding: 14px 14px 12px; }
+  .d .cab { display: flex; justify-content: space-between; align-items: center; }
+  .d .cab b { font-size: 15px; font-weight: 700; }
+  .d .cab .neg { font-size: 14px; font-weight: 800; }
+  .d .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+  .d .dia { height: 62px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .d .dia b { font-size: 16px; color: var(--ink); }
+  .d .dia.hoy { background: var(--ink); color: var(--on-ink); }
+  .d .dia.hoy b { color: var(--on-ink); }
+  .d .dia .em { width: 16px; height: 16px; }
+  .d .dia.con { background: var(--panel); }
+  .d .dia.venc { background: var(--neg-soft); }
+  .d .prox { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 10px 10px 12px; border-radius: 18px; background: var(--panel); }
+  .d .prox .tx { flex: 1; min-width: 0; font-size: 13px; }
+  .d .prox .tx b { display: block; font-size: 14px; }
+
+  /* E · Aviso grande con acción */
+  .e { border-radius: 24px; background: var(--neg-soft); padding: 16px; position: relative; }
+  .e .x { position: absolute; top: 8px; right: 8px; }
+  .e .top { display: flex; align-items: center; gap: 12px; }
+  .e .ic { width: 48px; height: 48px; border-radius: 16px; background: var(--bg); display: grid; place-items: center; }
+  .e .top small { font-size: 12px; font-weight: 700; color: var(--neg-text); display: flex; align-items: center; gap: 4px; }
+  .e .top small svg { width: 14px; height: 14px; }
+  .e .top b { display: block; font-size: 16px; font-weight: 700; margin-top: 1px; }
+  .e .val { font-size: 30px; font-weight: 600; letter-spacing: -.04em; margin-top: 12px; }
+  .e .acc { display: flex; gap: 8px; margin-top: 12px; }
+  .e .acc .btn { flex: 1; height: 42px; font-size: 13px; }
+  .e .acc .btn.suave { background: var(--bg); }
+  .e .otros { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Aviso de pagos en Inicio · 5 propuestas</h1>
+  <p class="intro">Es la tarjeta que sale debajo del resumen cuando un pago se acerca o ya venció (hoy: campana, "2 pagos se acercan", total y X).
+    Todas usan los emojis de iPhone, los tokens de la app y el mismo ejemplo: <b>Tigo venció ayer</b>, <b>Internet vence en 2 días</b> y <b>Arriendo en 4 días</b>.
+    Arriba se ve cómo quedó el resumen sin fondo negro. Elige una letra (o mezcla ideas).</p>
+  <div class="barra"><button onclick="document.body.classList.toggle('oscuro')">Cambiar claro / oscuro</button></div>
+
+  <div class="cols" id="cols"></div>
+</div>
+
+<template id="marco">
+  <div class="tel">
+    <div class="enc">
+      <div class="yo"><span class="av">J</span><span><small>Hola, Jaime</small><b>Jaime &amp; María ›</b></span></div>
+      <div class="ics">
+        <span><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><i></i></span>
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+      </div>
+    </div>
+    <span class="chipmes"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>Ene 2027 <small>· Sueldo 30 Dic</small></span>
+    <div class="res">
+      <div class="et">Les queda en enero</div>
+      <div class="monto num"><sup>$</sup>698.243</div>
+      <div class="pista"><b></b></div>
+      <div class="pie"><span>Entró <b class="pos">+$1,89 M</b></span><span>Salió <b class="neg">−$1,19 M</b></span></div>
+    </div>
+    <div class="zona">{{AVISO}}</div>
+    <div class="resto"><div class="t">Fijos del mes</div><div class="ph"></div></div>
+  </div>
+</template>
+
+<script>
+  const E = c => `<img class="em" src="https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/${c}.png" alt="">`;
+  const EG = c => E(c).replace('class="em"', 'class="em g"');
+  const X = `<span class="x"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span>`;
+  const TIGO = '1f4f1', NET = '1f310', CASA = '1f3e0';
+
+  const propuestas = [
+    { t: 'A · Lista de próximos pagos', d: 'Una tarjeta gris con título y total, y una fila por pago (emoji, nombre, cuándo vence con color y palabra, monto). Se ve todo sin abrir nada; "Ver calendario" al pie. La X la cierra.',
+      h: `<div class="a">
+        <div class="cab"><b>Pagos por hacer <span class="neg num" style="font-size:13px">· −$940 mil</span></b>${X}</div>
+        <div class="f"><span class="ic">${E(TIGO)}</span><span class="tx"><b>Tigo María</b><small class="neg">Venció ayer</small></span><span class="v num">−$120 mil</span></div>
+        <div class="f"><span class="ic">${E(NET)}</span><span class="tx"><b>Internet Familia</b><small style="color:var(--warn-text)">Vence en 2 días · día 3</small></span><span class="v num">−$120 mil</span></div>
+        <div class="f"><span class="ic">${E(CASA)}</span><span class="tx"><b>Arriendo / Casa</b><small class="mut">En 4 días · día 5</small></span><span class="v num">−$700 mil</span></div>
+        <span class="mas">Ver calendario de pagos</span>
+      </div>` },
+    { t: 'B · Franja de una línea', d: 'Lo mínimo: una píldora de 52 px con un punto rojo (o ámbar), la frase y las caras de los pagos en emoji. Casi no ocupa espacio; al tocarla abre el calendario.',
+      h: `<div class="b"><span class="pt"></span><span class="tx"><b>1 pago vencido</b> y 2 esta semana · <span class="neg num">−$940 mil</span></span>
+        <span class="caras"><span>${E(TIGO)}</span><span>${E(NET)}</span><span>${E(CASA)}</span></span>${X}</div>` },
+    { t: 'C · Mini-tarjetas que se deslizan', d: 'Un título "Por pagar" y una tarjeta por pago que se desliza de lado: emoji grande, etiqueta de estado (Venció, 2 días, 4 días), monto y botón «Pagar» que abre el registro ya lleno.',
+      h: `<div class="c-cab"><b>Por pagar</b><span>Calendario ›</span></div>
+      <div class="c-fila">
+        <div class="c"><div class="arr"><span class="ic">${EG(TIGO)}</span><span class="eti rojo">Venció</span></div><div class="n">Tigo María</div><div class="val num">$120.000</div><button class="btn">Pagar</button></div>
+        <div class="c"><div class="arr"><span class="ic">${EG(NET)}</span><span class="eti amb">En 2 días</span></div><div class="n">Internet</div><div class="val num">$120.000</div><button class="btn suave">Pagar</button></div>
+        <div class="c"><div class="arr"><span class="ic">${EG(CASA)}</span><span class="eti gris">Día 5</span></div><div class="n">Arriendo</div><div class="val num">$700.000</div><button class="btn suave">Pagar</button></div>
+      </div>` },
+    { t: 'D · La semana en días', d: 'Siete días de esta semana como un mini calendario: hoy en negro, los días con pago llevan su emoji (rojo si venció). Debajo, el pago más urgente con «Pagar».',
+      h: `<div class="d">
+        <div class="cab"><b>Esta semana</b><span class="neg num">−$940 mil</span></div>
+        <div class="dias">
+          <div class="dia venc">J<b>31</b>${E(TIGO)}</div>
+          <div class="dia hoy">V<b>1</b></div>
+          <div class="dia">S<b>2</b></div>
+          <div class="dia con">D<b>3</b>${E(NET)}</div>
+          <div class="dia">L<b>4</b></div>
+          <div class="dia con">M<b>5</b>${E(CASA)}</div>
+          <div class="dia">M<b>6</b></div>
+        </div>
+        <div class="prox"><span>${E(TIGO)}</span><span class="tx"><b>Tigo María · −$120.000</b><span class="neg">Venció ayer</span></span><button class="btn">Pagar</button></div>
+      </div>` },
+    { t: 'E · Aviso grande con acción', d: 'Solo el pago más urgente, grande y en su color (rojo si venció, ámbar si se acerca), con «Pagar» y «Ver todos». Los demás en una línea. Llama más la atención; ideal si quieren que no se pase ninguno.',
+      h: `<div class="e">${X}
+        <div class="top"><span class="ic">${EG(TIGO)}</span><span><small><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Venció ayer</small><b>Tigo María</b></span></div>
+        <div class="val num">−$120.000</div>
+        <div class="acc"><button class="btn">Pagar ahora</button><button class="btn suave">Ver los 3 pagos</button></div>
+        <div class="otros">También: Internet en 2 días · Arriendo en 4 días</div>
+      </div>` },
+  ];
+
+  const marco = document.getElementById('marco').innerHTML;
+  document.getElementById('cols').innerHTML = propuestas.map(p =>
+    `<div class="col"><h2>${p.t}</h2><p>${p.d}</p>${marco.replace('{{AVISO}}', p.h)}</div>`).join('');
+</script>
+</body>
+</html>
